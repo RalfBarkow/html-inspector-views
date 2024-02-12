@@ -12,7 +12,12 @@
 
 (defun all-views (object)
   (list (make-instance 'html-view
-                       :html "<p>A test paragraph</p>"
+                       :html "<p>View with priority 2</p>"
                        :references nil
-                       :title "Test"
+                       :title "View 2"
+                       :priority 2)
+        (make-instance 'html-view
+                       :html "<p>View with priority 1</p>"
+                       :references nil
+                       :title "View 1"
                        :priority 1)))
