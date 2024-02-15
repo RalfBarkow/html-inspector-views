@@ -4,5 +4,7 @@
 
 (defpackage :html-inspector-views
   (:use :cl)
+  (:import-from :arrows
+   :-> :-<> :->> :-<>> :some-> :some->>)
   (:export :all-views
            :html :references :title :priority))
