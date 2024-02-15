@@ -41,7 +41,7 @@
                  :priority 90
                  :references nil
                  :html (spinneret:with-html-string
-                         (:p (prin1-to-string object)))))
+                         (:p (princ-to-string object)))))
 
 ;;
 ;; View function "components"
