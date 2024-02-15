@@ -40,7 +40,8 @@
                  :title "Print"
                  :priority 90
                  :references nil
-                 :html (prin1-to-string object)))
+                 :html (spinneret:with-html-string
+                         (:p (prin1-to-string object)))))
 
 ;;
 ;; View function "components"
@@ -58,23 +59,35 @@ such as a URL or a pathname"))
 ;; Method for pathnames
 ;;
 (defun key-value-table (kv-pairs)
-  (let ((spinneret:*html-style* :tree))
-    (spinneret:with-html-string
-      (:table (dolist (kv kv-pairs)
-                (:tr (:td (first kv)) (:td (second kv))))))))
+  (let ((html-tree '())
+        (references '()))
+    (dolist (kv kv-pairs)
+      (let ((html-id (symbol-name (gensym "obj"))))
+        (push `(:tr (:td ,(car kv))
+                    (:td (:button :id ,html-id :class "view-button"
+                                  ,(princ-to-string (cdr kv)))))
+              html-tree)
+        (push (cons html-id (cdr kv))
+              references)))
+    (values (nreverse html-tree) references)))
 
 (defun pathname-components (p)
-  (list (list "Host" (princ-to-string (pathname-host p)))
-        (list "Device" (princ-to-string (pathname-device p)))
-        (list "Directory" (princ-to-string (pathname-directory p)))
-        (list "Name" (pathname-name p))
-        (list "Type" (princ-to-string (pathname-type p)))
-        (list "Version" (princ-to-string (pathname-version p)))))
+  (list (cons "Host" (pathname-host p))
+        (cons "Device" (pathname-device p))
+        (cons "Directory" (pathname-directory p))
+        (cons "Name" (pathname-name p))
+        (cons "Type" (pathname-type p))
+        (cons "Version" (pathname-version p))))
 
 (defmethod components ((object pathname))
-  (let ((html (-> object pathname-components key-value-table)))
-    (make-instance 'html-view
-                   :title "Components"
-                   :priority 1
-                   :references nil
-                   :html html)))
+  (multiple-value-bind (html-tree references)
+      (-> object pathname-components key-value-table)
+    (let* ((spinneret:*html-style* :tree)
+           (*print-pretty* nil)
+           (html (with-output-to-string (spinneret:*html*)
+                   (spinneret:interpret-html-tree `(:table ,@html-tree)))))
+      (make-instance 'html-view
+                     :title "Components"
+                     :priority 1
+                     :references references
+                     :html html))))
