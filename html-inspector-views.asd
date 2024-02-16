@@ -8,7 +8,12 @@
   :license  "GPL"
   :version "0.0.1"
   :serial t
-  :depends-on (#:spinneret
-               #:arrows)
+  :depends-on (#:alexandria
+               #:arrows
+               #:str
+               #:spinneret
+               #:closer-mop)
   :components ((:file "package")
-               (:file "html-inspector-views")))
+               (:file "html-inspector-views")
+               (:file "pathnames")
+               (:file "slots")))

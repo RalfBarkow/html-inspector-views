@@ -4,6 +4,8 @@
 
 (defpackage :html-inspector-views
   (:use :cl)
+  (:import-from :alexandria
+   :if-let :when-let)
   (:import-from :arrows
    :-> :-<> :->> :-<>> :some-> :some->>)
   (:export :all-views
