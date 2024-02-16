@@ -4,19 +4,6 @@
 
 (in-package #:html-inspector-views)
 
-(defun key-value-table (kv-pairs)
-  (let ((html-tree '())
-        (references '()))
-    (dolist (kv kv-pairs)
-      (let ((html-id (symbol-name (gensym "obj"))))
-        (push `(:tr (:td ,(car kv))
-                    (:td (:button :id ,html-id :class "view-button"
-                                  ,(princ-to-string (cdr kv)))))
-              html-tree)
-        (push (cons html-id (cdr kv))
-              references)))
-    (values (nreverse html-tree) references)))
-
 (defun pathname-components (p)
   (list (cons "Host" (pathname-host p))
         (cons "Device" (pathname-device p))

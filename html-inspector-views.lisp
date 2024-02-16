@@ -41,7 +41,24 @@
                       ,@(when documentation
                           (list (list :documentation documentation)))
                       (:method ((object t)) nil))
-          (push (function ,symbol) *view-functions*)))
+          (pushnew (quote ,symbol) *view-functions*)))
+
+;;
+;; Utility function for creating key-value tables in views
+;;
+
+(defun key-value-table (kv-pairs)
+  (let ((html-tree '())
+        (references '()))
+    (dolist (kv kv-pairs)
+      (let ((html-id (symbol-name (gensym "obj"))))
+        (push `(:tr (:td ,(car kv))
+                    (:td (:button :id ,html-id :class "view-button"
+                                  ,(princ-to-string (cdr kv)))))
+              html-tree)
+        (push (cons html-id (cdr kv))
+              references)))
+    (values (nreverse html-tree) references)))
 
 ;;
 ;; View "print"
