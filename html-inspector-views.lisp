@@ -44,7 +44,7 @@
           (pushnew (quote ,symbol) *view-functions*)))
 
 ;;
-;; Utility function for creating key-value tables in views
+;; Utility functions for creating tables in views
 ;;
 
 (defun key-value-table (kv-pairs)
@@ -57,6 +57,19 @@
                                   ,(princ-to-string (cdr kv)))))
               html-tree)
         (push (cons html-id (cdr kv))
+              references)))
+    (values (nreverse html-tree) references)))
+
+(defun index-value-table (items)
+  (let ((html-tree '())
+        (references '()))
+    (loop for i from 0 and item in items do
+      (let ((html-id (symbol-name (gensym "obj"))))
+        (push `(:tr (:td (:small ,(princ-to-string i)))
+                    (:td (:button :id ,html-id :class "view-button"
+                                  ,(princ-to-string item))))
+              html-tree)
+        (push (cons html-id item)
               references)))
     (values (nreverse html-tree) references)))
 
@@ -76,9 +89,15 @@
                          (:p (princ-to-string object)))))
 
 ;;
+;; View "items"
+;;
+
+(defview items
+  :documentation "Show the items of a collection, such as a list or a vector")
+
+;;
 ;; View "components"
 ;;
 
 (defview components
-  :documentation "Show the components of an aggregate object,
-such as a URL or a pathname")
+  :documentation "Show the components of an aggregate, such as a URL or a pathname")

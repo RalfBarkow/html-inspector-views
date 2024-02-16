@@ -16,4 +16,5 @@
   :components ((:file "package")
                (:file "html-inspector-views")
                (:file "pathnames")
+               (:file "lists")
                (:file "slots")))
