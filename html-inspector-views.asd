@@ -17,4 +17,5 @@
                (:file "html-inspector-views")
                (:file "pathnames")
                (:file "lists")
+               (:file "numbers")
                (:file "slots")))
