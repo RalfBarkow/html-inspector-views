@@ -61,9 +61,10 @@
     (values (nreverse html-tree) references)))
 
 (defun index-value-table (items)
+  (declaim (type (vector) items))
   (let ((html-tree '())
         (references '()))
-    (loop for i from 0 and item in items do
+    (loop for i from 0 and item across items do
       (let ((html-id (symbol-name (gensym "obj"))))
         (push `(:tr (:td (:small ,(princ-to-string i)))
                     (:td (:button :id ,html-id :class "view-button"
