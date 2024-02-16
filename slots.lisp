@@ -19,12 +19,13 @@
 (defmethod slots ((object t))
   (multiple-value-bind (html-tree references)
       (-> object slot-values key-value-table)
-    (let* ((spinneret:*html-style* :tree)
-           (*print-pretty* nil)
-           (html (with-output-to-string (spinneret:*html*)
-                   (spinneret:interpret-html-tree `(:table ,@html-tree)))))
-      (make-instance 'html-view
-                     :title "Slots"
-                     :priority 1
-                     :references references
-                     :html html)))  )
+    (when html-tree
+      (let* ((spinneret:*html-style* :tree)
+             (*print-pretty* nil)
+             (html (with-output-to-string (spinneret:*html*)
+                     (spinneret:interpret-html-tree `(:table ,@html-tree)))))
+        (make-instance 'html-view
+                       :title "Slots"
+                       :priority 10
+                       :references references
+                       :html html))))  )
