@@ -24,3 +24,13 @@
                      :priority 1
                      :references references
                      :html html))))
+
+;;
+;; Directory view
+;;
+
+(defmethod items ((object pathname))
+  (unless (pathname-name object) ; test for directory
+    (items (concatenate 'vector
+                        (uiop:subdirectories object)
+                        (uiop:directory-files object)))))
