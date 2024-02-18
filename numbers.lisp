@@ -14,32 +14,24 @@
         (cons "Binary" (format nil "#b~b" n))))
 
 (defmethod representations ((object integer))
-  (multiple-value-bind (html-tree references)
+  (multiple-value-bind (html-trs references)
       (-> object integer-representations key-value-table)
-    (let* ((spinneret:*html-style* :tree)
-           (*print-pretty* nil)
-           (html (with-output-to-string (spinneret:*html*)
-                   (spinneret:interpret-html-tree `(:table ,@html-tree)))))
-      (make-instance 'html-view
-                     :title "Representations"
-                     :priority 1
-                     :references references
-                     :html html))))
+    (unless (str:empty? html-trs)
+      (html-view (markup:markup (:table (markup:raw html-trs)))
+                 references
+                 :title "Representations"
+                 :priority 1))))
 
 (defun rational-representations (n)
   (list (cons "Fraction" (princ-to-string n))
         (cons "Float" (format nil "~10$" 2/3))))
 
 (defmethod representations ((object rational))
-  (multiple-value-bind (html-tree references)
+  (multiple-value-bind (html-trs references)
       (-> object rational-representations key-value-table)
-    (let* ((spinneret:*html-style* :tree)
-           (*print-pretty* nil)
-           (html (with-output-to-string (spinneret:*html*)
-                   (spinneret:interpret-html-tree `(:table ,@html-tree)))))
-      (make-instance 'html-view
-                     :title "Representations"
-                     :priority 1
-                     :references references
-                     :html html))))
+    (unless (str:empty? html-trs)
+      (html-view (markup:markup (:table (markup:raw html-trs)))
+                 references
+                 :title "Representations"
+                 :priority 1))))
 

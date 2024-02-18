@@ -11,8 +11,15 @@
 (defclass html-view ()
   ((html :reader html :initarg :html)
    (references :reader references :initarg :references)
-   (title :reader title :initarg :title)
-   (priority :reader priority :initarg :priority)))
+   (title :accessor title :initarg :title)
+   (priority :accessor priority :initarg :priority)))
+
+(defun html-view (html references &key (title "View") (priority 99))
+  (make-instance 'html-view
+                 :html html
+                 :references references
+                 :title title
+                 :priority priority))
 
 ;;
 ;; Retrieve all views for an object
@@ -48,31 +55,33 @@
 ;;
 
 (defun key-value-table (kv-pairs)
-  (let ((html-tree '())
+  (let ((html-trs '())
         (references '()))
     (dolist (kv kv-pairs)
-      (let ((html-id (symbol-name (gensym "obj"))))
-        (push `(:tr (:td ,(car kv))
-                    (:td (:button :id ,html-id :class "view-button"
-                                  ,(princ-to-string (cdr kv)))))
-              html-tree)
+      (let ((html-id (symbol-name (gensym "inspect"))))
+        (push (markup:markup
+               (:tr (:td (car kv))
+                    (:td (:button :id html-id :class "view-button"
+                                  (princ-to-string (cdr kv))))))
+              html-trs)
         (push (cons html-id (cdr kv))
               references)))
-    (values (nreverse html-tree) references)))
+    (values (apply #'str:concat (nreverse html-trs)) references)))
 
 (defun index-value-table (items)
   (declaim (type (vector) items))
-  (let ((html-tree '())
+  (let ((html-trs '())
         (references '()))
     (loop for i from 0 and item across items do
-      (let ((html-id (symbol-name (gensym "obj"))))
-        (push `(:tr (:td (:small ,(princ-to-string i)))
-                    (:td (:button :id ,html-id :class "view-button"
-                                  ,(princ-to-string item))))
-              html-tree)
+      (let ((html-id (symbol-name (gensym "inspect"))))
+        (push (markup:markup
+               (:tr (:td (:small (princ-to-string i)))
+                    (:td (:button :id html-id :class "view-button"
+                                  (princ-to-string item)))))
+              html-trs)
         (push (cons html-id item)
               references)))
-    (values (nreverse html-tree) references)))
+    (values (apply #'str:concat (nreverse html-trs)) references)))
 
 ;;
 ;; View "print"
@@ -82,12 +91,11 @@
   :documentation "The object's printed representation")
 
 (defmethod print-string ((object t))
-  (make-instance 'html-view
-                 :title "Print"
-                 :priority 90
-                 :references nil
-                 :html (spinneret:with-html-string
-                         (:p (princ-to-string object)))))
+  (html-view (markup:markup
+                     (:p (princ-to-string object)))
+             nil
+             :title "Print"
+             :priority 90))
 
 ;;
 ;; View "items"

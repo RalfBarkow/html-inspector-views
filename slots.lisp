@@ -17,15 +17,10 @@
             names)))
 
 (defmethod slots ((object t))
-  (multiple-value-bind (html-tree references)
+  (multiple-value-bind (html-trs references)
       (-> object slot-values key-value-table)
-    (when html-tree
-      (let* ((spinneret:*html-style* :tree)
-             (*print-pretty* nil)
-             (html (with-output-to-string (spinneret:*html*)
-                     (spinneret:interpret-html-tree `(:table ,@html-tree)))))
-        (make-instance 'html-view
-                       :title "Slots"
-                       :priority 10
-                       :references references
-                       :html html))))  )
+    (unless (str:empty? html-trs)
+      (html-view (markup:markup (:table (markup:raw html-trs)))
+                 references
+                 :title "Slots"
+                 :priority 10))))

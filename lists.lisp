@@ -4,30 +4,14 @@
 
 (in-package #:html-inspector-views)
 
-(defmethod items ((object cons))
-  (multiple-value-bind (html-tree references)
-      (-> object (coerce 'vector)  index-value-table)
-    (when html-tree
-      (let* ((spinneret:*html-style* :tree)
-             (*print-pretty* nil)
-             (html (with-output-to-string (spinneret:*html*)
-                     (spinneret:interpret-html-tree `(:table ,@html-tree)))))
-        (make-instance 'html-view
-                       :title "Items"
-                       :priority 5
-                       :references references
-                       :html html))))  )
-
 (defmethod items ((object vector))
-  (multiple-value-bind (html-tree references)
+  (multiple-value-bind (html-trs references)
       (-> object index-value-table)
-    (when html-tree
-      (let* ((spinneret:*html-style* :tree)
-             (*print-pretty* nil)
-             (html (with-output-to-string (spinneret:*html*)
-                     (spinneret:interpret-html-tree `(:table ,@html-tree)))))
-        (make-instance 'html-view
-                       :title "Items"
-                       :priority 5
-                       :references references
-                       :html html))))  )
+    (unless (str:empty? html-trs)
+      (html-view (markup:markup (:table (markup:raw html-trs)))
+                 references
+                 :title "Items"
+                 :priority 5))))
+
+(defmethod items ((object cons))
+  (items (coerce object 'vector)))

@@ -11,7 +11,7 @@
   :depends-on (#:alexandria
                #:arrows
                #:str
-               #:spinneret
+               #:cl-markup
                #:closer-mop)
   :components ((:file "package")
                (:file "html-inspector-views")
