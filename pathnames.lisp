@@ -30,7 +30,47 @@
 ;;
 
 (defmethod items ((object pathname))
-  (unless (pathname-name object) ; test for directory
-    (items (concatenate 'vector
-                        (uiop:subdirectories object)
-                        (uiop:directory-files object)))))
+  (unless (pathname-name object)        ; test for directory
+    (let ((references '())
+          (html1 '())
+          (html2 '()))
+      (loop for i from 0 and dir in (uiop:subdirectories object) do
+        (let ((html-id (symbol-name (gensym "inspect"))))
+          (push (markup:markup
+                 (:tr (:td (:small (princ-to-string i)))
+                      (:td (:button :id html-id :class "view-button"
+                                    (last (pathname-directory dir))))))
+                html1)
+          (push (cons html-id dir)
+                references)))
+      (loop for i from 0 and file in (uiop:directory-files object) do
+        (let ((html-id (symbol-name (gensym "inspect"))))
+          (push (markup:markup
+                 (:tr (:td (:small (princ-to-string i)))
+                      (:td (:button :id html-id :class "view-button"
+                                    (-> (make-pathname :name (pathname-name file)
+                                                       :type (pathname-type file))
+                                        princ-to-string)))))
+                html2)
+          (push (cons html-id file)
+                references)))
+      (let ((html
+              (str:concat
+               (unless (null html1)
+                 (markup:markup
+                  (:details :open nil
+                            (:summary "Directories")
+                            (:table 
+                             (markup:raw (apply #'str:concat (nreverse html1)))))))
+               (unless (null html2)
+                 (markup:markup
+                  (:details :open nil
+                            (:summary "Files")
+                            (:table 
+                             (markup:raw (apply #'str:concat (nreverse html2))))))))))
+        (unless (str:empty? html)
+          (html-view html
+                     references
+                     :title "Items"
+                     :priority 5))))))
+
