@@ -23,7 +23,7 @@
       (html-view (markup:markup (:table (markup:raw html-trs)))
                  references
                  :title "Components"
-                 :priority 1))))
+                 :priority 5))))
 
 ;;
 ;; Directory view
@@ -72,5 +72,5 @@
           (html-view html
                      references
                      :title "Items"
-                     :priority 5))))))
+                     :priority 1))))))
 
