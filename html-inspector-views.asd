@@ -18,4 +18,5 @@
                (:file "pathnames")
                (:file "lists")
                (:file "numbers")
-               (:file "slots")))
+               (:file "slots")
+               (:file "functions")

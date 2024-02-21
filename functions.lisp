@@ -35,4 +35,19 @@
                :title "Source code"
                :priority 1)))
 
+#+sbcl
+(setf (fdefinition 'function-name) #'sb-impl::%fun-name)
 
+#-sbcl
+(defun function-name (function)
+  (let ((portable-fn (or (some->> (find-package :slynk-backend)
+                                  (find-symbol "FUNCTION-NAME"))
+                         (some->> (find-package :swank-backend)
+                                  (find-symbol "FUNCTION-NAME")))))
+    (when portable-fn
+      (funcall portable-fn function))))
+
+(defmethod text-representation ((object function))
+  (if-let ((symbol (function-name object)))
+    (-> symbol symbol-package-qualified-name str:downcase)
+    (call-next-method)))

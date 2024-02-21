@@ -54,6 +54,10 @@
 ;; Title bar for an object's inspector pane
 ;;
 
+(defgeneric text-representation (object)
+  (:method ((object t))
+    (write-to-string object :escape t :length 100)))
+
 (defgeneric title-bar (object)
   (:documentation "Return an HTML inline element for an object's title bar,
 plus an alist mapping the HTML ids of elements to the objects they refer to.")
@@ -68,7 +72,7 @@ plus an alist mapping the HTML ids of elements to the objects they refer to.")
          (:span :id class-id :class "inspector-title-bar-class"
                 (:i (str:downcase (class-name (class-of object)))))
          (:span :id object-id :class "inspector-title-bar-object"
-                (write-to-string object :escape t :length 100))))
+                (text-representation object))))
        references))))
 
 ;;
