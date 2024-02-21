@@ -20,3 +20,4 @@
                (:file "numbers")
                (:file "slots")
                (:file "functions")
+               (:file "classes")))
