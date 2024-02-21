@@ -51,6 +51,27 @@
           (pushnew (quote ,symbol) *view-functions*)))
 
 ;;
+;; Title bar for an object's inspector pane
+;;
+
+(defgeneric title-bar (object)
+  (:documentation "Return an HTML inline element for an object's title bar,
+plus an alist mapping the HTML ids of elements to the objects they refer to.")
+  (:method ((object t))
+    (let* ((object-id (symbol-name (gensym "inspect")))
+           (class-id (symbol-name (gensym "inspect")))
+           (references (list (cons object-id object)
+                             (cons class-id (class-of object)))))
+      (values
+       (markup:markup
+        (:span
+         (:span :id class-id :class "inspector-title-bar-class"
+                (:i (str:downcase (class-name (class-of object)))))
+         (:span :id object-id :class "inspector-title-bar-object"
+                (write-to-string object :escape t :length 100))))
+       references))))
+
+;;
 ;; Utility functions for creating tables in views
 ;;
 
