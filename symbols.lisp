@@ -15,8 +15,8 @@
 (defun symbol-components (s)
   (list (cons "Name" (symbol-name s))
         (cons "Package" (symbol-package s))
-        (cons "Value" (handler-case (symbol-value s) (error (c) c)))
-        (cons "Function" (symbol-function s))
+        (cons "Value" (handler-case (symbol-value s) (unbound-variable (c) c)))
+        (cons "Function" (handler-case (symbol-function s) (undefined-function (c) c)))
         (cons "Plist" (symbol-plist s))))
 
 (defmethod components ((object symbol))
