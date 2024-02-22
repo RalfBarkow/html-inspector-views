@@ -63,6 +63,13 @@
     (markup:markup (:span (text-representation object)))))
 
 ;;
+;; Let's apply our own infrastructure to our central class!
+;;
+
+(defmethod text-representation ((object html-view))
+  (title object))
+
+;;
 ;; Title bar for an object's inspector pane
 ;;
 
