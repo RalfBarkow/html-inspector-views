@@ -115,7 +115,7 @@ plus an alist mapping the HTML ids of elements to the objects they refer to.")
     (loop for i from 0 and item across items do
       (let ((html-id (symbol-name (gensym "inspect"))))
         (push (markup:markup
-               (:tr (:td (:small (princ-to-string i)))
+               (:tr (:td (:small :class "light" (princ-to-string i)))
                     (:td (:span :id html-id :class "view-button"
                                 (markup:raw (html-representation item))))))
               html-trs)
