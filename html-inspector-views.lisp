@@ -51,12 +51,20 @@
           (pushnew (quote ,symbol) *view-functions*)))
 
 ;;
-;; Title bar for an object's inspector pane
+;; Text and HTML representations for objects in views and title bars
 ;;
 
 (defgeneric text-representation (object)
   (:method ((object t))
-    (write-to-string object :escape t :length 100)))
+    (write-to-string object :length 100 :escape nil :readably nil)))
+
+(defgeneric html-representation (object)
+  (:method ((object t))
+    (markup:markup (:span (text-representation object)))))
+
+;;
+;; Title bar for an object's inspector pane
+;;
 
 (defgeneric title-bar (object)
   (:documentation "Return an HTML inline element for an object's title bar,
@@ -72,7 +80,7 @@ plus an alist mapping the HTML ids of elements to the objects they refer to.")
          (:span :id class-id :class "inspector-title-bar-class"
                 (:i (str:downcase (class-name (class-of object)))))
          (:span :id object-id :class "inspector-title-bar-object"
-                (text-representation object))))
+                (markup:raw (html-representation object)))))
        references))))
 
 ;;
@@ -86,8 +94,8 @@ plus an alist mapping the HTML ids of elements to the objects they refer to.")
       (let ((html-id (symbol-name (gensym "inspect"))))
         (push (markup:markup
                (:tr (:td (car kv))
-                    (:td (:button :id html-id :class "view-button"
-                                  (princ-to-string (cdr kv))))))
+                    (:td (:span :id html-id :class "view-button"
+                                (markup:raw (html-representation (cdr kv)))))))
               html-trs)
         (push (cons html-id (cdr kv))
               references)))
@@ -101,8 +109,8 @@ plus an alist mapping the HTML ids of elements to the objects they refer to.")
       (let ((html-id (symbol-name (gensym "inspect"))))
         (push (markup:markup
                (:tr (:td (:small (princ-to-string i)))
-                    (:td (:button :id html-id :class "view-button"
-                                  (princ-to-string item)))))
+                    (:td (:span :id html-id :class "view-button"
+                                (markup:raw (html-representation item))))))
               html-trs)
         (push (cons html-id item)
               references)))
