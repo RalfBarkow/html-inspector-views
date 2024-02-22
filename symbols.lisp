@@ -11,3 +11,19 @@
       (:external (format nil "~a:~a" (package-name package) symbol))
       (:internal (format nil "~a::~a" (package-name package) symbol))
       (otherwise (symbol-name symbol)))))
+
+(defun symbol-components (s)
+  (list (cons "Name" (symbol-name s))
+        (cons "Package" (symbol-package s))
+        (cons "Value" (handler-case (symbol-value s) (error (c) c)))
+        (cons "Function" (symbol-function s))
+        (cons "Plist" (symbol-plist s))))
+
+(defmethod components ((object symbol))
+  (multiple-value-bind (html-trs references)
+      (-> object symbol-components key-value-table)
+    (unless (str:empty? html-trs)
+      (html-view (markup:markup (:table (markup:raw html-trs)))
+                 references
+                 :title "Components"
+                 :priority 1))))
