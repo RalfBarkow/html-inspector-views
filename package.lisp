@@ -9,5 +9,6 @@
   (:import-from :arrows
    :-> :-<> :->> :-<>> :some-> :some->>)
   (:export :html :references :title :priority
+           :html-view
            :all-views
            :title-bar))
