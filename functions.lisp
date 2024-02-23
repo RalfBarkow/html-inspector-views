@@ -52,6 +52,8 @@
       (funcall portable-fn function))))
 
 (defmethod text-representation ((object function))
-  (if-let ((symbol (function-name object)))
-    (-> symbol symbol-package-qualified-name str:downcase)
+  (if-let ((name (function-name object)))
+    (if (symbolp name)
+        (-> name symbol-package-qualified-name str:downcase)
+        (-> name princ-to-string))
     (call-next-method)))
