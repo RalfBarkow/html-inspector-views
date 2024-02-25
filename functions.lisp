@@ -12,7 +12,7 @@
   (let* ((fn-info (sb-introspect:find-definition-source function))
          (pathname (sb-introspect:definition-source-pathname fn-info))
          (offset (sb-introspect:definition-source-character-offset fn-info))
-         (code (when pathname
+         (code (when (and pathname offset)
                  (with-open-file (input pathname
                                         :direction :input
                                         :if-does-not-exist nil)
