@@ -11,4 +11,14 @@
   (:export :html :references :title :priority
            :html-view
            :all-views
-           :title-bar))
+           :title-bar
+           ;; Views
+           :components
+           :external-symbols
+           :items
+           :print-string
+           :representations
+           :slots
+           :source
+           :symbols
+           :use-list))
