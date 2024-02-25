@@ -8,7 +8,8 @@
    :if-let :when-let)
   (:import-from :arrows
    :-> :-<> :->> :-<>> :some-> :some->>)
-  (:export :html :references :title :priority
+  (:export :defview
+           :html :references :title :priority
            :html-view
            :all-views
            :title-bar
