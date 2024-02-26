@@ -50,17 +50,32 @@
                       (:method ((object t)) nil))
           (pushnew (quote ,symbol) *view-functions*)))
 
+
+;;
+;; Two commonly specialized views:
+;;  - items of a collection
+;;  - components of an aggregate
+;;
+
+(defview items
+  :documentation "Show the items of a collection, such as a list or a vector")
+
+(defview components
+  :documentation "Show the components of an aggregate, such as a URL or a pathname")
+
 ;;
 ;; Text and HTML representations for objects in views and title bars
 ;;
 
 (defgeneric text-representation (object)
+  (:documentation "Return a text representation of object for use in views and
+title bars. Defaults to write-to-string with :escape nil :readably nil.")
   (:method ((object t))
     (write-to-string object :length 100 :escape nil :readably nil)))
 
 (defgeneric html-representation (object)
-  (:method ((object t))
-    (markup:markup (:span (text-representation object)))))
+  (:documentation "Return an HTML string representing the object. The default
+is a <span> containing the object's text-representation."))
 
 ;;
 ;; Let's apply our own infrastructure to our central class!
@@ -75,78 +90,6 @@
 
 (defgeneric title-bar (object)
   (:documentation "Return an HTML inline element for an object's title bar,
-plus an alist mapping the HTML ids of elements to the objects they refer to.")
-  (:method ((object t))
-    (let* ((object-id (symbol-name (gensym "inspect")))
-           (class-id (symbol-name (gensym "inspect")))
-           (references (list (cons object-id object)
-                             (cons class-id (class-of object)))))
-      (values
-       (markup:markup
-        (:span
-         (:span :id class-id :class "inspector-title-bar-class"
-                (:i (str:downcase (class-name (class-of object)))))
-         (:span :id object-id :class "inspector-title-bar-object"
-                (markup:raw (html-representation object)))))
-       references))))
-
-;;
-;; Utility functions for creating tables in views
-;;
-
-(defun key-value-table (kv-pairs)
-  (let ((html-trs '())
-        (references '()))
-    (dolist (kv kv-pairs)
-      (let ((html-id (symbol-name (gensym "inspect"))))
-        (push (markup:markup
-               (:tr (:td (car kv))
-                    (:td (:span :id html-id :class "view-button"
-                                (markup:raw (html-representation (cdr kv)))))))
-              html-trs)
-        (push (cons html-id (cdr kv))
-              references)))
-    (values (apply #'str:concat (nreverse html-trs)) references)))
-
-(defun index-value-table (items)
-  (declaim (type (vector) items))
-  (let ((html-trs '())
-        (references '()))
-    (loop for i from 0 and item across items do
-      (let ((html-id (symbol-name (gensym "inspect"))))
-        (push (markup:markup
-               (:tr (:td (:small :class "light" (princ-to-string i)))
-                    (:td (:span :id html-id :class "view-button"
-                                (markup:raw (html-representation item))))))
-              html-trs)
-        (push (cons html-id item)
-              references)))
-    (values (apply #'str:concat (nreverse html-trs)) references)))
-
-;;
-;; View "print"
-;;
-
-(defview print-string
-  :documentation "The object's printed representation")
-
-(defmethod print-string ((object t))
-  (html-view (markup:markup
-                     (:p (princ-to-string object)))
-             nil
-             :title "Print"
-             :priority 90))
-
-;;
-;; View "items"
-;;
-
-(defview items
-  :documentation "Show the items of a collection, such as a list or a vector")
-
-;;
-;; View "components"
-;;
-
-(defview components
-  :documentation "Show the components of an aggregate, such as a URL or a pathname")
+plus an alist mapping the HTML ids of elements to the objects they refer to.
+Defaults to the class name in italics followed by the object's
+html-representation."))

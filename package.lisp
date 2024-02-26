@@ -4,22 +4,12 @@
 
 (defpackage :html-inspector-views
   (:use :cl)
-  (:import-from :alexandria
-   :if-let :when-let)
-  (:import-from :arrows
-   :-> :-<> :->> :-<>> :some-> :some->>)
-  (:export :defview
-           :html :references :title :priority
-           :html-view
-           :all-views
-           :title-bar
-           ;; Views
-           :components
-           :external-symbols
-           :items
-           :print-string
-           :representations
-           :slots
-           :source
-           :symbols
-           :use-list))
+  (:export #:html-view
+           #:html #:references #:title #:priority
+           #:all-views
+           #:defview
+           #:items
+           #:components
+           #:text-representation
+           #:html-representation
+           #:title-bar))

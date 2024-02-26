@@ -1,25 +1,35 @@
-;;;; System definition
+;;;; System definitions
 ;;
 ;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (asdf:defsystem #:html-inspector-views
-  :description "Describe html-inspector-views here"
+  :description "Infrastructure for defining views for moldable HTML-based inspectors"
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
   :license  "GPL"
   :version "0.0.1"
   :serial t
-  :depends-on (#:alexandria
+  :components ((:file "package")
+               (:file "html-inspector-views")))
+
+(asdf:defsystem #:html-inspector-views/standard
+  :description "HTML inspector views for standard Common Lisp objects"
+  :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
+  :license  "GPL"
+  :version "0.0.1"
+  :serial t
+  :depends-on (#:html-inspector-views
+               #:alexandria
                #:arrows
                #:str
                #:cl-markup
                #:closer-mop)
-  :components ((:file "package")
-               (:file "html-inspector-views")
+  :components ((:file "package-standard")
+               (:file "utils")
+               (:file "basic")
                (:file "pathnames")
-               (:file "lists")
                (:file "numbers")
                (:file "symbols")
-               (:file "slots")
+               (:file "lists")
                (:file "functions")
                (:file "classes")
                (:file "packages")
