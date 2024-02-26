@@ -19,7 +19,7 @@ A view contains four pieces of information:
  - an HTML snippet defining the view
  - an [Alist](https://lispcookbook.github.io/cl-cookbook/data-structures.html#alist) mapping HTML element ids starting with "object" to Lisp objects
  
-Any HTML element in the view whose id has an entry in the Alist is associated with a mouse click action that inspects the object referenced in the Alis.
+Any HTML element in the view whose id has an entry in the Alist is associated with a mouse click action that inspects the object referenced in the Alist.
  
 
 ## License
