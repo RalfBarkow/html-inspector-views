@@ -74,3 +74,39 @@
                      :title "Items"
                      :priority 1))))))
 
+;;
+;; Content view
+;;
+
+(defview content
+  :documentation "Show the content of a file")
+
+(defmethod content ((object pathname))
+  (when (pathname-name object)   ; test for file
+    (file-content (-> object pathname-type str:upcase alexandria:make-keyword) object)))
+
+;; Dispatch by pathname-type
+
+(defgeneric file-content (type pathname))
+
+(defmethod file-content ((type (eql :jpg)) pathname)
+  (image-view pathname))
+
+(defmethod file-content ((type (eql :jpeg)) pathname)
+  (image-view pathname))
+
+(defmethod file-content ((type (eql :png)) pathname)
+  (image-view pathname))
+
+(defmethod file-content ((type (eql :gif)) pathname)
+  (image-view pathname))
+
+;; Images are rendered directly by the browser
+
+(defun image-view (pathname)
+  ;; This doesn't work because the browser won't access local files (and possibly
+  ;; even can't, in some setups). We will have to encode the image as a data URL.
+  (html-view (markup:markup (:img :src (format nil "file://~a" pathname) :width "100%"))
+             nil
+             :title "Image"
+             :priority 1))

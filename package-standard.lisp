@@ -14,4 +14,6 @@
            #:slots
            #:source
            #:symbols
-           #:use-list))
+           #:use-list
+           #:content
+           #:file-content))
