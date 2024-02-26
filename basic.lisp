@@ -17,10 +17,6 @@
 ;;
 
 (defmethod title-bar ((object t))
-  (:documentation "Return an HTML inline element for an object's title bar,
-plus an alist mapping the HTML ids of elements to the objects they refer to.
-Defaults to the class name in italics followed by the object's
-html-representation.")
   (let* ((object-id (symbol-name (gensym "inspect")))
          (class-id (symbol-name (gensym "inspect")))
          (references (list (cons object-id object)
