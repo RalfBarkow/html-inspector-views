@@ -82,12 +82,16 @@
   :documentation "Show the content of a file")
 
 (defmethod content ((object pathname))
-  (when (pathname-name object)   ; test for file
+  (when (and (pathname-name object)        ; test for file
+             (uiop:file-exists-p object))  ; test for existence
     (file-content (-> object pathname-type str:upcase alexandria:make-keyword) object)))
 
 ;; Dispatch by pathname-type
 
 (defgeneric file-content (type pathname))
+
+(defmethod file-content ((type (eql :nil)) pathname)
+  nil)
 
 (defmethod file-content ((type (eql :jpg)) pathname)
   (image-view pathname))
@@ -103,10 +107,26 @@
 
 ;; Images are rendered directly by the browser
 
+(defgeneric mime-type (type))
+
+(defmethod mime-type ((type (eql :jpg)))
+  "image/jpeg")
+
+(defmethod mime-type ((type (eql :jpeg)))
+  "image/jpeg")
+
+(defmethod mime-type ((type (eql :png)))
+  "image/png")
+
+(defmethod mime-type ((type (eql :gif)))
+  "image/gif")
+
 (defun image-view (pathname)
-  ;; This doesn't work because the browser won't access local files (and possibly
-  ;; even can't, in some setups). We will have to encode the image as a data URL.
-  (html-view (markup:markup (:img :src (format nil "file://~a" pathname) :width "100%"))
-             nil
-             :title "Image"
-             :priority 1))
+  (let* ((bytes (alexandria:read-file-into-byte-vector pathname))
+         (encoded (base64:usb8-array-to-base64-string bytes))
+         (mime (mime-type (-> pathname pathname-type str:upcase alexandria:make-keyword)))
+         (data-url (str:concat "data:" mime ";base64," encoded)))
+    (html-view (markup:markup (:img :src data-url :width "100%"))
+               nil
+               :title "Image"
+               :priority 1)))

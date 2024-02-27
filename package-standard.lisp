@@ -17,4 +17,5 @@
            #:use-list
            #:content
            #:file-content
+           #:mime-type
            #:*image*))
