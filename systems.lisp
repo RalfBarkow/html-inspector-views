@@ -24,3 +24,17 @@
       (setf (title view) "Dependencies")
       (setf (priority view) 5))
     view))
+
+;;
+;; Source code view (ASD file)
+;;
+
+(defview source
+  :documentation "Show the source code file defining the system")
+
+(defmethod source ((object asdf/system:system))
+  (let ((view (content (asdf:system-source-file object))))
+    (when view
+      (setf (title view) "Source")
+      (setf (priority view) 1))
+    view))
