@@ -33,4 +33,6 @@
                (:file "functions")
                (:file "classes")
                (:file "packages")
+               (:file "systems")
+               (:file "image")
                (:file "conditions")))

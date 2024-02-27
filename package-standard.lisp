@@ -16,4 +16,5 @@
            #:symbols
            #:use-list
            #:content
-           #:file-content))
+           #:file-content
+           #:*image*))
