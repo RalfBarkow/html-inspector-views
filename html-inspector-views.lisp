@@ -5,14 +5,16 @@
 (in-package #:html-inspector-views)
 
 ;;
-;; HTML View class
+;; Generic and HTML view classes
 ;;
 
-(defclass html-view ()
-  ((html :reader html :initarg :html)
-   (references :reader references :initarg :references)
-   (title :accessor title :initarg :title)
+(defclass view ()
+  ((title :accessor title :initarg :title)
    (priority :accessor priority :initarg :priority)))
+
+(defclass html-view (view)
+  ((html :reader html :initarg :html)
+   (references :reader references :initarg :references)))
 
 (defun html-view (html references &key (title "View") (priority 99))
   (make-instance 'html-view
@@ -81,7 +83,7 @@ is a <span> containing the object's text-representation."))
 ;; Let's apply our own infrastructure to our central class!
 ;;
 
-(defmethod text-representation ((object html-view))
+(defmethod text-representation ((object view))
   (title object))
 
 ;;

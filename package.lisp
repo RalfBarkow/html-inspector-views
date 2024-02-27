@@ -4,7 +4,7 @@
 
 (defpackage :html-inspector-views
   (:use :cl)
-  (:export #:html-view
+  (:export #:view #:html-view
            #:html #:references #:title #:priority
            #:all-views
            #:defview
