@@ -7,5 +7,20 @@
 ;;
 ;; Text representation: just the system name
 ;;
+
 (defmethod text-representation ((object asdf/system:system))
   (asdf:component-name object))
+
+;;
+;; Dependency view
+;;
+
+(defview dependencies
+  :documentation "Show the dependencies of a system")
+
+(defmethod dependencies ((object asdf/system:system))
+  (let ((view (items (asdf:system-depends-on object))))
+    (when view
+      (setf (title view) "Dependencies")
+      (setf (priority view) 5))
+    view))
