@@ -39,7 +39,8 @@
 
 (defmethod print-string ((object t))
   (html-view (markup:markup
-                     (:p (princ-to-string object)))
+              (:div :class "inspector-text" 
+                    (princ-to-string object)))
              nil
              :title "Print"
              :priority 90))
