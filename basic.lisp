@@ -45,6 +45,10 @@
              :title "Print"
              :priority 90))
 
+;; Suppress the view for GUI classes
+(defmethod print-string ((object gui-class))
+  nil)
+
 ;;
 ;; The slots of any object
 ;;
@@ -69,3 +73,7 @@
                  references
                  :title "Slots"
                  :priority 10))))
+
+;; Suppress the view for GUI classes
+(defmethod slots ((object gui-class))
+  nil)

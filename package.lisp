@@ -12,4 +12,5 @@
            #:components
            #:text-representation
            #:html-representation
-           #:title-bar))
+           #:title-bar
+           #:gui-class))

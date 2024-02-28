@@ -95,3 +95,13 @@ is a <span> containing the object's text-representation."))
 plus an alist mapping the HTML ids of elements to the objects they refer to.
 Defaults to the class name in italics followed by the object's
 html-representation."))
+
+;;
+;; Base class for GUI classes
+;; GUI classes are classes created mainly to serve as a support
+;; for views. By adding this base class, standard object views
+;; such as print-string and slots are suppressed, reducing visual
+;; clutter.
+;;
+
+(defclass gui-class () ())

@@ -10,16 +10,12 @@
 ;; visual clutter. Better make a special class for this object.
 ;;
 
-(defclass image () ())
+(defclass image (gui-class) ())
 
 (defvar *image* (make-instance 'image))
 
 (defmethod text-representation ((object (eql *image*)))
   "image")
-
-;; The print-string view is not useful here
-(defmethod print-string ((object (eql *image*)))
-  nil)
 
 ;;
 ;; A view for all packages
