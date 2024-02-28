@@ -66,8 +66,9 @@
   :documentation "Show slots and their values")
 
 (defun slot-values (object)
-  (when-let ((names (->> (class-of object)
-                         c2mop:class-direct-slots
+  (when-let ((names (->> object
+                         class-of
+                         c2mop:class-slots
                          (mapcar #'c2mop:slot-definition-name))))
     (mapcar #'(lambda (name)
                 (cons (-> name symbol-name str:downcase)
