@@ -37,7 +37,7 @@
                  :priority 2))))
 
 ;;
-;; A view for all ASDF systems
+;; A view for all loaded ASDF systems
 ;;
 
 (defview systems
@@ -55,3 +55,16 @@
                  references
                  :title "Systems"
                  :priority 1))))
+
+;;
+;; A view for *features*
+;;
+
+(defview features
+  :documentation "Show all features in the image")
+
+(defmethod features ((object (eql *image*)))
+  (let ((view (items (-<> *features* copy-list (sort #'string<) (mapcar #'str:downcase <>)))))
+    (setf (title view) "Features")
+    (setf (priority view) 3)
+    view))
