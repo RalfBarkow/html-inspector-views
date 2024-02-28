@@ -13,4 +13,5 @@
            #:text-representation
            #:html-representation
            #:title-bar
-           #:gui-class))
+           #:gui-class
+           #:pane-title))

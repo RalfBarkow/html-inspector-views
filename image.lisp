@@ -12,10 +12,7 @@
 
 (defclass image (gui-class) ())
 
-(defvar *image* (make-instance 'image))
-
-(defmethod text-representation ((object (eql *image*)))
-  "image")
+(defvar *image* (make-instance 'image :pane-title "Image"))
 
 ;;
 ;; A view for all packages

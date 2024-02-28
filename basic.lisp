@@ -30,6 +30,15 @@
               (markup:raw (html-representation object)))))
      references)))
 
+(defmethod title-bar ((object gui-class))
+  (let* ((object-id (symbol-name (gensym "inspect")))
+         (references (list (cons object-id object))))
+    (values
+     (markup:markup
+      (:span :id object-id :class "inspector-title-bar-object"
+             (pane-title object)))
+     references)))
+
 ;;
 ;; The printed representation of an object
 ;;
