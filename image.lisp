@@ -17,6 +17,10 @@
 (defmethod text-representation ((object (eql *image*)))
   "image")
 
+;; The print-string view is not useful here
+(defmethod print-string ((object (eql *image*)))
+  nil)
+
 ;;
 ;; A view for all packages
 ;;
