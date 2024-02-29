@@ -4,40 +4,47 @@
 
 (in-package #:html-inspector-views/standard)
 
+;;
+;; Source code view
+;;
 (defview source
   :documentation "Show source code of a function")
 
-#+sbcl
+(defmethod source ((object function))
+  (when-let ((code (source-code function)))
+    (html-view (markup:markup
+                (:pre (:code code)))
+               nil
+               :title "Source code"
+               :priority 1)))
+
 (defun source-code (function)
-  (let* ((fn-info (sb-introspect:find-definition-source function))
-         (pathname (sb-introspect:definition-source-pathname fn-info))
-         (offset (sb-introspect:definition-source-character-offset fn-info))
-         (code (when (and pathname offset)
-                 (with-open-file (input pathname
-                                        :direction :input
-                                        :if-does-not-exist nil)
-                   (when input
-                     (loop for i from 0 below offset do (read-char input))
-                     (read input))))))
-    (if code
-      (values code pathname offset)
-      (values nil nil nil))))
+  (multiple-value-bind (pathname offset)
+      (source-code-location object)
+    (when (and pathname offset)
+      (with-open-file (input pathname
+                             :direction :input
+                             :if-does-not-exist nil)
+        (when input
+          (loop for i from 0 below offset do (read-char input))
+          (read input))))))
+
+;; For now, only SBCL is supported
 
 #+sbcl
-(defmethod source ((object function))
-  (multiple-value-bind (code pathname offset)
-      (source-code object)
-    (when code
-      (html-view (markup:markup
-                  (:p (princ-to-string pathname))
-                  (:br)
-                  (:p (princ-to-string offset))
-                  (:br)
-                  (:br)
-                  (:pre (:code code)))
-                 nil
-                 :title "Source code"
-                 :priority 1))))
+(defun source-code-location (function)
+  (let* ((fn-info (sb-introspect:find-definition-source function))
+         (pathname (sb-introspect:definition-source-pathname fn-info))
+         (offset (sb-introspect:definition-source-character-offset fn-info)))
+    (values pathname offset)))
+
+#-sbcl
+(defun source-code-location (function)
+  (values nil nil))
+
+;;
+;; Function name as text representation
+;;
 
 #+sbcl
 (setf (fdefinition 'function-name) #'sb-impl::%fun-name)
