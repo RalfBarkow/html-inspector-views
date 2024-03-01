@@ -8,5 +8,8 @@
 ;; Render conditions in CSS class "inspector-error"
 ;;
 
-(defmethod html-representation ((object condition))
-  (markup:markup (:span :class "inspector-error" (text-representation object))))
+(defmethod html-representation ((object condition) &optional id)
+  (let ((text (text-representation object)))
+    (if id
+        (markup:markup (:span :id id :class "inspector-error" text))
+        (markup:markup (:span :class "inspector-error" text)))))

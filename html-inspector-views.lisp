@@ -75,9 +75,10 @@ title bars. Defaults to write-to-string with :escape nil :readably nil.")
   (:method ((object t))
     (write-to-string object :length 100 :escape nil :readably nil)))
 
-(defgeneric html-representation (object)
+(defgeneric html-representation (object &optional id)
   (:documentation "Return an HTML string representing the object. The default
-is a <span> containing the object's text-representation."))
+is a <span> containing the object's text-representation. If id is given, it
+becomes the HTML element's id."))
 
 ;;
 ;; Let's apply our own infrastructure to our central class!

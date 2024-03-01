@@ -29,16 +29,30 @@
   :documentation "Show the superclasses of a class")
 
 (defmethod superclasses ((class class))
-  (when-let ((view (items (c2mop:class-direct-superclasses class))))
-    (setf (title view) "Superclasses")
-    (setf (priority view) 5)
-    view))
+  (multiple-value-bind (html references)
+      (-> class superclass-tree tree)
+    (unless (str:empty? html)
+      (html-view html
+                 references
+                 :title "Superclasses"
+                 :priority 5))))
+
+(defun superclass-tree (class)
+  (cons class
+        (mapcar #'superclass-tree (c2mop:class-direct-superclasses class))))
 
 (defview subclasses
   :documentation "Show the subclasses of a class")
 
 (defmethod subclasses ((class class))
-  (when-let ((view (items (c2mop:class-direct-subclasses class))))
-    (setf (title view) "Subclasses")
-    (setf (priority view) 6)
-    view))
+  (multiple-value-bind (html references)
+      (-> class subclass-tree tree)
+    (unless (str:empty? html)
+      (html-view html
+                 references
+                 :title "Subclasses"
+                 :priority 6))))
+
+(defun subclass-tree (class)
+  (cons class
+        (mapcar #'subclass-tree (c2mop:class-direct-subclasses class))))

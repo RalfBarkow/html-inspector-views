@@ -8,8 +8,11 @@
 ;; The HTML representation of an object defaults to its text representation
 ;;
 
-(defmethod html-representation ((object t))
-  (markup:markup (:span (text-representation object))))
+(defmethod html-representation ((object t) &optional id)
+  (let ((text (text-representation object)))
+    (if id 
+        (markup:markup (:span :id id text))
+        (markup:markup (:span text)))))
 
 ;;
 ;; The title bar of an inspector pane defaults to the class name

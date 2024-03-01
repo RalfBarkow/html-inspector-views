@@ -7,6 +7,7 @@
 ;;
 ;; Simple tables
 ;;
+
 (defun key-value-table (kv-pairs)
   (let ((html-trs '())
         (references '()))
@@ -36,3 +37,33 @@
               references)))
     (values (apply #'str:concat (nreverse html-trs)) references)))
 
+;;
+;; Trees
+;;
+
+(defclass accumulator ()
+  ((items :accessor accumulator-items :initarg :items)))
+
+(defun make-accumulator ()
+  (make-instance 'accumulator :items '()))
+
+(defun tree (cons-tree)
+  (let* ((a (make-accumulator))
+         (html (tree* cons-tree a)))
+    (values html (accumulator-items a))))
+
+(defun tree* (cons-tree references)
+  (if (consp cons-tree)
+      (let ((head (as-html (car cons-tree) references)))
+        (cond
+          ((null (cdr cons-tree)) head)
+          (t (let ((subtree (loop for item in (cdr cons-tree)
+                                  collect (markup:markup (:li (markup:raw (tree* item references)))))))
+               (str:concat head
+                           (markup:markup (:ul (markup:raw (apply #'str:concat subtree)))))))))
+      (as-html cons-tree references)))
+
+(defun as-html (object references)
+  (let ((html-id (symbol-name (gensym "inspect"))))
+    (push (cons html-id object) (accumulator-items references))
+    (html-representation object html-id)))
