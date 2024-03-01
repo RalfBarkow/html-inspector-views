@@ -20,3 +20,25 @@
                  references
                  :title "Slots"
                  :priority 1))))
+
+;;
+;; Superclasses and subclasses
+;;
+
+(defview superclasses
+  :documentation "Show the superclasses of a class")
+
+(defmethod superclasses ((class class))
+  (when-let ((view (items (c2mop:class-direct-superclasses class))))
+    (setf (title view) "Superclasses")
+    (setf (priority view) 5)
+    view))
+
+(defview subclasses
+  :documentation "Show the subclasses of a class")
+
+(defmethod subclasses ((class class))
+  (when-let ((view (items (c2mop:class-direct-subclasses class))))
+    (setf (title view) "Subclasses")
+    (setf (priority view) 6)
+    view))
