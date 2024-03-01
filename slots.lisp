@@ -29,7 +29,8 @@
                          (mapcar #'c2mop:slot-definition-name))))
     (mapcar #'(lambda (name)
                 (cons (-> name symbol-name str:downcase)
-                      (slot-value object name)))
+                      (handler-case (slot-value object name)
+                        (unbound-slot (c) c))))
             names)))
 
 (defmethod slots ((object t))
