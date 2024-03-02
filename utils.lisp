@@ -49,18 +49,22 @@
 
 (defun tree (cons-tree)
   (let* ((a (make-accumulator))
-         (html (tree* cons-tree a)))
+         (html (tree* cons-tree a t)))
     (values html (accumulator-items a))))
 
-(defun tree* (cons-tree references)
+(defun tree* (cons-tree references root?)
   (if (consp cons-tree)
       (let ((head (as-html (car cons-tree) references)))
         (cond
           ((null (cdr cons-tree)) head)
-          (t (let ((subtree (loop for item in (cdr cons-tree)
-                                  collect (markup:markup (:li (markup:raw (tree* item references)))))))
-               (str:concat head
-                           (markup:markup (:ul (markup:raw (apply #'str:concat subtree)))))))))
+          (t (let* ((ul-classes (if root? "inspector-tree" ""))
+                    (subtree (loop for item in (cdr cons-tree)
+                                   collect (markup:markup
+                                            (:li (markup:raw (tree* item references nil)))))))
+               (markup:markup (:details :open nil
+                                        (:summary (markup:raw head))
+                                        (:ul :class ul-classes
+                                             (markup:raw (apply #'str:concat subtree)))))))))
       (as-html cons-tree references)))
 
 (defun as-html (object references)
