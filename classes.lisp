@@ -30,7 +30,7 @@
 
 (defmethod superclasses ((class class))
   (multiple-value-bind (html references)
-      (-> class superclass-tree tree)
+      (->> class superclass-tree cdr (cons nil) tree)
     (unless (str:empty? html)
       (html-view html
                  references
@@ -46,7 +46,7 @@
 
 (defmethod subclasses ((class class))
   (multiple-value-bind (html references)
-      (-> class subclass-tree tree)
+      (->> class subclass-tree cdr (cons nil) tree)
     (unless (str:empty? html)
       (html-view html
                  references

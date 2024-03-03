@@ -54,20 +54,24 @@
 
 (defun tree* (cons-tree references root?)
   (if (consp cons-tree)
-      (let ((head (as-html (car cons-tree) references)))
+      (let ((head (some-> (car cons-tree) (view-button references))))
         (cond
           ((null (cdr cons-tree)) head)
           (t (let* ((ul-classes (if root? "inspector-tree" ""))
                     (subtree (loop for item in (cdr cons-tree)
                                    collect (markup:markup
                                             (:li (markup:raw (tree* item references nil)))))))
-               (markup:markup (:details :open nil
-                                        (:summary (markup:raw head))
-                                        (:ul :class ul-classes
-                                             (markup:raw (apply #'str:concat subtree)))))))))
-      (as-html cons-tree references)))
+               (if head
+                   (markup:markup (:details :open nil
+                                            (:summary (markup:raw head))
+                                            (:ul :class ul-classes
+                                                 (markup:raw (apply #'str:concat subtree)))))
+                   (markup:markup (:ul :class ul-classes
+                                       (markup:raw (apply #'str:concat subtree)))))))))
+      (view-button cons-tree references)))
 
-(defun as-html (object references)
+(defun view-button (object references)
   (let ((html-id (symbol-name (gensym "inspect"))))
     (push (cons html-id object) (accumulator-items references))
-    (html-representation object html-id)))
+    (markup:markup (:span :class "view-button"
+                          (markup:raw (html-representation object html-id))))))
