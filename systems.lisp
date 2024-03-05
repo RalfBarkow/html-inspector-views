@@ -19,11 +19,23 @@
   :documentation "Show the dependencies of a system")
 
 (defmethod dependencies ((system asdf/system:system))
-  (let ((view (items (mapcar #'asdf:find-system (asdf:system-depends-on system)))))
-    (when view
-      (setf (title view) "Dependencies")
-      (setf (priority view) 5))
-    view))
+  (multiple-value-bind (html references)
+      (->> system dependency-tree cdr (cons nil) tree)
+    (unless (str:empty? html)
+      (html-view html
+                 references
+                 :title "Dependencies"
+                 :priority 5))))
+
+(defun dependency-tree (system)
+  (cons system
+        (mapcar #'dependency-tree (system-dependencies system))))
+
+(defun system-dependencies (system)
+  (->> system
+      asdf:system-depends-on
+      (remove-if-not #'stringp)
+      (mapcar #'asdf:find-system)))
 
 ;;
 ;; Dependendee view
@@ -32,18 +44,24 @@
 (defview dependees
   :documentation "Show the dependees of a system")
 
-(defmethod dependees ((object asdf/system:system))
-  (let ((view (items (dependees-of object))))
-    (when view
-      (setf (title view) "Dependendees")
-      (setf (priority view) 6))
-    view))
+(defmethod dependees ((system asdf/system:system))
+  (multiple-value-bind (html references)
+      (->> system dependee-tree cdr (cons nil) tree)
+    (unless (str:empty? html)
+      (html-view html
+                 references
+                 :title "Dependees"
+                 :priority 6))))
 
-(defun dependees-of (system)
+(defun system-dependees (system)
   (remove-if-not #'(lambda (s) (member (asdf:component-name system)
                                        (asdf:system-depends-on s)
                                        :test #'equal))
                  (loaded-systems)))
+
+(defun dependee-tree (system)
+  (cons system
+        (mapcar #'dependee-tree (system-dependees system))))
 
 ;;
 ;; Source code view (ASD file)
@@ -52,8 +70,8 @@
 (defview source
   :documentation "Show the source code file defining the system")
 
-(defmethod source ((object asdf/system:system))
-  (let ((view (content (asdf:system-source-file object))))
+(defmethod source ((system asdf/system:system))
+  (let ((view (content (asdf:system-source-file system))))
     (when view
       (setf (title view) "Source")
       (setf (priority view) 1))
