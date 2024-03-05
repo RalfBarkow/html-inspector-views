@@ -18,8 +18,8 @@
 (defview dependencies
   :documentation "Show the dependencies of a system")
 
-(defmethod dependencies ((object asdf/system:system))
-  (let ((view (items (asdf:system-depends-on object))))
+(defmethod dependencies ((system asdf/system:system))
+  (let ((view (items (mapcar #'asdf:find-system (asdf:system-depends-on system)))))
     (when view
       (setf (title view) "Dependencies")
       (setf (priority view) 5))
