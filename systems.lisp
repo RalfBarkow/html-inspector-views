@@ -26,6 +26,26 @@
     view))
 
 ;;
+;; Dependendee view
+;;
+
+(defview dependees
+  :documentation "Show the dependees of a system")
+
+(defmethod dependees ((object asdf/system:system))
+  (let ((view (items (dependees-of object))))
+    (when view
+      (setf (title view) "Dependendees")
+      (setf (priority view) 6))
+    view))
+
+(defun dependees-of (system)
+  (remove-if-not #'(lambda (s) (member (asdf:component-name system)
+                                       (asdf:system-depends-on s)
+                                       :test #'equal))
+                 (loaded-systems)))
+
+;;
 ;; Source code view (ASD file)
 ;;
 

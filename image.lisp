@@ -42,16 +42,19 @@
 
 (defmethod systems ((object (eql *image*)))
   (multiple-value-bind (html-trs references)
-      (-<> (asdf:already-loaded-systems)
-           (mapcar #'asdf:find-system <>)
-           (sort #'string< :key #'asdf:component-name)
-           (coerce 'vector)
-           index-value-table)
+      (-> (loaded-systems)
+          (sort #'string< :key #'asdf:component-name)
+          (coerce 'vector)
+          index-value-table)
     (unless (str:empty? html-trs)
       (html-view (markup:markup (:table (markup:raw html-trs)))
                  references
                  :title "Systems"
                  :priority 1))))
+
+(defun loaded-systems ()
+  (->> (asdf:already-loaded-systems)
+       (mapcar #'asdf:find-system)))
 
 ;;
 ;; A view for *features*
