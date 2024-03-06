@@ -28,8 +28,11 @@
 ;;
 
 (defun all-views (object)
-  (remove-if-not (lambda (x) x)
-                 (mapcar (lambda (f) (funcall f object)) *view-functions*)))
+  (sort
+   (remove-if-not (lambda (x) x)
+                  (mapcar (lambda (f) (funcall f object)) *view-functions*))
+   #'<
+   :key #'priority))
 
 ;;
 ;; List of view functions
