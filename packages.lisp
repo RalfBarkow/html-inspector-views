@@ -49,33 +49,33 @@
                 (progn
                   (push (cons symbol-id s) references)
                   (markup:markup
-                   (:td (:span :id symbol-id :class "view-button" (symbol-name s)))))
+                   (:td (:span :id symbol-id :class "inspector-clickable" (symbol-name s)))))
                 (if (boundp s)
                     (let ((value (symbol-value s)))
                       (push (cons value-id value) references)
                       (markup:markup
-                       (:td (:span :id value-id :class "view-button"
+                       (:td (:span :id value-id :class "inspector-clickable"
                                    (str:downcase (class-name (class-of value)))))))
                     (markup:markup (:td "-")))
                 (if (fboundp s)
                     (progn
                       (push (cons function-id (symbol-function s)) references)
                       (markup:markup
-                       (:td (:span :id function-id :class "view-button"
+                       (:td (:span :id function-id :class "inspector-clickable"
                                    (if (macro-function s) "macro" "fun")))))
                     (markup:markup (:td "-")))
                 (if-let (class (find-class s nil))
                     (progn
                       (push (cons class-id class) references)
                       (markup:markup
-                       (:td (:span :id class-id :class "view-button"
+                       (:td (:span :id class-id :class "inspector-clickable"
                                    (str:downcase (class-name (class-of class)))))))
                     (markup:markup (:td "-")))
                 (if (symbol-plist s)
                     (progn
                       (push (cons plist-id (symbol-plist s)) references)
                       (markup:markup
-                       (:td (:span :id plist-id :class "view-button" "✓"))))
+                       (:td (:span :id plist-id :class "inspector-clickable" "✓"))))
                     (markup:markup (:td "-")))
                 "</tr>")))
         (push html-tr html-trs)))

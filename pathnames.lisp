@@ -38,7 +38,7 @@
         (let ((html-id (symbol-name (gensym "inspect"))))
           (push (markup:markup
                  (:tr (:td (:small (princ-to-string i)))
-                      (:td (:button :id html-id :class "view-button"
+                      (:td (:button :id html-id :class "clickable-element"
                                     (last (pathname-directory dir))))))
                 html1)
           (push (cons html-id dir)
@@ -47,7 +47,7 @@
         (let ((html-id (symbol-name (gensym "inspect"))))
           (push (markup:markup
                  (:tr (:td (:small (princ-to-string i)))
-                      (:td (:button :id html-id :class "view-button"
+                      (:td (:button :id html-id :class "clickable-element"
                                     (-> (make-pathname :name (pathname-name file)
                                                        :type (pathname-type file))
                                         princ-to-string)))))
