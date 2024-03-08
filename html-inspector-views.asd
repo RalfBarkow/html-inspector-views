@@ -26,7 +26,6 @@
   :components ((:file "package-standard")
                (:file "utils")
                (:file "basic")
-               (:file "slots")
                (:file "pathnames")
                (:file "numbers")
                (:file "symbols")
