@@ -19,13 +19,11 @@
   :documentation "Show the dependencies of a system")
 
 (defmethod dependencies ((system asdf/system:system))
-  (multiple-value-bind (html references)
-      (->> system dependency-tree cdr (cons nil) tree)
-    (unless (str:empty? html)
-      (html-view html
-                 references
-                 :title "Dependencies"
-                 :priority 5))))
+  (when (system-dependencies system)
+    (lazy-html-view #'(lambda ()
+                        (->> system dependency-tree cdr (cons nil) tree))
+                    :title "Dependencies"
+                    :priority 5)))
 
 (defun dependency-tree (system)
   (cons system
@@ -45,13 +43,11 @@
   :documentation "Show the dependees of a system")
 
 (defmethod dependees ((system asdf/system:system))
-  (multiple-value-bind (html references)
-      (->> system dependee-tree cdr (cons nil) tree)
-    (unless (str:empty? html)
-      (html-view html
-                 references
-                 :title "Dependees"
-                 :priority 6))))
+  (when (system-dependees system)
+    (lazy-html-view #'(lambda ()
+                        (->> system dependee-tree cdr (cons nil) tree))
+                    :title "Dependees"
+                    :priority 6)))
 
 (defun system-dependees (system)
   (remove-if-not #'(lambda (s) (member (asdf:component-name system)

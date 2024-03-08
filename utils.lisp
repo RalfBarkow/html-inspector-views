@@ -18,11 +18,14 @@
 ;; Clickable element with an object reference
 ;;
 
-(defun clickable-element (object references)
+(defun clickable-element (object references &key (show nil show?))
   (let ((html-id (symbol-name (gensym "inspect"))))
     (push (cons html-id object) (accumulator-items references))
     (markup:markup (:span :class "inspector-clickable"
-                          (markup:raw (html-representation object html-id))))))
+                          (markup:raw (html-representation (if show?
+                                                               show
+                                                               object)
+                                                           html-id))))))
 
 ;;
 ;; Simple tables

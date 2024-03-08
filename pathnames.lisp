@@ -27,49 +27,49 @@
 ;;
 
 (defmethod items ((object pathname))
-  (unless (pathname-name object)        ; test for directory
-    (let ((references '())
-          (html1 '())
-          (html2 '()))
-      (loop for i from 0 and dir in (uiop:subdirectories object) do
-        (let ((html-id (symbol-name (gensym "inspect"))))
-          (push (markup:markup
-                 (:tr (:td (:small (princ-to-string i)))
-                      (:td (:button :id html-id :class "clickable-element"
-                                    (last (pathname-directory dir))))))
-                html1)
-          (push (cons html-id dir)
-                references)))
-      (loop for i from 0 and file in (uiop:directory-files object) do
-        (let ((html-id (symbol-name (gensym "inspect"))))
-          (push (markup:markup
-                 (:tr (:td (:small (princ-to-string i)))
-                      (:td (:button :id html-id :class "clickable-element"
-                                    (-> (make-pathname :name (pathname-name file)
-                                                       :type (pathname-type file))
-                                        princ-to-string)))))
-                html2)
-          (push (cons html-id file)
-                references)))
-      (let ((html
-              (str:concat
-               (unless (null html1)
-                 (markup:markup
-                  (:details :open nil
-                            (:summary "Directories")
-                            (:table 
-                             (markup:raw (apply #'str:concat (nreverse html1)))))))
-               (unless (null html2)
-                 (markup:markup
-                  (:details :open nil
-                            (:summary "Files")
-                            (:table 
-                             (markup:raw (apply #'str:concat (nreverse html2))))))))))
-        (unless (str:empty? html)
-          (html-view html
-                     references
-                     :title "Items"
-                     :priority 1))))))
+  (unless (or (pathname-name object)
+              (zerop (+ (length (uiop:subdirectories object))
+                        (length (uiop:directory-files object)))))
+    (lazy-html-view #'(lambda ()
+                        (directory-items object))
+                    :title "Items"
+                    :priority 1)))
+
+(defun directory-items (pathname)
+  (let* ((references (make-accumulator))
+         (html1
+           (loop for dir in (uiop:subdirectories pathname)
+                 and i from 0
+                 collect (markup:markup
+                          (:tr (:td (:small :class "inspector-index"
+                                            (princ-to-string i)))
+                               (:td (markup:raw (clickable-element dir references
+                                                                   :show (car (last (pathname-directory dir))))))))))
+         (html2
+           (loop for file in (uiop:directory-files pathname)
+                 and i from 0
+                 collect (markup:markup
+                          (:tr (:td (:small :class "inspector-index"
+                                            (princ-to-string i)))
+                               (:td (:td (markup:raw (clickable-element file references
+                                                                        :show (-> (make-pathname :name (pathname-name file)
+                                                                                                 :type (pathname-type file))
+                                                                                  princ-to-string)))))))))
+         (html
+           (str:concat
+            (unless (null html1)
+              (markup:markup
+               (:details :open nil
+                         (:summary "Directories")
+                         (:table 
+                          (markup:raw (apply #'str:concat html1))))))
+            (unless (null html2)
+              (markup:markup
+               (:details :open nil
+                         (:summary "Files")
+                         (:table 
+                          (markup:raw (apply #'str:concat html2)))))))))
+    (values html (accumulator-items references))))
 
 ;;
 ;; Content view
@@ -86,6 +86,9 @@
 ;; Dispatch by pathname-type
 
 (defgeneric file-content (type pathname))
+
+(defmethod file-content ((type t) pathname)
+  nil)
 
 (defmethod file-content ((type (eql :nil)) pathname)
   nil)
@@ -119,11 +122,12 @@
   "image/gif")
 
 (defun image-view (pathname)
-  (let* ((bytes (alexandria:read-file-into-byte-vector pathname))
-         (encoded (base64:usb8-array-to-base64-string bytes))
-         (mime (mime-type (-> pathname pathname-type str:upcase alexandria:make-keyword)))
-         (data-url (str:concat "data:" mime ";base64," encoded)))
-    (html-view (markup:markup (:img :src data-url :width "100%"))
-               nil
-               :title "Image"
-               :priority 1)))
+  (lazy-html-view #'(lambda ()
+                      (let* ((bytes (alexandria:read-file-into-byte-vector pathname))
+                             (encoded (base64:usb8-array-to-base64-string bytes))
+                             (mime (mime-type (-> pathname pathname-type str:upcase alexandria:make-keyword)))
+                             (data-url (str:concat "data:" mime ";base64," encoded)))
+                        (values (markup:markup (:img :src data-url :width "100%"))
+                                nil)))
+                  :title "Image"
+                  :priority 1))
