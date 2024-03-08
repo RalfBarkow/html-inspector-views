@@ -23,6 +23,15 @@
                  :title title
                  :priority priority))
 
+(defclass lazy-html-view (view)
+  ((create-html :reader create-html :initarg :create-html)))
+
+(defun lazy-html-view (fn &key (title "View") (priority 99))
+  (make-instance 'lazy-html-view
+                 :create-html fn
+                 :title title
+                 :priority priority))
+
 ;;
 ;; Retrieve all views for an object
 ;;

@@ -17,13 +17,10 @@
         (cons "Version" (pathname-version p))))
 
 (defmethod components ((object pathname))
-  (multiple-value-bind (html-trs references)
-      (-> object pathname-components key-value-table)
-    (unless (str:empty? html-trs)
-      (html-view (markup:markup (:table (markup:raw html-trs)))
-                 references
-                 :title "Components"
-                 :priority 5))))
+  (lazy-html-view #'(lambda ()
+                      (-> object pathname-components key-value-table))
+                  :title "Components"
+                  :priority 5))
 
 ;;
 ;; Directory view

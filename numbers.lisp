@@ -14,24 +14,19 @@
         (cons "Binary" (format nil "#b~b" n))))
 
 (defmethod representations ((object integer))
-  (multiple-value-bind (html-trs references)
-      (-> object integer-representations key-value-table)
-    (unless (str:empty? html-trs)
-      (html-view (markup:markup (:table (markup:raw html-trs)))
-                 references
-                 :title "Representations"
-                 :priority 1))))
+  (lazy-html-view #'(lambda ()
+                      (-> object integer-representations key-value-table))
+                  :title "Representations"
+                  :priority 1))
 
 (defun rational-representations (n)
   (list (cons "Fraction" (princ-to-string n))
         (cons "Float" (format nil "~10$" 2/3))))
 
 (defmethod representations ((object rational))
-  (multiple-value-bind (html-trs references)
-      (-> object rational-representations key-value-table)
-    (unless (str:empty? html-trs)
-      (html-view (markup:markup (:table (markup:raw html-trs)))
-                 references
-                 :title "Representations"
-                 :priority 1))))
+  (lazy-html-view #'(lambda ()
+                      (-> object rational-representations key-value-table))
+                  :title "Representations"
+                  :priority 1))
+
 

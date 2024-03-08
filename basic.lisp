@@ -79,13 +79,11 @@
             names)))
 
 (defmethod slots ((object t))
-  (multiple-value-bind (html-trs references)
-      (-> object slot-values key-value-table)
-    (unless (str:empty? html-trs)
-      (html-view (markup:markup (:table (markup:raw html-trs)))
-                 references
-                 :title "Slots"
-                 :priority 10))))
+  (when-let (values (slot-values object))
+    (lazy-html-view #'(lambda ()
+                        (key-value-table values))
+                    :title "Slots"
+                    :priority 10)))
 
 ;; Suppress the view for GUI classes
 (defmethod slots ((object gui-class))

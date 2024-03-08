@@ -22,16 +22,13 @@
   :documentation "Show all packages in the image")
 
 (defmethod packages ((object (eql *image*)))
-  (multiple-value-bind (html-trs references)
-      (-> (list-all-packages)
-          (sort #'string< :key #'package-name)
-          (coerce 'vector)
-          index-value-table)
-    (unless (str:empty? html-trs)
-      (html-view (markup:markup (:table (markup:raw html-trs)))
-                 references
-                 :title "Packages"
-                 :priority 2))))
+  (lazy-html-view #'(lambda ()
+                      (-> (list-all-packages)
+                          (sort #'string< :key #'package-name)
+                          (coerce 'vector)
+                          index-value-table))
+                  :title "Packages"
+                  :priority 2))
 
 ;;
 ;; A view for all loaded ASDF systems
@@ -41,16 +38,13 @@
   :documentation "Show all ASDF systems loaded into the image")
 
 (defmethod systems ((object (eql *image*)))
-  (multiple-value-bind (html-trs references)
-      (-> (loaded-systems)
-          (sort #'string< :key #'asdf:component-name)
-          (coerce 'vector)
-          index-value-table)
-    (unless (str:empty? html-trs)
-      (html-view (markup:markup (:table (markup:raw html-trs)))
-                 references
-                 :title "Systems"
-                 :priority 1))))
+  (lazy-html-view #'(lambda ()
+                      (-> (loaded-systems)
+                          (sort #'string< :key #'asdf:component-name)
+                          (coerce 'vector)
+                          index-value-table))
+                  :title "Systems"
+                  :priority 1))
 
 (defun loaded-systems ()
   (->> (asdf:already-loaded-systems)

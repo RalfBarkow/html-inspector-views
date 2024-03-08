@@ -20,10 +20,7 @@
         (cons "Plist" (symbol-plist s))))
 
 (defmethod components ((object symbol))
-  (multiple-value-bind (html-trs references)
-      (-> object symbol-components key-value-table)
-    (unless (str:empty? html-trs)
-      (html-view (markup:markup (:table (markup:raw html-trs)))
-                 references
-                 :title "Components"
-                 :priority 1))))
+  (lazy-html-view '#(lambda ()
+                     (-> object symbol-components key-value-table))
+                  :title "Components"
+                  :priority 1))

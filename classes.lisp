@@ -9,17 +9,15 @@
     (-> symbol symbol-package-qualified-name str:downcase)
     (call-next-method)))
 
-(defmethod slots ((object class))
-  (multiple-value-bind (html-trs references)
-      (->> object
-           c2mop:class-direct-slots
-           (map 'vector #'c2mop:slot-definition-name)
-           index-value-table)
-    (unless (str:empty? html-trs)
-      (html-view (markup:markup (:table (markup:raw html-trs)))
-                 references
-                 :title "Slots"
-                 :priority 1))))
+(defmethod slots ((class class))
+  (when (c2mop:class-slots class)
+    (lazy-html-view #'(lambda ()
+                        (->> class
+                             c2mop:class-direct-slots
+                             (map 'vector #'c2mop:slot-definition-name)
+                             index-value-table))
+                    :title "Slots"
+                    :priority 1)))
 
 ;;
 ;; Superclasses and subclasses
@@ -29,13 +27,11 @@
   :documentation "Show the superclasses of a class")
 
 (defmethod superclasses ((class class))
-  (multiple-value-bind (html references)
-      (->> class superclass-tree cdr (cons nil) tree)
-    (unless (str:empty? html)
-      (html-view html
-                 references
-                 :title "Superclasses"
-                 :priority 5))))
+  (when (c2mop:class-direct-superclasses class)
+    (lazy-html-view #'(lambda ()
+                        (->> class superclass-tree cdr (cons nil) tree))
+                    :title "Superclasses"
+                    :priority 5)))
 
 (defun superclass-tree (class)
   (cons class
@@ -45,13 +41,11 @@
   :documentation "Show the subclasses of a class")
 
 (defmethod subclasses ((class class))
-  (multiple-value-bind (html references)
-      (->> class subclass-tree cdr (cons nil) tree)
-    (unless (str:empty? html)
-      (html-view html
-                 references
-                 :title "Subclasses"
-                 :priority 6))))
+  (when (c2mop:class-direct-subclasses class)
+    (lazy-html-view #'(lambda ()
+                        (->> class subclass-tree cdr (cons nil) tree))
+                    :title "Subclasses"
+                    :priority 6)))
 
 (defun subclass-tree (class)
   (cons class

@@ -5,13 +5,11 @@
 (in-package #:html-inspector-views/standard)
 
 (defmethod items ((object vector))
-  (multiple-value-bind (html-trs references)
-      (-> object index-value-table)
-    (unless (str:empty? html-trs)
-      (html-view (markup:markup (:table (markup:raw html-trs)))
-                 references
-                 :title "Items"
-                 :priority 5))))
+  (unless (zerop (length object) )
+    (lazy-html-view #'(lambda ()
+                        (-> object index-value-table))
+                    :title "Items"
+                    :priority 5)))
 
 (defmethod items ((object cons))
   (items (coerce object 'vector)))
