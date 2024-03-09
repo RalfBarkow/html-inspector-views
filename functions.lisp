@@ -7,8 +7,6 @@
 ;;
 ;; Source code view
 ;;
-(defview source
-  :documentation "Show source code of a function")
 
 (defmethod source ((object function))
   (when-let ((code (source-code function)))

@@ -66,9 +66,7 @@
 
 
 ;;
-;; Two commonly specialized views:
-;;  - items of a collection
-;;  - components of an aggregate
+;; Some commonly specialized views
 ;;
 
 (defview items
@@ -76,6 +74,12 @@
 
 (defview components
   :documentation "Show the components of an aggregate, such as a URL or a pathname")
+
+(defview content
+  :documentation "Show the content of an object")
+
+(defview source
+  :documentation "Show source code")
 
 ;;
 ;; Text and HTML representations for objects in views and title bars

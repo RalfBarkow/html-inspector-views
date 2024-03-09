@@ -10,6 +10,8 @@
            #:defview
            #:items
            #:components
+           #:content
+           #:source
            #:text-representation
            #:html-representation
            #:title-bar

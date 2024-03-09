@@ -75,9 +75,6 @@
 ;; Content view
 ;;
 
-(defview content
-  :documentation "Show the content of a file")
-
 (defmethod content ((object pathname))
   (when (and (pathname-name object)        ; test for file
              (uiop:file-exists-p object))  ; test for existence
