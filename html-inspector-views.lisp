@@ -78,6 +78,9 @@
 (defview content
   :documentation "Show the content of an object")
 
+(defview description
+  :documentation "Show a description of an object")
+
 (defview source
   :documentation "Show source code")
 

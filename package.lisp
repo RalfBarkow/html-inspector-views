@@ -11,6 +11,7 @@
            #:items
            #:components
            #:content
+           #:description
            #:source
            #:text-representation
            #:html-representation
