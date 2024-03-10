@@ -22,7 +22,8 @@
                #:arrows
                #:str
                #:cl-markup
-               #:closer-mop)
+               #:closer-mop
+               #:cl-base64)
   :components ((:file "package-standard")
                (:file "utils")
                (:file "basic")
