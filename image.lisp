@@ -18,10 +18,7 @@
 ;; A view for all packages
 ;;
 
-(defview packages
-  :documentation "Show all packages in the image")
-
-(defmethod packages ((object (eql *image*)))
+(defview packages (object (eql *image*))
   (lazy-html-view #'(lambda ()
                       (-> (list-all-packages)
                           (sort #'string< :key #'package-name)
@@ -34,10 +31,7 @@
 ;; A view for all loaded ASDF systems
 ;;
 
-(defview systems
-  :documentation "Show all ASDF systems loaded into the image")
-
-(defmethod systems ((object (eql *image*)))
+(defview systems (object (eql *image*))
   (lazy-html-view #'(lambda ()
                       (-> (loaded-systems)
                           (sort #'string< :key #'asdf:component-name)
@@ -54,10 +48,7 @@
 ;; A view for *features*
 ;;
 
-(defview features
-  :documentation "Show all features in the image")
-
-(defmethod features ((object (eql *image*)))
+(defview features (object (eql *image*))
   (let ((view (items (-<> *features* copy-list (sort #'string<) (mapcar #'str:downcase <>)))))
     (setf (title view) "Features")
     (setf (priority view) 3)

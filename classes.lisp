@@ -9,7 +9,7 @@
     (-> symbol symbol-package-qualified-name str:downcase)
     (call-next-method)))
 
-(defmethod slots ((class class))
+(defview slots (class class)
   (when (c2mop:class-slots class)
     (lazy-html-view #'(lambda ()
                         (->> class
@@ -23,10 +23,7 @@
 ;; Superclasses and subclasses
 ;;
 
-(defview superclasses
-  :documentation "Show the superclasses of a class")
-
-(defmethod superclasses ((class class))
+(defview superclasses (class class)
   (when (c2mop:class-direct-superclasses class)
     (lazy-html-view #'(lambda ()
                         (->> class superclass-tree cdr (cons nil) tree))
@@ -37,10 +34,7 @@
   (cons class
         (mapcar #'superclass-tree (c2mop:class-direct-superclasses class))))
 
-(defview subclasses
-  :documentation "Show the subclasses of a class")
-
-(defmethod subclasses ((class class))
+(defview subclasses (class class)
   (when (c2mop:class-direct-subclasses class)
     (lazy-html-view #'(lambda ()
                         (->> class subclass-tree cdr (cons nil) tree))

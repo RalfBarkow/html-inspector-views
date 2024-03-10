@@ -11,10 +11,7 @@
 ;; The package's symbols
 ;;
 
-(defview symbols
-  :documentation "Show the package's present symbols")
-
-(defmethod symbols ((object package))
+(defview symbols (object package)
   (let ((symbols (loop for s being each present-symbol of object collect s)))
     (when symbols
       (let ((view (package-symbol-view symbols)))
@@ -22,10 +19,7 @@
         (setf (priority view) 1)
         view))))
 
-(defview external-symbols
-  :documentation "Show the package's external symbols")
-
-(defmethod external-symbols ((object package))
+(defview external-symbols (object package)
   (let ((symbols (loop for s being each external-symbol of object collect s)))
     (when symbols
       (let ((view (package-symbol-view symbols)))
@@ -93,10 +87,7 @@
 ;; The package's use-list
 ;;
 
-(defview use-list
-  :documentation "Show the packages used by this one")
-
-(defmethod use-list ((object package))
+(defview use-list (object package)
   (when-let ((view (-> object
                        package-use-list
                        (sort #'string< :key #'package-name)

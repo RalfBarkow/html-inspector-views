@@ -79,4 +79,3 @@
                    (markup:markup (:ul :class ul-classes
                                        (markup:raw (apply #'str:concat subtree)))))))))
       (clickable-element cons-tree references)))
-

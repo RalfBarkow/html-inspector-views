@@ -46,10 +46,7 @@
 ;; The printed representation of an object
 ;;
 
-(defview print-string
-  :documentation "The object's printed representation")
-
-(defmethod print-string ((object t))
+(defview print-string (object t)
   (html-view (markup:markup
               (:div :class "inspector-text" 
                     (princ-to-string object)))
@@ -65,8 +62,12 @@
 ;; The slots of any object
 ;;
 
-(defview slots
-  :documentation "Show slots and their values")
+(defview slots (object t)
+  (when-let (values (slot-values object))
+    (lazy-html-view #'(lambda ()
+                        (key-value-table values))
+                    :title "Slots"
+                    :priority 10)))
 
 (defun slot-values (object)
   (when-let ((names (->> object
@@ -78,13 +79,6 @@
                       (handler-case (slot-value object name) (unbound-slot (c) c))))
             names)))
 
-(defmethod slots ((object t))
-  (when-let (values (slot-values object))
-    (lazy-html-view #'(lambda ()
-                        (key-value-table values))
-                    :title "Slots"
-                    :priority 10)))
-
 ;; Suppress the view for GUI classes
-(defmethod slots ((object gui-class))
+(defview slots (object gui-class)
   nil)

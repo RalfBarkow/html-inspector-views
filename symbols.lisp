@@ -4,13 +4,11 @@
 
 (in-package #:html-inspector-views/standard)
 
-(defun symbol-package-qualified-name (symbol)
-  (let* ((package (symbol-package symbol))
-         (type (nth-value 1 (find-symbol (symbol-name symbol) package))))
-    (case type
-      (:external (format nil "~a:~a" (package-name package) symbol))
-      (:internal (format nil "~a::~a" (package-name package) symbol))
-      (otherwise (symbol-name symbol)))))
+(defview components (object symbol)
+  (lazy-html-view '#(lambda ()
+                     (-> object symbol-components key-value-table))
+                  :title "Components"
+                  :priority 1))
 
 (defun symbol-components (s)
   (list (cons "Name" (symbol-name s))
@@ -19,8 +17,10 @@
         (cons "Function" (handler-case (symbol-function s) (undefined-function (c) c)))
         (cons "Plist" (symbol-plist s))))
 
-(defmethod components ((object symbol))
-  (lazy-html-view '#(lambda ()
-                     (-> object symbol-components key-value-table))
-                  :title "Components"
-                  :priority 1))
+(defun symbol-package-qualified-name (symbol)
+  (let* ((package (symbol-package symbol))
+         (type (nth-value 1 (find-symbol (symbol-name symbol) package))))
+    (case type
+      (:external (format nil "~a:~a" (package-name package) symbol))
+      (:internal (format nil "~a::~a" (package-name package) symbol))
+      (otherwise (symbol-name symbol)))))

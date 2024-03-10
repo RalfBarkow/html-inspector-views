@@ -8,7 +8,7 @@
 ;; Source code view
 ;;
 
-(defmethod source ((object function))
+(defview source (object function)
   (when-let ((code (source-code function)))
     (html-view (markup:markup
                 (:pre (:code code)))

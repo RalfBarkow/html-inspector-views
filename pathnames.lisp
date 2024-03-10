@@ -8,6 +8,12 @@
 ;; Components view
 ;;
 
+(defview components (object pathname)
+  (lazy-html-view #'(lambda ()
+                      (-> object pathname-components key-value-table))
+                  :title "Components"
+                  :priority 5))
+
 (defun pathname-components (p)
   (list (cons "Host" (pathname-host p))
         (cons "Device" (pathname-device p))
@@ -16,17 +22,11 @@
         (cons "Type" (pathname-type p))
         (cons "Version" (pathname-version p))))
 
-(defmethod components ((object pathname))
-  (lazy-html-view #'(lambda ()
-                      (-> object pathname-components key-value-table))
-                  :title "Components"
-                  :priority 5))
-
 ;;
 ;; Directory view
 ;;
 
-(defmethod items ((object pathname))
+(defview items (object pathname)
   (unless (or (pathname-name object)
               (zerop (+ (length (uiop:subdirectories object))
                         (length (uiop:directory-files object)))))
@@ -75,7 +75,7 @@
 ;; Content view
 ;;
 
-(defmethod content ((object pathname))
+(defview content (object pathname)
   (when (and (pathname-name object)        ; test for file
              (uiop:file-exists-p object))  ; test for existence
     (file-content (-> object pathname-type str:upcase alexandria:make-keyword) object)))

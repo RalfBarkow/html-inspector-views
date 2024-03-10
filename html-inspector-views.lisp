@@ -37,11 +37,9 @@
 ;;
 
 (defun all-views (object)
-  (sort
-   (remove-if-not (lambda (x) x)
-                  (mapcar (lambda (f) (funcall f object)) *view-functions*))
-   #'<
-   :key #'priority))
+  (let* ((views (mapcar (lambda (f) (funcall f object)) *view-functions*))
+         (non-nil-views (remove-if-not (lambda (x) x) views)))
+    (sort non-nil-views #'< :key #'priority)))
 
 ;;
 ;; List of view functions
@@ -57,32 +55,13 @@
 ;; method implementation.
 ;;
 
-(defmacro defview (symbol &key (documentation nil))
-  `(progn (defgeneric ,symbol (object)
-                      ,@(when documentation
-                          (list (list :documentation documentation)))
-                      (:method ((object t)) nil))
-          (pushnew (quote ,symbol) *view-functions*)))
-
-
-;;
-;; Some commonly specialized views
-;;
-
-(defview items
-  :documentation "Show the items of a collection, such as a list or a vector")
-
-(defview components
-  :documentation "Show the components of an aggregate, such as a URL or a pathname")
-
-(defview content
-  :documentation "Show the content of an object")
-
-(defview description
-  :documentation "Show a description of an object")
-
-(defview source
-  :documentation "Show source code")
+(defmacro defview (symbol arg &rest body)
+  `(progn (unless (member (quote ,symbol) *view-functions*)
+            (defgeneric ,symbol (object)
+              (:method ((object t)) nil))
+            (push (quote ,symbol) *view-functions*))
+          (defmethod ,symbol (,arg)
+            ,@body)))
 
 ;;
 ;; Text and HTML representations for objects in views and title bars

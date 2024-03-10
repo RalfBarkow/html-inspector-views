@@ -15,10 +15,7 @@
 ;; Dependency view
 ;;
 
-(defview dependencies
-  :documentation "Show the dependencies of a system")
-
-(defmethod dependencies ((system asdf/system:system))
+(defview dependencies (system asdf/system:system)
   (when (system-dependencies system)
     (lazy-html-view #'(lambda ()
                         (->> system dependency-tree cdr (cons nil) tree))
@@ -39,10 +36,7 @@
 ;; Dependendee view
 ;;
 
-(defview dependees
-  :documentation "Show the dependees of a system")
-
-(defmethod dependees ((system asdf/system:system))
+(defview dependees (system asdf/system:system)
   (when (system-dependees system)
     (lazy-html-view #'(lambda ()
                         (->> system dependee-tree cdr (cons nil) tree))
@@ -63,7 +57,7 @@
 ;; Source code view (ASD file)
 ;;
 
-(defmethod source ((system asdf/system:system))
+(defview source (system asdf/system:system)
   (let ((view (content (asdf:system-source-file system))))
     (when view
       (setf (title view) "Source")
