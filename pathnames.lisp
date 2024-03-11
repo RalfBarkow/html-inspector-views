@@ -61,13 +61,13 @@
               (markup:markup
                (:details :open nil
                          (:summary "Directories")
-                         (:table 
+                         (:table :class "inspector-table"
                           (markup:raw (apply #'str:concat html1))))))
             (unless (null html2)
               (markup:markup
                (:details :open nil
                          (:summary "Files")
-                         (:table 
+                         (:table :class "inspector-table"
                           (markup:raw (apply #'str:concat html2)))))))))
     (values html (accumulator-items references))))
 

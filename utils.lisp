@@ -38,7 +38,8 @@
                  collect (markup:markup
                           (:tr (:td key)
                                (:td (markup:raw (clickable-element value references))))))))
-    (values (markup:markup (:table (markup:raw (apply #'str:concat html-trs))))
+    (values (markup:markup (:table :class "inspector-table"
+                                   (markup:raw (apply #'str:concat html-trs))))
             (accumulator-items references))))
 
 (defun index-value-table (items)
@@ -50,7 +51,8 @@
                  collect (markup:markup
                           (:tr (:td (:small :class "inspector-index" (princ-to-string i)))
                                (:td (markup:raw (clickable-element item references))))))))
-    (values (markup:markup (:table (markup:raw (apply #'str:concat html-trs))))
+    (values (markup:markup (:table :class "inspector-table"
+                                   (markup:raw (apply #'str:concat html-trs))))
             (accumulator-items references))))
 
 ;;

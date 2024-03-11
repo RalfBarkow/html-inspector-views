@@ -74,7 +74,7 @@
                 "</tr>")))
         (push html-tr html-trs)))
     (html-view (markup:markup
-                (:table
+                (:table :class "inspector-table"
                  (:tr (:th :style "text-align: left;"  "Symbol")
                       (:th :style "text-align: left;"  "Value")
                       (:th :style "text-align: left;"  "Function")
