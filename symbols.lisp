@@ -5,7 +5,7 @@
 (in-package #:html-inspector-views/standard)
 
 (defview components (object symbol)
-  (lazy-html-view '#(lambda ()
+  (lazy-html-view #'(lambda ()
                      (-> object symbol-components key-value-table))
                   :title "Components"
                   :priority 1))
