@@ -13,10 +13,10 @@
   (when (and (c2mop:class-finalized-p class)
              (c2mop:class-slots class))
     (lazy-html-view #'(lambda ()
-                        (->> class
-                             c2mop:class-slots
-                             (map 'vector #'c2mop:slot-definition-name)
-                             index-value-table))
+                        (-> class
+                            c2mop:class-slots
+                            (coerce 'vector)
+                            index-value-table))
                     :title "Slots"
                     :priority 1)))
 
@@ -45,3 +45,10 @@
 (defun subclass-tree (class)
   (cons class
         (mapcar #'subclass-tree (c2mop:class-direct-subclasses class))))
+
+;;
+;; Slot definitions
+;;
+
+(defmethod text-representation ((object c2mop:slot-definition))
+  (-> object c2mop:slot-definition-name str:downcase))
