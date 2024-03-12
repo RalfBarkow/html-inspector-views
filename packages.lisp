@@ -8,80 +8,110 @@
   (-> object package-name str:downcase))
 
 ;;
-;; The package's symbols
+;; Functions, macros, classes, values, plists
 ;;
 
-(defview symbols (object package)
-  (let ((symbols (loop for s being each present-symbol of object collect s)))
-    (when symbols
-      (let ((view (package-symbol-view symbols)))
-        (setf (title view) "Symbols")
-        (setf (priority view) 1)
-        view))))
+(defview functions (package package)
+  (when-let (function-symbols (symbols-satisfying #'(lambda (s) (and (fboundp (car s))
+                                                                (not (macro-function (car s)))))
+                                                  package))
+    (lazy-html-view #'(lambda ()
+                        (symbol-value-list function-symbols
+                                           #'symbol-function))
+                    :title "Functions"
+                    :priority 1)))
 
-(defview external-symbols (object package)
-  (let ((symbols (loop for s being each external-symbol of object collect s)))
-    (when symbols
-      (let ((view (package-symbol-view symbols)))
-        (setf (title view) "External symbols")
-        (setf (priority view) 2)
-        view))))
+(defview macros (package package)
+  (when-let (macro-symbols (symbols-satisfying #'(lambda (s) (and (fboundp (car s))
+                                                                  (macro-function (car s))))
+                                               package))
+    (when macro-symbols
+      (lazy-html-view #'(lambda ()
+                          (symbol-value-list macro-symbols
+                                             #'symbol-function))
+                      :title "Macros"
+                      :priority 2))))
 
-(defun package-symbol-view (symbols)
-  (let ((html-trs '())
-        (references '())
-        (sorted-symbols (sort symbols #'string<)))
-    (dolist (s sorted-symbols)
-      (let* ((symbol-id (gensym "inspect"))
-             (value-id (gensym "inspect"))
-             (function-id (gensym "inspect"))
-             (class-id (gensym "inspect"))
-             (plist-id (gensym "inspect"))
-             (html-tr
-               (str:concat
-                "<tr>"
-                (progn
-                  (push (cons symbol-id s) references)
-                  (markup:markup
-                   (:td (:span :id symbol-id :class "inspector-clickable" (symbol-name s)))))
-                (if (boundp s)
-                    (let ((value (symbol-value s)))
-                      (push (cons value-id value) references)
+(defview classes (package package)
+  (when-let (class-symbols (symbols-satisfying #'(lambda (s) (find-class (car s) nil))
+                                               package))
+    (lazy-html-view #'(lambda ()
+                        (symbol-value-list class-symbols
+                                           #'(lambda (s) (find-class s nil))))
+                    :title "Classes"
+                    :priority 3)))
+
+(defview symbol-values (package package)
+  (when-let (value-symbols (symbols-satisfying #'(lambda (s) (boundp (car s)))
+                                               package))
+    (lazy-html-view #'(lambda ()
+                        (symbol-value-list value-symbols
+                                           #'symbol-value))
+                    :title "Values"
+                    :priority 4)))
+
+(defview plists (package package)
+  (when-let (plist-symbols (symbols-satisfying #'(lambda (s) (symbol-plist (car s)))
+                                               package))
+    (lazy-html-view #'(lambda ()
+                        (symbol-value-list plist-symbols
+                                           #'symbol-plist))
+                    :title "Plists"
+                    :priority 5)))
+
+(defun symbols-satisfying (predicate package)
+  (remove-if-not predicate
+                 (loop for s being each present-symbol of package
+                       collect (multiple-value-list 
+                                (find-symbol (symbol-name s)
+                                             package)))))
+
+(defun symbol-value-list (symbols object-fn)
+  (let* ((references (make-accumulator))
+         (sorted (sort symbols #'string< :key #'first))
+         (external (loop for (s kind) in sorted
+                         when (equal kind :external)
+                           collect s))
+         (internal (loop for (s kind) in sorted
+                         when (equal kind :internal)
+                           collect s)))
+    (values (str:concat
+             (symbol-list-section external "External" object-fn references)
+             (symbol-list-section internal "Internal" object-fn references))
+            (accumulator-items references))))
+
+(defun symbol-list-section (symbols title object-fn references)
+  (let ((rows
+          (mapcar #'(lambda (s)
                       (markup:markup
-                       (:td (:span :id value-id :class "inspector-clickable"
-                                   (str:downcase (class-name (class-of value)))))))
-                    (markup:markup (:td "-")))
-                (if (fboundp s)
-                    (progn
-                      (push (cons function-id (symbol-function s)) references)
-                      (markup:markup
-                       (:td (:span :id function-id :class "inspector-clickable"
-                                   (if (macro-function s) "macro" "fun")))))
-                    (markup:markup (:td "-")))
-                (if-let (class (find-class s nil))
-                    (progn
-                      (push (cons class-id class) references)
-                      (markup:markup
-                       (:td (:span :id class-id :class "inspector-clickable"
-                                   (str:downcase (class-name (class-of class)))))))
-                    (markup:markup (:td "-")))
-                (if (symbol-plist s)
-                    (progn
-                      (push (cons plist-id (symbol-plist s)) references)
-                      (markup:markup
-                       (:td (:span :id plist-id :class "inspector-clickable" "✓"))))
-                    (markup:markup (:td "-")))
-                "</tr>")))
-        (push html-tr html-trs)))
-    (html-view (markup:markup
-                (:table :class "inspector-table"
-                 (:tr (:th :style "text-align: left;"  "Symbol")
-                      (:th :style "text-align: left;"  "Value")
-                      (:th :style "text-align: left;"  "Function")
-                      (:th :style "text-align: left;"  "Class")
-                      (:th :style "text-align: left;"  "Plist"))
-                 (markup:raw (apply #'str:concat (nreverse html-trs)))))
-               references)))
+                       (:tr (:td (markup:raw (clickable-element s references)))
+                            (:td (markup:raw (clickable-element (funcall object-fn s)
+                                                                references))))))
+                  symbols)))
+    (if rows
+        (markup:markup
+         (:details :open nil
+                   (:summary title)
+                   (:table :class "inspector-table"
+                           (markup:raw (apply #'str:concat rows)))))
+        "")))
+
+;;
+;; Unbound symbols
+;;
+
+(defview undefined (package package)
+  (when-let (unbound-symbols
+             (symbols-satisfying #'(lambda (sk)
+                                     (let ((s (car sk)))
+                                       (not (or (boundp s)
+                                                (fboundp s)
+                                                (find-class s nil)))))
+                                 package))
+    (lazy-html-view #'(lambda ()
+                        (symbol-value-list unbound-symbols #'(lambda (s) "")))
+                    :title "Undefined"
+                    :priority 6)))
 
 ;;
 ;; The package's use-list
@@ -93,5 +123,5 @@
                        (sort #'string< :key #'package-name)
                        items)))
     (setf (title view) "Use list")
-    (setf (priority view) 5)
+    (setf (priority view) 7)
     view))
