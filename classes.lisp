@@ -10,10 +10,11 @@
     (call-next-method)))
 
 (defview slots (class class)
-  (when (c2mop:class-slots class)
+  (when (and (c2mop:class-finalized-p class)
+             (c2mop:class-slots class))
     (lazy-html-view #'(lambda ()
                         (->> class
-                             c2mop:class-direct-slots
+                             c2mop:class-slots
                              (map 'vector #'c2mop:slot-definition-name)
                              index-value-table))
                     :title "Slots"
