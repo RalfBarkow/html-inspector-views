@@ -31,6 +31,7 @@
                (:file "numbers")
                (:file "symbols")
                (:file "lists")
+               (:file "hash-tables")
                (:file "functions")
                (:file "classes")
                (:file "packages")
