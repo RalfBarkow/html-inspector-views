@@ -11,7 +11,7 @@
   (:export #:external-symbols
            #:print-string
            #:representations
-           #:slots
+           #:slots #:slot-names
            #:source
            #:symbols
            #:use-list

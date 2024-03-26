@@ -70,14 +70,17 @@
                     :priority 10)))
 
 (defun slot-values (object)
-  (when-let ((names (->> object
-                         class-of
-                         c2mop:class-slots
-                         (mapcar #'c2mop:slot-definition-name))))
+  (when-let ((names (slot-names object)))
     (mapcar #'(lambda (name)
                 (cons (-> name symbol-name str:downcase)
                       (handler-case (slot-value object name) (unbound-slot (c) c))))
             names)))
+
+(defun slot-names (object)
+  (->> object
+       class-of
+       c2mop:class-slots
+       (mapcar #'c2mop:slot-definition-name)))
 
 ;; Suppress the view for GUI classes
 (defview slots (object gui-class)
