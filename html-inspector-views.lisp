@@ -33,6 +33,18 @@
                  :priority priority))
 
 ;;
+;; Change the name and priority of a view
+;;
+
+(defun rename-view (view &key title priority)
+  (when view
+    (when title
+      (setf (title view) title))
+    (when priority
+      (setf (priority view) priority))
+    view))
+
+;;
 ;; Retrieve all views for an object
 ;;
 
