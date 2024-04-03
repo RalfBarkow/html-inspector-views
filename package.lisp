@@ -10,10 +10,9 @@
            #:all-views
            #:defview
            #:items
-           #:components
-           #:content
            #:description
-           #:source
+           #:representations
+           #:content
            #:text-representation
            #:html-representation
            #:title-bar

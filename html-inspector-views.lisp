@@ -76,6 +76,28 @@
             ,@body)))
 
 ;;
+;; Views for basic data types from html-inspector-views/standard
+;; Defined here for class T so that they can be called from
+;; custom views.
+;;
+
+;; Items of a list, vector, or hash table
+(defview items (object t)
+  nil)
+
+;; Description of a hash table
+(defview description (object t)
+  nil)
+
+;; Representations of a number
+(defview representations (object t)
+  nil)
+
+;; Content of a pathname
+(defview content (object t)
+  nil)
+
+;;
 ;; Text and HTML representations for objects in views and title bars
 ;;
 
