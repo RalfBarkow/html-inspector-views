@@ -19,26 +19,26 @@
 ;;
 
 (defview packages (object (eql *image*))
-  (lazy-html-view #'(lambda ()
-                      (-> (list-all-packages)
-                          (sort #'string< :key #'package-name)
-                          (coerce 'vector)
-                          index-value-table))
-                  :title "Packages"
-                  :priority 2))
+  (-> (list-all-packages)
+      (sort #'string< :key #'package-name)
+      (coerce 'vector)
+      thunk
+      index-value-table-view
+      (rename-view :title "Packages"
+                   :priority 2)))
 
 ;;
 ;; A view for all loaded ASDF systems
 ;;
 
 (defview systems (object (eql *image*))
-  (lazy-html-view #'(lambda ()
-                      (-> (loaded-systems)
-                          (sort #'string< :key #'asdf:component-name)
-                          (coerce 'vector)
-                          index-value-table))
-                  :title "Systems"
-                  :priority 1))
+  (-> (loaded-systems)
+      (sort #'string< :key #'asdf:component-name)
+      (coerce 'vector)
+      thunk
+      index-value-table-view
+      (rename-view :title "Systems"
+                   :priority 1)))
 
 (defun loaded-systems ()
   (->> (asdf:already-loaded-systems)
@@ -49,7 +49,6 @@
 ;;
 
 (defview features (object (eql *image*))
-  (let ((view (items (-<> *features* copy-list (sort #'string<) (mapcar #'str:downcase <>)))))
-    (setf (title view) "Features")
-    (setf (priority view) 3)
-    view))
+  (-> (items (-<> *features* copy-list (sort #'string<) (mapcar #'str:downcase <>)))
+      (rename-view :title "Features"
+                   :priority 3)))

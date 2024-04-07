@@ -4,26 +4,20 @@
 
 (in-package #:html-inspector-views/standard)
 
-(defun integer-representations (n)
-  (list (cons "Decimal" (princ-to-string n))
-        (cons "Hex" (format nil "#x~x" n))
-        (cons "Octal" (format nil "#o~o" n))
-        (cons "Binary" (format nil "#b~b" n))))
+(defview representations (n integer)
+  (-> (key-value-table-view
+       (thunk `(("Decimal" . ,(princ-to-string n))
+                ("Hex" . ,(format nil "#x~x" n))
+                ("Octal" . ,(format nil "#o~o" n))
+                ("Binary" . ,(format nil "#b~b" n)))))
+      (rename-view :title "Representations"
+                   :priority 1)))
 
-(defview representations (object integer)
-  (lazy-html-view #'(lambda ()
-                      (-> object integer-representations key-value-table))
-                  :title "Representations"
-                  :priority 1))
-
-(defun rational-representations (n)
-  (list (cons "Fraction" (princ-to-string n))
-        (cons "Float" (format nil "~10$" 2/3))))
-
-(defview representations (object rational)
-  (lazy-html-view #'(lambda ()
-                      (-> object rational-representations key-value-table))
-                  :title "Representations"
-                  :priority 1))
+(defview representations (q rational)
+  (-> (key-value-table-view
+       (thunk `(("Fraction" . ,(princ-to-string q))
+                ("Float" . ,(format nil "~10$" q)))))
+      (rename-view :title "Representations"
+                   :priority 1)))
 
 

@@ -8,6 +8,7 @@
   :license  "GPL"
   :version "0.0.1"
   :serial t
+  :depends-on (#:cl-markup)
   :components ((:file "package")
                (:file "html-inspector-views")))
 

@@ -17,10 +17,14 @@
 
 (defview dependencies (system asdf/system:system)
   (when (system-dependencies system)
-    (lazy-html-view #'(lambda ()
-                        (->> system dependency-tree cdr (cons nil) tree))
-                    :title "Dependencies"
-                    :priority 5)))
+    (-<> system
+         dependency-tree
+         cdr 
+         (cons nil <>)
+         thunk
+         tree-view
+         (rename-view :title "Dependencies"
+                      :priority 5))))
 
 (defun dependency-tree (system)
   (cons system
@@ -38,10 +42,14 @@
 
 (defview dependees (system asdf/system:system)
   (when (system-dependees system)
-    (lazy-html-view #'(lambda ()
-                        (->> system dependee-tree cdr (cons nil) tree))
-                    :title "Dependees"
-                    :priority 6)))
+    (-<> system
+         dependee-tree
+         cdr
+         (cons nil <>)
+         thunk
+         tree-view
+         (rename-view :title "Dependees"
+                      :priority 6))))
 
 (defun system-dependees (system)
   (remove-if-not #'(lambda (s) (member (asdf:component-name system)
@@ -58,8 +66,6 @@
 ;;
 
 (defview source (system asdf/system:system)
-  (let ((view (content (asdf:system-source-file system))))
-    (when view
-      (setf (title view) "Source")
-      (setf (priority view) 1))
-    view))
+  (-> (content (asdf:system-source-file system))
+      (rename-view :title "Source"
+                   :priority 1)))

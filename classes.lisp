@@ -12,13 +12,13 @@
 (defview slots (class class)
   (when (and (c2mop:class-finalized-p class)
              (c2mop:class-slots class))
-    (lazy-html-view #'(lambda ()
-                        (-> class
-                            c2mop:class-slots
-                            (coerce 'vector)
-                            index-value-table))
-                    :title "Slots"
-                    :priority 1)))
+    (-> class
+        c2mop:class-slots
+        (coerce 'vector)
+        thunk
+        index-value-table-view
+        (rename-view :title "Slots"
+                     :priority 1))))
 
 ;;
 ;; Superclasses and subclasses
@@ -26,10 +26,14 @@
 
 (defview superclasses (class class)
   (when (c2mop:class-direct-superclasses class)
-    (lazy-html-view #'(lambda ()
-                        (->> class superclass-tree cdr (cons nil) tree))
-                    :title "Superclasses"
-                    :priority 5)))
+    (-<> class
+         superclass-tree
+         cdr
+         (cons nil <>)
+         thunk
+         tree-view
+         (rename-view :title "Superclasses"
+                      :priority 5))))
 
 (defun superclass-tree (class)
   (cons class
@@ -37,10 +41,14 @@
 
 (defview subclasses (class class)
   (when (c2mop:class-direct-subclasses class)
-    (lazy-html-view #'(lambda ()
-                        (->> class subclass-tree cdr (cons nil) tree))
-                    :title "Subclasses"
-                    :priority 6)))
+    (-<> class
+         subclass-tree
+         cdr
+         (cons nil <>)
+         thunk
+         tree-view
+         (rename-view :title "Subclasses"
+                      :priority 6))))
 
 (defun subclass-tree (class)
   (cons class

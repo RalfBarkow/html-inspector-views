@@ -5,11 +5,10 @@
 (in-package #:html-inspector-views/standard)
 
 (defview items (object vector)
-  (unless (zerop (length object) )
-    (lazy-html-view #'(lambda ()
-                        (-> object index-value-table))
-                    :title "Items"
-                    :priority 5)))
+  (unless (zerop (length object))
+    (-> (index-value-table-view (thunk object))
+        (rename-view :title "Items"
+                     :priority 5))))
 
 (defview items (object cons)
   (items (coerce object 'vector)))

@@ -16,7 +16,7 @@
   ((html :reader html :initarg :html)
    (references :reader references :initarg :references)))
 
-(defun html-view (html references &key (title "View") (priority 99))
+(defun make-html-view (html references &key (title "View") (priority 99))
   (make-instance 'html-view
                  :html html
                  :references references
@@ -26,7 +26,7 @@
 (defclass lazy-html-view (view)
   ((create-html :reader create-html :initarg :create-html)))
 
-(defun lazy-html-view (fn &key (title "View") (priority 99))
+(defun make-lazy-html-view (fn &key (title "View") (priority 99))
   (make-instance 'lazy-html-view
                  :create-html fn
                  :title title
@@ -38,10 +38,8 @@
 
 (defun rename-view (view &key title priority)
   (when view
-    (when title
-      (setf (title view) title))
-    (when priority
-      (setf (priority view) priority))
+    (when title (setf (title view) title))
+    (when priority (setf (priority view) priority))
     view))
 
 ;;
@@ -74,6 +72,56 @@
             (push (quote ,symbol) *view-functions*))
           (defmethod ,symbol (,arg)
             ,@body)))
+
+;;
+;; Support code for writing views
+;;
+;; A view consists of two parts: HTML code and a map from HTML ids to
+;; Lisp objects. Both need to be constructed in parallel. The following
+;; support code hides the generation of the object map. The HTML-generating
+;; code can use '(object-ref object)' and not worry about the details of
+;; generating an HTML element id and mapping it to the object itself.
+;;
+
+(defclass accumulator ()
+  ((items :accessor accumulator-items :initarg :items)))
+
+(defun make-accumulator ()
+  (make-instance 'accumulator :items '()))
+
+(defvar *object-references*)
+
+;; (defun clickable-element (object references &key (display nil display?))
+;;   (let ((html-id (symbol-name (gensym "inspect"))))
+;;     (push (cons html-id object) (accumulator-items references))
+;;     (markup:markup (:span :class "inspector-clickable"
+;;                           (markup:raw (html-representation (if display?
+;;                                                                display
+;;                                                                object)
+;;                                                            html-id))))))
+
+(defun object-ref (object &key (display nil display?))
+  (let* ((html-id (symbol-name (gensym "inspect")))
+        (html-for-object (html-representation
+                          (if display? display object)
+                          html-id)))
+    (push (cons html-id object) (accumulator-items *object-references*))
+    (markup:markup (:span :class "inspector-clickable"
+                          (markup:raw html-for-object)))))
+
+(defmacro html-and-references (&rest body)
+  `(let ((*object-references* (make-accumulator)))
+     (values ,@body
+             (accumulator-items *object-references*))))
+
+(defmacro html-view (&rest body)
+  `(multiple-value-bind (html refs)
+       (html-and-references ,@body)
+     (make-html-view html refs)))
+
+(defmacro lazy-html-view (&rest body)
+  `(make-lazy-html-view #'(lambda ()
+                            (html-and-references ,@body))))
 
 ;;
 ;; Views for basic data types from html-inspector-views/standard

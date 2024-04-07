@@ -47,12 +47,11 @@
 ;;
 
 (defview print-string (object t)
-  (html-view (markup:markup
-              (:div :class "inspector-text" 
-                    (princ-to-string object)))
-             nil
-             :title "Print"
-             :priority 90))
+  (-> (lazy-html-view (markup:markup
+                       (:div :class "inspector-text" 
+                             (princ-to-string object))))
+      (rename-view :title "Print"
+                   :priority 90)))
 
 ;; Suppress the view for GUI classes
 (defmethod print-string ((object gui-class))
@@ -64,10 +63,9 @@
 
 (defview slots (object t)
   (when-let (values (slot-values object))
-    (lazy-html-view #'(lambda ()
-                        (key-value-table values))
-                    :title "Slots"
-                    :priority 10)))
+    (-> (key-value-table-view (thunk values))
+        (rename-view :title "Slots"
+                     :priority 10))))
 
 (defun slot-values (object)
   (when-let ((names (slot-names object)))

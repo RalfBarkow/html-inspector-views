@@ -10,11 +10,11 @@
 
 (defview source (object function)
   (when-let ((code (source-code function)))
-    (html-view (markup:markup
-                (:pre (:code code)))
-               nil
-               :title "Source code"
-               :priority 1)))
+    (-> (html-view
+         (markup:markup
+          (:pre (:code code))))
+        (rename-view :title "Source code"
+                     :priority 1))))
 
 (defun source-code (function)
   (multiple-value-bind (pathname offset)

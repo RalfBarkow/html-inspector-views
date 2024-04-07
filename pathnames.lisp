@@ -9,10 +9,12 @@
 ;;
 
 (defview components (object pathname)
-  (lazy-html-view #'(lambda ()
-                      (-> object pathname-components key-value-table))
-                  :title "Components"
-                  :priority 5))
+  (-> object
+      pathname-components
+      thunk
+      key-value-table-view
+      (rename-view :title "Components"
+                   :priority 5)))
 
 (defun pathname-components (p)
   (list (cons "Host" (pathname-host p))
@@ -30,46 +32,46 @@
   (unless (or (pathname-name object)
               (zerop (+ (length (uiop:subdirectories object))
                         (length (uiop:directory-files object)))))
-    (lazy-html-view #'(lambda ()
-                        (directory-items object))
-                    :title "Items"
-                    :priority 1)))
+    (-> (lazy-html-view (directory-items object))
+        (rename-view :title "Items"
+                     :priority 1))))
 
 (defun directory-items (pathname)
-  (let* ((references (make-accumulator))
-         (html1
-           (loop for dir in (uiop:subdirectories pathname)
-                 and i from 0
-                 collect (markup:markup
-                          (:tr (:td (:small :class "inspector-index"
-                                            (princ-to-string i)))
-                               (:td (markup:raw (clickable-element dir references
-                                                                   :show (car (last (pathname-directory dir))))))))))
-         (html2
-           (loop for file in (uiop:directory-files pathname)
-                 and i from 0
-                 collect (markup:markup
-                          (:tr (:td (:small :class "inspector-index"
-                                            (princ-to-string i)))
-                               (:td (:td (markup:raw (clickable-element file references
-                                                                        :show (-> (make-pathname :name (pathname-name file)
-                                                                                                 :type (pathname-type file))
-                                                                                  princ-to-string)))))))))
-         (html
-           (str:concat
-            (unless (null html1)
-              (markup:markup
-               (:details :open nil
-                         (:summary "Directories")
-                         (:table :class "inspector-table"
-                          (markup:raw (apply #'str:concat html1))))))
-            (unless (null html2)
-              (markup:markup
-               (:details :open nil
-                         (:summary "Files")
-                         (:table :class "inspector-table"
-                          (markup:raw (apply #'str:concat html2)))))))))
-    (values html (accumulator-items references))))
+  (let* ((html1 (subdirectories pathname))
+         (html2 (files pathname)))
+    (markup:markup
+     (:details :open nil
+               (:summary "Directories")
+               (:table :class "inspector-table" (identity html1)))
+     (:details :open nil
+               (:summary "Files")
+               (:table :class "inspector-table" (identity html2))))))
+
+(defun subdirectories (pathname)
+  (loop for dir in (uiop:subdirectories pathname)
+        and i from 0
+        with display
+        collect (progn
+                  (setf display (car (last (pathname-directory dir))))
+                  (markup:markup
+                   (:tr (:td (:small :class "inspector-index"
+                                     (princ-to-string i)))
+                        (:td (markup:raw
+                              (object-ref dir :display display))))))))
+
+(defun files (pathname)
+  (loop for file in (uiop:directory-files pathname)
+        and i from 0
+        with display
+        collect (progn
+                  (setf display (-> (make-pathname :name (pathname-name file)
+                                                   :type (pathname-type file))
+                                    princ-to-string))
+                  (markup:markup
+                   (:tr (:td (:small :class "inspector-index"
+                                     (princ-to-string i)))
+                        (:td (:td (markup:raw
+                                   (object-ref file :display display)))))))))
 
 ;;
 ;; Content view
@@ -119,12 +121,13 @@
   "image/gif")
 
 (defun image-view (pathname)
-  (lazy-html-view #'(lambda ()
-                      (let* ((bytes (alexandria:read-file-into-byte-vector pathname))
-                             (encoded (base64:usb8-array-to-base64-string bytes))
-                             (mime (mime-type (-> pathname pathname-type str:upcase alexandria:make-keyword)))
-                             (data-url (str:concat "data:" mime ";base64," encoded)))
-                        (values (markup:markup (:img :src data-url :width "100%"))
-                                nil)))
-                  :title "Image"
-                  :priority 1))
+  (make-lazy-html-view
+   #'(lambda ()
+       (let* ((bytes (alexandria:read-file-into-byte-vector pathname))
+              (encoded (base64:usb8-array-to-base64-string bytes))
+              (mime (mime-type (-> pathname pathname-type str:upcase alexandria:make-keyword)))
+              (data-url (str:concat "data:" mime ";base64," encoded)))
+         (values (markup:markup (:img :src data-url :width "100%"))
+                 nil)))
+   :title "Image"
+   :priority 1))
