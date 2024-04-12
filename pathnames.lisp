@@ -32,9 +32,8 @@
   (unless (or (pathname-name object)
               (zerop (+ (length (uiop:subdirectories object))
                         (length (uiop:directory-files object)))))
-    (-> (lazy-html-view (directory-items object))
-        (rename-view :title "Items"
-                     :priority 1))))
+    (lazy-html-view :title "Items" :priority 1
+      (directory-items object))))
 
 (defun directory-items (pathname)
   (let* ((html1 (subdirectories pathname))

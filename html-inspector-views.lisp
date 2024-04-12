@@ -114,14 +114,28 @@
      (values ,@body
              (accumulator-items *object-references*))))
 
-(defmacro html-view (&rest body)
-  `(multiple-value-bind (html refs)
-       (html-and-references ,@body)
-     (make-html-view html refs)))
+(defun kwargs-then-body (body)
+  (let ((kwargs))
+    (loop while (and (member (car body) '(:title :priority)) (cadr body))
+          do (let* ((keyword (pop body))
+                    (value (pop body)))
+               (push value kwargs)
+               (push keyword kwargs)))
+    (values kwargs body)))
 
-(defmacro lazy-html-view (&rest body)
-  `(make-lazy-html-view #'(lambda ()
-                            (html-and-references ,@body))))
+(defmacro html-view (&rest args-and-body)
+  (multiple-value-bind (kwargs body)
+      (kwargs-then-body args-and-body)
+    `(multiple-value-bind (html refs)
+         (html-and-references ,@body)
+       (make-html-view html refs ,@kwargs))))
+
+(defmacro lazy-html-view (&rest args-and-body)
+  (multiple-value-bind (kwargs body)
+      (kwargs-then-body args-and-body)
+    `(make-lazy-html-view #'(lambda ()
+                              (html-and-references ,@body))
+                          ,@kwargs)))
 
 ;;
 ;; Views for basic data types from html-inspector-views/standard

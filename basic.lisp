@@ -47,11 +47,10 @@
 ;;
 
 (defview print-string (object t)
-  (-> (lazy-html-view (markup:markup
-                       (:div :class "inspector-text" 
-                             (princ-to-string object))))
-      (rename-view :title "Print"
-                   :priority 90)))
+  (lazy-html-view :title "Print" :priority 90
+    (markup:markup
+     (:div :class "inspector-text"
+           (princ-to-string object)))))
 
 ;; Suppress the view for GUI classes
 (defmethod print-string ((object gui-class))

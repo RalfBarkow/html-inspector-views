@@ -19,16 +19,14 @@
 
 (defview items (ht hash-table)
   (unless (zerop (hash-table-count ht))
-    (-> (lazy-html-view
-         (markup:markup
-          (:table :class "inspector-table"
-                  (loop for key being the hash-keys in ht
-                          using (hash-value value)
-                        collect (markup:markup
-                                 (:tr (:td (markup:raw (object-ref key)))
-                                      (:td (markup:raw (object-ref value)))))))))
-        (rename-view :title "Items"
-                     :priority 1))))
+    (lazy-html-view :title "Items" :priority 1
+     (markup:markup
+      (:table :class "inspector-table"
+              (loop for key being the hash-keys in ht
+                      using (hash-value value)
+                    collect (markup:markup
+                             (:tr (:td (markup:raw (object-ref key)))
+                                  (:td (markup:raw (object-ref value)))))))))))
 
 ;;
 ;; Description (count, equality test)
