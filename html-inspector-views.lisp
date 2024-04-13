@@ -91,15 +91,6 @@
 
 (defvar *object-references*)
 
-;; (defun clickable-element (object references &key (display nil display?))
-;;   (let ((html-id (symbol-name (gensym "inspect"))))
-;;     (push (cons html-id object) (accumulator-items references))
-;;     (markup:markup (:span :class "inspector-clickable"
-;;                           (markup:raw (html-representation (if display?
-;;                                                                display
-;;                                                                object)
-;;                                                            html-id))))))
-
 (defun object-ref (object &key (display nil display?))
   (let* ((html-id (symbol-name (gensym "inspect")))
         (html-for-object (html-representation
