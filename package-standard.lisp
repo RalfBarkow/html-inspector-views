@@ -8,8 +8,7 @@
    :if-let :when-let)
   (:import-from :arrows
    :-> :-<> :->> :-<>> :some-> :some->>)
-  (:export #:external-symbols
-           #:print-string
+  (:export #:print-string
            #:representations
            #:slots #:slot-names
            #:source

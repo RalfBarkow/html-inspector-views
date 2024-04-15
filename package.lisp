@@ -5,7 +5,7 @@
 (defpackage :html-inspector-views
   (:use :cl)
   (:export #:view
-           #:html-view #:lazy-html-view #:object-ref
+           #:html-view #:lazy-html-view
            #:make-html-view #:make-lazy-html-view
            #:html #:references #:title #:priority #:create-html
            #:all-views
@@ -19,4 +19,7 @@
            #:html-representation
            #:title-bar
            #:gui-class
-           #:pane-title))
+           #:pane-title
+           #:thunk
+           #:object-ref #:object-id
+           #:multi-column-list-view))

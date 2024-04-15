@@ -10,7 +10,8 @@
   :serial t
   :depends-on (#:cl-markup)
   :components ((:file "package")
-               (:file "html-inspector-views")))
+               (:file "html-inspector-views")
+               (:file "view-support")))
 
 (asdf:defsystem #:html-inspector-views/standard
   :description "HTML inspector views for standard Common Lisp objects"

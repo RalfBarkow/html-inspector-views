@@ -56,7 +56,7 @@
                    (:tr (:td (:small :class "inspector-index"
                                      (princ-to-string i)))
                         (:td (markup:raw
-                              (object-ref dir :display display))))))))
+                              (object-ref dir :display (markup:esc display)))))))))
 
 (defun files (pathname)
   (loop for file in (uiop:directory-files pathname)
@@ -70,7 +70,7 @@
                    (:tr (:td (:small :class "inspector-index"
                                      (princ-to-string i)))
                         (:td (:td (markup:raw
-                                   (object-ref file :display display)))))))))
+                                   (object-ref file :display (markup:esc display))))))))))
 
 ;;
 ;; Content view
@@ -121,12 +121,11 @@
 
 (defun image-view (pathname)
   (make-lazy-html-view
-   #'(lambda ()
-       (let* ((bytes (alexandria:read-file-into-byte-vector pathname))
-              (encoded (base64:usb8-array-to-base64-string bytes))
-              (mime (mime-type (-> pathname pathname-type str:upcase alexandria:make-keyword)))
-              (data-url (str:concat "data:" mime ";base64," encoded)))
-         (values (markup:markup (:img :src data-url :width "100%"))
-                 nil)))
+   (thunk (let* ((bytes (alexandria:read-file-into-byte-vector pathname))
+                 (encoded (base64:usb8-array-to-base64-string bytes))
+                 (mime (mime-type (-> pathname pathname-type str:upcase alexandria:make-keyword)))
+                 (data-url (str:concat "data:" mime ";base64," encoded)))
+            (values (markup:markup (:img :src data-url :width "100%"))
+                    nil)))
    :title "Image"
    :priority 1))

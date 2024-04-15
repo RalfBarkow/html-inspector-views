@@ -8,9 +8,6 @@
 ;; Simple tables
 ;;
 
-(defmacro thunk (&rest body)
-  `#'(lambda () ,@body))
-
 (defun key-value-table-view (kv-pairs-thunk)
   (lazy-html-view
    (markup:markup
