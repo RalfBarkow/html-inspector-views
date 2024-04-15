@@ -15,14 +15,24 @@
 (defview releases (object (eql *quicklisp*))
   (-> t
       ql-dist:provided-releases
-      items
-      (rename-view :title "Releases" :priority 1)))
+      thunk
+      (multi-column-list-view
+       :title "Releases"
+       :priority 1
+       :columns '("Name" "Distribution")
+       :display (list #'identity
+                      (alexandria:compose #'ql-dist:name #'ql-dist:dist)))))
 
 (defview systems (object (eql *quicklisp*))
   (-> t
       ql-dist:provided-systems
-      items
-      (rename-view :title "Systems" :priority 2)))
+      thunk
+      (multi-column-list-view
+       :title "Systems"
+       :priority 2
+       :columns '("Name" "Distribution")
+       :display (list #'identity
+                      (alexandria:compose #'ql-dist:name #'ql-dist:dist)))))
 
 (defview distributions (object (eql *quicklisp*))
   (-> (ql-dist:all-dists)
