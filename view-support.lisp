@@ -45,14 +45,15 @@
      (values ,@body
              (accumulator-items *object-references*))))
 
-(defun kwargs-then-body (body)
-  (let ((kwargs))
-    (loop while (and (member (car body) '(:title :priority)) (cadr body))
-          do (let* ((keyword (pop body))
-                    (value (pop body)))
-               (push value kwargs)
-               (push keyword kwargs)))
-    (values kwargs body)))
+(eval-when (:compile-toplevel :load-toplevel :execute)
+    (defun kwargs-then-body (body)
+      (let ((kwargs))
+        (loop while (and (member (car body) '(:title :priority)) (cadr body))
+              do (let* ((keyword (pop body))
+                        (value (pop body)))
+                   (push value kwargs)
+                   (push keyword kwargs)))
+        (values kwargs body))))
 
 (defmacro html-view (&rest args-and-body)
   (multiple-value-bind (kwargs body)
