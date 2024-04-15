@@ -53,6 +53,7 @@
     (if (ql-dist:enabledp dist)
         standard
         (str:concat standard
+                    " "
                     (markup:markup
                      (:span :class "inspector-error" "(disabled)"))))))
 
