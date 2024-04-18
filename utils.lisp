@@ -5,33 +5,6 @@
 (in-package #:html-inspector-views/standard)
 
 ;;
-;; Simple tables
-;;
-
-(defun key-value-table-view (kv-pairs-thunk)
-  (lazy-html-view
-   (markup:markup
-    (:table :class "inspector-table"
-            (loop for (key . value) in (funcall kv-pairs-thunk)
-                  collect (markup:markup
-                           (:tr (:td key)
-                                (:td (markup:raw (object-ref value))))))))))
-
-(defun index-value-table-view (items-thunk)
-  (lazy-html-view
-   (let ((items (funcall items-thunk)))
-     (markup:markup
-      (:small :class "inspector-index"
-              (format nil "~a items" (length items)))
-      (:table :class "inspector-table"
-              (loop for i from 0
-                    and item across items
-                    collect (markup:markup
-                             (:tr (:td (:small :class "inspector-index"
-                                               (princ-to-string i)))
-                                  (:td (markup:raw (object-ref item)))))))))))
-
-;;
 ;; Trees
 ;;
 

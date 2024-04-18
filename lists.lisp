@@ -6,9 +6,9 @@
 
 (defview items (object vector)
   (unless (zerop (length object))
-    (-> (index-value-table-view (thunk object))
-        (rename-view :title "Items"
-                     :priority 5))))
+    (enumerated-list-view (thunk object) :title "Items" :priority 5)))
 
 (defview items (object cons)
-  (items (coerce object 'vector)))
+  (unless (zerop (length object))
+    (enumerated-list-view (thunk object) :title "Items" :priority 5)))
+

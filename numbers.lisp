@@ -9,15 +9,13 @@
        (thunk `(("Decimal" . ,(princ-to-string n))
                 ("Hex" . ,(format nil "#x~x" n))
                 ("Octal" . ,(format nil "#o~o" n))
-                ("Binary" . ,(format nil "#b~b" n)))))
-      (rename-view :title "Representations"
-                   :priority 1)))
+                ("Binary" . ,(format nil "#b~b" n))))
+       :title "Representations" :priority 1)))
 
 (defview representations (q rational)
   (-> (key-value-table-view
        (thunk `(("Fraction" . ,(princ-to-string q))
-                ("Float" . ,(format nil "~10$" q)))))
-      (rename-view :title "Representations"
-                   :priority 1)))
+                ("Float" . ,(format nil "~10$" q))))
+       :title "Representations" :priority 1)))
 
 

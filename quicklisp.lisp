@@ -36,8 +36,8 @@
 
 (defview distributions (object (eql *quicklisp*))
   (-> (ql-dist:all-dists)
-      items
-      (rename-view :title "Distributions" :priority 5)))
+      thunk
+      (list-view :title "Distributions" :priority 5)))
 
 ;;
 ;; Distributions
@@ -62,16 +62,16 @@
       ql-dist:provided-releases
       copy-list
       (sort #'string< :key #'ql-dist:prefix)
-      items
-      (rename-view :title "Releases" :priority 1)))
+      thunk
+      (list-view :title "Releases" :priority 1)))
 
 (defview systems (dist ql-dist:dist)
   (-> dist
       ql-dist:provided-systems
       copy-list
       (sort #'string< :key #'ql-dist:name)
-      items
-      (rename-view :title "Systems" :priority 2)))
+      thunk
+      (list-view :title "Systems" :priority 2)))
 
 ;;
 ;; Releases
@@ -83,14 +83,14 @@
 (defview systems (release ql-dist:release)
   (-> release
       ql-dist:provided-systems
-      items
-      (rename-view :title "Systems" :priority 1)))
+      thunk
+      (list-view :title "Systems" :priority 1)))
 
 (defview system-files (release ql-dist:release)
   (-> release
       ql-dist:system-files
-      items
-      (rename-view :title "System files" :priority 5)))
+      thunk
+      (list-view :title "System files" :priority 5)))
 
 ;;
 ;; Systems
@@ -100,7 +100,5 @@
   (ql-dist:name system))
 
 (defview dependencies (system ql-dist:system)
-  (-> system
-      ql-dist:required-systems
-      items
-      (rename-view :title "Dependendies" :priority 1)))
+  (when-let (deps (ql-dist:required-systems system))
+    (list-view (thunk deps) :title "Dependendies" :priority 1)))

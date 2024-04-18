@@ -12,9 +12,8 @@
   (-> object
       pathname-components
       thunk
-      key-value-table-view
-      (rename-view :title "Components"
-                   :priority 5)))
+      (key-value-table-view :title "Components"
+                            :priority 5)))
 
 (defun pathname-components (p)
   (list (cons "Host" (pathname-host p))

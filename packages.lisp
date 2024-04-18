@@ -110,6 +110,5 @@
   (-> object
       package-use-list
       (sort #'string< :key #'package-name)
-      items
-      (rename-view :title "Use list"
-                   :priority 7)))
+      (list-view :title "Use list"
+                 :priority 7)))

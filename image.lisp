@@ -21,11 +21,9 @@
 (defview packages (object (eql *image*))
   (-> (list-all-packages)
       (sort #'string< :key #'package-name)
-      (coerce 'vector)
       thunk
-      index-value-table-view
-      (rename-view :title "Packages"
-                   :priority 2)))
+      (list-view :title "Packages"
+                 :priority 2)))
 
 ;;
 ;; A view for all loaded ASDF systems
@@ -34,11 +32,9 @@
 (defview systems (object (eql *image*))
   (-> (loaded-systems)
       (sort #'string< :key #'asdf:component-name)
-      (coerce 'vector)
       thunk
-      index-value-table-view
-      (rename-view :title "Systems"
-                   :priority 1)))
+      (list-view :title "Systems"
+                 :priority 1)))
 
 (defun loaded-systems ()
   (->> (asdf:already-loaded-systems)
@@ -49,6 +45,10 @@
 ;;
 
 (defview features (object (eql *image*))
-  (-> (items (-<> *features* copy-list (sort #'string<) (mapcar #'str:downcase <>)))
-      (rename-view :title "Features"
-                   :priority 3)))
+  (-<> *features*
+       copy-list
+       (sort #'string<)
+       (mapcar #'str:downcase <>)
+       thunk
+       (list-view :title "Features"
+                  :priority 3)))

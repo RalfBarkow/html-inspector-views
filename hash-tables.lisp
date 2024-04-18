@@ -38,6 +38,5 @@
                 ("Size" . ,(hash-table-size ht))
                 ("Test" . ,(hash-table-test ht))
                 ("Rehash size" . ,(hash-table-rehash-size ht))
-                ("Rehash threshold" . ,(hash-table-rehash-threshold ht)))))
-      (rename-view :title "Description"
-                   :priority 2)))
+                ("Rehash threshold" . ,(hash-table-rehash-threshold ht))))
+       :title "Description" :priority 2)))

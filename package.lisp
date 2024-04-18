@@ -22,4 +22,7 @@
            #:pane-title
            #:thunk
            #:object-ref #:object-id
-           #:multi-column-list-view))
+           #:list-view
+           #:enumerated-list-view
+           #:multi-column-list-view
+           #:key-value-table-view))

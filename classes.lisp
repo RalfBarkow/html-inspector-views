@@ -14,11 +14,9 @@
              (c2mop:class-slots class))
     (-> class
         c2mop:class-slots
-        (coerce 'vector)
         thunk
-        index-value-table-view
-        (rename-view :title "Slots"
-                     :priority 1))))
+        (list-view :title "Slots"
+                   :priority 1))))
 
 ;;
 ;; Superclasses and subclasses

@@ -5,9 +5,9 @@
 (in-package #:html-inspector-views/standard)
 
 (defview components (object symbol)
-  (-> (key-value-table-view (thunk (symbol-components object)))
-      (rename-view :title "Components"
-                   :priority 1)))
+  (-> (key-value-table-view (thunk (symbol-components object))
+                            :title "Components"
+                            :priority 1)))
 
 (defun symbol-components (s)
   (list (cons "Name" (symbol-name s))
