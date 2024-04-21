@@ -35,8 +35,7 @@
 
 (defun object-ref (object &key (display nil display?))
   (let* ((html-id (object-id object))
-         (html-for-object (if display? display
-                              (html-representation object html-id))))
+         (html-for-object (html-representation (if display? display  object) html-id)))
     (markup:markup (:span :class "inspector-clickable"
                           (markup:raw html-for-object)))))
 
