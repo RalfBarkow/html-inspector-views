@@ -55,7 +55,7 @@
                    (:tr (:td (:small :class "inspector-index"
                                      (princ-to-string i)))
                         (:td (markup:raw
-                              (object-ref dir :display (markup:esc display)))))))))
+                              (object-ref dir :display display))))))))
 
 (defun files (pathname)
   (loop for file in (uiop:directory-files pathname)
@@ -69,7 +69,7 @@
                    (:tr (:td (:small :class "inspector-index"
                                      (princ-to-string i)))
                         (:td (:td (markup:raw
-                                   (object-ref file :display (markup:esc display))))))))))
+                                   (object-ref file :display display)))))))))
 
 ;;
 ;; Content view
