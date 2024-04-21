@@ -19,8 +19,10 @@
       (multi-column-list-view
        :title "Releases"
        :priority 1
-       :columns '("Name" "Distribution")
+       :columns '("Name" "Installed" "Distribution")
        :display (list #'identity
+                      #'(lambda (release)
+                          (if (ql-dist:installedp release) "✓" ""))
                       (alexandria:compose #'ql-dist:name #'ql-dist:dist)))))
 
 (defview systems (object (eql *quicklisp*))
@@ -30,8 +32,10 @@
       (multi-column-list-view
        :title "Systems"
        :priority 2
-       :columns '("Name" "Distribution")
+       :columns '("Name" "Installed" "Distribution")
        :display (list #'identity
+                      #'(lambda (system)
+                          (if (ql-dist:installedp system) "✓" ""))
                       (alexandria:compose #'ql-dist:name #'ql-dist:dist)))))
 
 (defview distributions (object (eql *quicklisp*))
@@ -63,7 +67,13 @@
       copy-list
       (sort #'string< :key #'ql-dist:prefix)
       thunk
-      (list-view :title "Releases" :priority 1)))
+      (multi-column-list-view
+       :title "Releases"
+       :priority 1
+       :columns '("Name" "Installed")
+       :display (list #'identity
+                      #'(lambda (release)
+                          (if (ql-dist:installedp release) "✓" ""))))))
 
 (defview systems (dist ql-dist:dist)
   (-> dist
@@ -71,7 +81,13 @@
       copy-list
       (sort #'string< :key #'ql-dist:name)
       thunk
-      (list-view :title "Systems" :priority 2)))
+      (multi-column-list-view
+       :title "Systems"
+       :priority 2
+       :columns '("Name" "Installed")
+       :display (list #'identity
+                      #'(lambda (system)
+                          (if (ql-dist:installedp system) "✓" ""))))))
 
 (defview versions (dist ql-dist:dist)
   (when-let ((versions (ql-dist:available-versions dist)))
