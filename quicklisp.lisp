@@ -108,11 +108,18 @@
 (defmethod text-representation ((release ql-dist:release))
   (ql-dist:prefix release))
 
+(defview code (release ql-dist:release)
+  (when (ql-dist:installedp release)
+    (-> release
+        ql-dist:base-directory
+        items
+        (rename-view :title "Code" :priority 1))))
+
 (defview systems (release ql-dist:release)
   (-> release
       ql-dist:provided-systems
       thunk
-      (list-view :title "Systems" :priority 1)))
+      (list-view :title "Systems" :priority 3)))
 
 (defview system-files (release ql-dist:release)
   (-> release
