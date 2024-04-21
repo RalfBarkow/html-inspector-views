@@ -39,10 +39,10 @@
          (html2 (files pathname)))
     (markup:markup
      (:details :open nil
-               (:summary "Directories")
+               (:summary (format nil "~a directories" (length html1)))
                (:table :class "inspector-table" (identity html1)))
      (:details :open nil
-               (:summary "Files")
+               (:summary (format nil "~a files" (length html2)))
                (:table :class "inspector-table" (identity html2))))))
 
 (defun subdirectories (pathname)
@@ -52,9 +52,7 @@
         collect (progn
                   (setf display (car (last (pathname-directory dir))))
                   (markup:markup
-                   (:tr (:td (:small :class "inspector-index"
-                                     (princ-to-string i)))
-                        (:td (markup:raw
+                   (:tr (:td (markup:raw
                               (object-ref dir :display display))))))))
 
 (defun files (pathname)
@@ -66,10 +64,8 @@
                                                    :type (pathname-type file))
                                     princ-to-string))
                   (markup:markup
-                   (:tr (:td (:small :class "inspector-index"
-                                     (princ-to-string i)))
-                        (:td (:td (markup:raw
-                                   (object-ref file :display display)))))))))
+                   (:tr (:td (markup:raw
+                              (object-ref file :display display))))))))
 
 ;;
 ;; Content view
