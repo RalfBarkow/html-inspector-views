@@ -80,11 +80,10 @@
         (:small :class "inspector-index"
                 (format nil "~a items" (length versions)))
         (:table :class "inspector-table"
-                (loop for date-url-pair in versions
+                (loop for (date . url) in versions
                       collect
                       (markup:markup
-                          (:tr (:td (:a :href (cdr date-url-pair) :target "_blank"
-                                        (car date-url-pair)))))))))))
+                          (:tr (:td (:a :href url :target "_blank" date))))))))))
 
 ;;
 ;; Releases
