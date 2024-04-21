@@ -73,6 +73,19 @@
       thunk
       (list-view :title "Systems" :priority 2)))
 
+(defview versions (dist ql-dist:dist)
+  (when-let ((versions (ql-dist:available-versions dist)))
+    (lazy-html-view :title "Versions" :priority 3
+     (markup:markup
+        (:small :class "inspector-index"
+                (format nil "~a items" (length versions)))
+        (:table :class "inspector-table"
+                (loop for date-url-pair in versions
+                      collect
+                      (markup:markup
+                          (:tr (:td (:a :href (cdr date-url-pair) :target "_blank"
+                                        (car date-url-pair)))))))))))
+
 ;;
 ;; Releases
 ;;
