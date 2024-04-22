@@ -30,7 +30,7 @@
        (:span :id class-id :class "inspector-title-bar-class"
               (:i (str:downcase (class-name (class-of object)))))
        (:span :id object-id :class "inspector-title-bar-object"
-              (markup:raw (html-representation object)))))
+              (markup:raw (title-bar-representation object)))))
      references)))
 
 (defmethod title-bar ((object gui-class))
