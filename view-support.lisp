@@ -81,9 +81,11 @@
                (map 'list
                     #'(lambda (item)
                         (markup:markup
-                              (:tr (:td (markup:raw
-                                         (object-ref
-                                          (funcall display item)))))))
+                         (:tr :id (object-id item)
+                              :class "inspector-clickable"
+                              (:td (markup:raw
+                                    (html-representation
+                                     (funcall display item)))))))
                     items))))))
 
 (defun enumerated-list-view (items-thunk &key title priority (display #'identity))
@@ -96,9 +98,11 @@
               (loop for i from 0
                     and item across items
                     collect (markup:markup
-                             (:tr (:td (:small :class "inspector-index"
+                             (:tr :id (object-id item)
+                                  :class "inspector-clickable"
+                                  (:td (:small :class "inspector-index"
                                                (princ-to-string i)))
-                                  (:td (markup:raw (object-ref
+                                  (:td (markup:raw (html-representation
                                                     (funcall display item))))))))))))
 
 (defun multi-column-list-view (items-thunk &key title priority columns display)
