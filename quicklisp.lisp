@@ -108,24 +108,45 @@
 (defmethod text-representation ((release ql-dist:release))
   (ql-dist:prefix release))
 
-(defview code (release ql-dist:release)
-  (when (ql-dist:installedp release)
-    (-> release
-        ql-dist:base-directory
-        items
-        (rename-view :title "Code" :priority 1))))
-
 (defview systems (release ql-dist:release)
   (-> release
       ql-dist:provided-systems
       thunk
-      (list-view :title "Systems" :priority 3)))
+      (list-view :title "Systems" :priority 1)))
 
 (defview system-files (release ql-dist:release)
-  (-> release
-      ql-dist:system-files
-      thunk
-      (list-view :title "System files" :priority 5)))
+  (when-let (sysfiles (ql-dist:system-files release))
+    (if (ql-dist:installedp release)
+        (if (= 1 (length sysfiles))
+            (system-file-view (first sysfiles) (ql-dist:base-directory release))
+            (system-file-list-view sysfiles (ql-dist:base-directory release)))
+        (system-filename-list-view sysfiles))))
+
+(defun system-file-view (sysfile basedir)
+  (-> sysfile
+      (merge-pathnames basedir)
+      content
+      (rename-view :title "System file" :priority 3)))
+
+(defun system-file-list-view (sysfiles basedir)
+  (-<> sysfiles
+       (mapcar #'(lambda (f) (merge-pathnames f basedir)) <>)
+       thunk
+       (list-view :title "System files" :priority 3
+                  :display #'file-namestring)))
+
+(defun system-filename-list-view (sysfiles)
+  (-<> sysfiles
+       (mapcar #'parse-namestring <>)
+       thunk
+       (list-view :title "System files" :priority 3)))
+
+(defview files (release ql-dist:release)
+  (when (ql-dist:installedp release)
+    (-> release
+        ql-dist:base-directory
+        items
+        (rename-view :title "Files" :priority 5))))
 
 ;;
 ;; Systems
