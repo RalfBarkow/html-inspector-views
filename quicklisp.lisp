@@ -41,7 +41,12 @@
 (defview distributions (object (eql *quicklisp*))
   (-> (ql-dist:all-dists)
       thunk
-      (list-view :title "Distributions" :priority 5)))
+      (multi-column-list-view
+       :title "Distributions"
+       :priority 5
+       :columns '("Name" "Preference")
+       :display (list #'identity
+                      #'ql-dist:preference))))
 
 ;;
 ;; Distributions
@@ -106,7 +111,12 @@
 ;;
 
 (defmethod text-representation ((release ql-dist:release))
-  (ql-dist:prefix release))
+  (ql-dist:name release))
+
+(defmethod title-bar-representation ((release ql-dist:release))
+  (markup:markup
+   (:span (ql-dist:name release)
+          (:small " from " (ql-dist:name (ql-dist:dist release))))))
 
 (defview systems (release ql-dist:release)
   (-> release
@@ -148,6 +158,17 @@
         items
         (rename-view :title "Files" :priority 5))))
 
+(defview alternatives (release ql-dist:release)
+  (let ((releases (ql-dist::find-releases-named (ql-dist:name release))))
+    (if (> (length releases) 1)
+        (multi-column-list-view (thunk releases)
+         :title "Alternatives"
+         :priority 5
+         :columns '("Preference" "Distribution")
+         :display (list #'ql-dist:preference
+                        (alexandria:compose #'ql-dist:name #'ql-dist:dist)))
+        nil)))
+
 ;;
 ;; Systems
 ;;
@@ -155,6 +176,29 @@
 (defmethod text-representation ((system ql-dist:system))
   (ql-dist:name system))
 
+(defmethod title-bar-representation ((system ql-dist:system))
+  (markup:markup
+   (:span (ql-dist:name system)
+          (:small " from "
+                  (ql-dist:name (ql-dist:dist system))
+                  ":"
+                  (ql-dist:name (ql-dist:release system))))))
+
 (defview dependencies (system ql-dist:system)
   (when-let (deps (ql-dist:required-systems system))
-    (list-view (thunk deps) :title "Dependendies" :priority 1)))
+    (-<> deps
+         (mapcar #'ql-dist:find-system <>)
+         thunk
+         (list-view :title "Dependencies" :priority 1))))
+
+(defview alternatives (system ql-dist:system)
+  (let ((systems (ql-dist::find-systems-named (ql-dist:name system))))
+    (if (> (length systems) 1)
+        (multi-column-list-view (thunk systems)
+         :title "Alternatives"
+         :priority 5
+         :columns '("Preference" "Distribution" "Release")
+         :display (list #'ql-dist:preference
+                        (alexandria:compose #'ql-dist:name #'ql-dist:dist)
+                        #'ql-dist:release))
+        nil)))
