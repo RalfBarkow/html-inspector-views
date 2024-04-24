@@ -12,6 +12,7 @@
 
 (defvar *quicklisp* (make-instance 'quicklisp :pane-title "Quicklisp"))
 
+;; Available releases, installed ones show a checkmark
 (defview releases (object (eql *quicklisp*))
   (-> t
       ql-dist:provided-releases
@@ -25,6 +26,7 @@
                           (if (ql-dist:installedp release) "✓" ""))
                       (alexandria:compose #'ql-dist:name #'ql-dist:dist)))))
 
+;; Available systems, installed ones show a checkmark
 (defview systems (object (eql *quicklisp*))
   (-> t
       ql-dist:provided-systems
@@ -38,6 +40,7 @@
                           (if (ql-dist:installedp system) "✓" ""))
                       (alexandria:compose #'ql-dist:name #'ql-dist:dist)))))
 
+;; Available distributions with their preference values
 (defview distributions (object (eql *quicklisp*))
   (-> (ql-dist:all-dists)
       thunk
@@ -52,11 +55,13 @@
 ;; Distributions
 ;;
 
+;; Text representation is name + version
 (defmethod text-representation ((dist ql-dist:dist))
   (format nil "~a ~a"
           (ql-dist:name dist)
           (ql-dist:version dist)))
 
+;; HTML represation adds "disables" in red for disabled distributions
 (defmethod html-representation ((dist ql-dist:dist) &optional id)
   (let ((standard (call-next-method)))
     (if (ql-dist:enabledp dist)
@@ -66,6 +71,7 @@
                     (markup:markup
                      (:span :class "inspector-error" "(disabled)"))))))
 
+;; Releases, in alphabetical order
 (defview releases (dist ql-dist:dist)
   (-> dist
       ql-dist:provided-releases
@@ -80,6 +86,7 @@
                       #'(lambda (release)
                           (if (ql-dist:installedp release) "✓" ""))))))
 
+;; Systems, in alphabetical order
 (defview systems (dist ql-dist:dist)
   (-> dist
       ql-dist:provided-systems
@@ -94,6 +101,7 @@
                       #'(lambda (system)
                           (if (ql-dist:installedp system) "✓" ""))))))
 
+;; The versions that are available locally
 (defview versions (dist ql-dist:dist)
   (when-let ((versions (ql-dist:available-versions dist)))
     (lazy-html-view :title "Versions" :priority 3
@@ -110,20 +118,26 @@
 ;; Releases
 ;;
 
+;; The standard text representation is the name of the release
 (defmethod text-representation ((release ql-dist:release))
   (ql-dist:name release))
 
+;; In title bars, add the distribution containing the release
 (defmethod title-bar-representation ((release ql-dist:release))
   (markup:markup
    (:span (ql-dist:name release)
           (:small " from " (ql-dist:name (ql-dist:dist release))))))
 
+;; The systems defined in the release
 (defview systems (release ql-dist:release)
   (-> release
       ql-dist:provided-systems
       thunk
       (list-view :title "Systems" :priority 1)))
 
+;; System (.asd) files. For installed releases, make the list point
+;; to the actual pathnames for easy browsing. And if there is only one
+;; system file, show it immediately.
 (defview system-files (release ql-dist:release)
   (when-let (sysfiles (ql-dist:system-files release))
     (if (ql-dist:installedp release)
@@ -151,6 +165,7 @@
        thunk
        (list-view :title "System files" :priority 3)))
 
+;; For installed releases, show the top-level directory
 (defview files (release ql-dist:release)
   (when (ql-dist:installedp release)
     (-> release
@@ -158,6 +173,7 @@
         items
         (rename-view :title "Files" :priority 5))))
 
+;; Other releases with the same name
 (defview alternatives (release ql-dist:release)
   (let ((releases (ql-dist::find-releases-named (ql-dist:name release))))
     (if (> (length releases) 1)
@@ -173,9 +189,11 @@
 ;; Systems
 ;;
 
+;; The standard text representation is the name of the system
 (defmethod text-representation ((system ql-dist:system))
   (ql-dist:name system))
 
+;; In title bars, add the distribution and release defining the system
 (defmethod title-bar-representation ((system ql-dist:system))
   (markup:markup
    (:span (ql-dist:name system)
@@ -184,6 +202,7 @@
                   ":"
                   (ql-dist:name (ql-dist:release system))))))
 
+;; Dependency system as they are resolved by Quicklisp
 (defview dependencies (system ql-dist:system)
   (when-let (deps (ql-dist:required-systems system))
     (-<> deps
@@ -191,6 +210,7 @@
          thunk
          (list-view :title "Dependencies" :priority 1))))
 
+;; Other systems with the same name
 (defview alternatives (system ql-dist:system)
   (let ((systems (ql-dist::find-systems-named (ql-dist:name system))))
     (if (> (length systems) 1)
