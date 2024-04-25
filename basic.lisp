@@ -20,8 +20,8 @@
 ;;
 
 (defmethod title-bar ((object t))
-  (let* ((object-id (symbol-name (gensym "inspect")))
-         (class-id (symbol-name (gensym "inspect")))
+  (let* ((object-id (symbol-name (gensym "inspect-")))
+         (class-id (symbol-name (gensym "inspect-")))
          (references (list (cons object-id object)
                            (cons class-id (class-of object)))))
     (values
@@ -34,7 +34,7 @@
      references)))
 
 (defmethod title-bar ((object gui-class))
-  (let* ((object-id (symbol-name (gensym "inspect")))
+  (let* ((object-id (symbol-name (gensym "inspect-")))
          (references (list (cons object-id object))))
     (values
      (markup:markup

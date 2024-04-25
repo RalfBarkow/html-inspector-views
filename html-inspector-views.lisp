@@ -9,7 +9,8 @@
 ;;
 
 (defclass view ()
-  ((title :accessor title :initarg :title)
+  ((object :accessor object :initarg :object)
+   (title :accessor title :initarg :title)
    (priority :accessor priority :initarg :priority)))
 
 (defclass html-view (view)
@@ -49,6 +50,8 @@
 (defun all-views (object)
   (let* ((views (mapcar (lambda (f) (funcall f object)) *view-functions*))
          (non-nil-views (remove-if-not (lambda (x) x) views)))
+    (dolist (view non-nil-views)
+      (setf (object view) object))
     (sort non-nil-views #'< :key #'priority)))
 
 ;;

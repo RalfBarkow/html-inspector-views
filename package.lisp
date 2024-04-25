@@ -7,7 +7,7 @@
   (:export #:view
            #:html-view #:lazy-html-view
            #:make-html-view #:make-lazy-html-view
-           #:html #:references #:title #:priority #:create-html
+           #:object #:title #:priority #:html #:references #:create-html
            #:all-views
            #:rename-view
            #:defview

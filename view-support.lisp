@@ -29,14 +29,14 @@
 (defvar *object-references*)
 
 (defun object-id (object)
-  (let ((html-id (symbol-name (gensym "inspect"))))
+  (let ((html-id (symbol-name (gensym "inspect-"))))
     (push (cons html-id object) (accumulator-items *object-references*))
     html-id))
 
 (defun object-ref (object &key (display nil display?))
   (let* ((html-id (object-id object))
          (html-for-object (html-representation (if display? display  object) html-id)))
-    (markup:markup (:span :class "inspector-clickable"
+    (markup:markup (:span :class "inspector-inspect"
                           (markup:raw html-for-object)))))
 
 (defmacro html-and-references (&rest body)
@@ -82,7 +82,7 @@
                     #'(lambda (item)
                         (markup:markup
                          (:tr :id (object-id item)
-                              :class "inspector-clickable"
+                              :class "inspector-inspect"
                               (:td (markup:raw
                                     (html-representation
                                      (funcall display item)))))))
@@ -99,7 +99,7 @@
                     and item across items
                     collect (markup:markup
                              (:tr :id (object-id item)
-                                  :class "inspector-clickable"
+                                  :class "inspector-inspect"
                                   (:td (:small :class "inspector-index"
                                                (princ-to-string i)))
                                   (:td (markup:raw (html-representation
@@ -118,7 +118,7 @@
                     #'(lambda (item)
                         (markup:markup
                          (:tr :id (object-id item)
-                              :class "inspector-clickable"
+                              :class "inspector-inspect"
                               (loop for fn in display
                                     collect (markup:markup
                                              (:td (markup:raw
