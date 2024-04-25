@@ -46,26 +46,34 @@
                (:table :class "inspector-table" (identity html2))))))
 
 (defun subdirectories (pathname)
-  (loop for dir in (uiop:subdirectories pathname)
-        and i from 0
-        with display
-        collect (progn
-                  (setf display (car (last (pathname-directory dir))))
-                  (markup:markup
-                   (:tr (:td (markup:raw
-                              (object-ref dir :display display))))))))
+  (loop
+    for dir in (uiop:subdirectories pathname)
+    and i from 0
+    collect
+    (progn
+      (markup:markup
+       (:tr
+        (:td
+         (markup:raw
+          (object-ref dir
+                      :display #'(lambda (dir)
+                                   (car (last (pathname-directory dir))))))))))))
 
 (defun files (pathname)
-  (loop for file in (uiop:directory-files pathname)
-        and i from 0
-        with display
-        collect (progn
-                  (setf display (-> (make-pathname :name (pathname-name file)
-                                                   :type (pathname-type file))
-                                    princ-to-string))
-                  (markup:markup
-                   (:tr (:td (markup:raw
-                              (object-ref file :display display))))))))
+  (loop
+    for file in (uiop:directory-files pathname)
+    and i from 0
+    collect
+    (progn
+      (markup:markup
+       (:tr
+        (:td
+         (markup:raw
+          (object-ref file
+                      :display #'(lambda (file)
+                                   (-> (make-pathname :name (pathname-name file)
+                                                      :type (pathname-type file))
+                                       princ-to-string))))))))))
 
 ;;
 ;; Content view

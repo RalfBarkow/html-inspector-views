@@ -35,9 +35,22 @@
 
 (defun object-ref (object &key (display nil display?))
   (let* ((html-id (object-id object))
-         (html-for-object (html-representation (if display? display  object) html-id)))
+         (html-for-object (html-representation
+                           (if display?
+                               (funcall display object)
+                               object)
+                           html-id)))
     (markup:markup (:span :class "inspector-inspect"
                           (markup:raw html-for-object)))))
+
+(defun action-id (thunk)
+  (let ((html-id (symbol-name (gensym "action-"))))
+    (push (cons html-id thunk) (accumulator-items *object-references*))
+    html-id))
+
+(defun action-button (label thunk)
+  (let* ((html-id (action-id thunk)))
+    (markup:markup (:button :id html-id :class "inspector-action" label))))
 
 (defmacro html-and-references (&rest body)
   `(let ((*object-references* (make-accumulator)))

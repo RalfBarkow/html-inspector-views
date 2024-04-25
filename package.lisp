@@ -23,6 +23,7 @@
            #:pane-title
            #:thunk
            #:object-ref #:object-id
+           #:action-button #:action-id
            #:list-view
            #:enumerated-list-view
            #:multi-column-list-view
