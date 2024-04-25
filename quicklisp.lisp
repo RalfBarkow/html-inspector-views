@@ -61,15 +61,15 @@
           (ql-dist:name dist)
           (ql-dist:version dist)))
 
-;; HTML represation adds "disables" in red for disabled distributions
+;; HTML represation adds "disabled" in red for disabled distributions,
 (defmethod html-representation ((dist ql-dist:dist) &optional id)
+  (declare (ignore id))
   (let ((standard (call-next-method)))
     (if (ql-dist:enabledp dist)
         standard
         (str:concat standard
-                    " "
                     (markup:markup
-                     (:span :class "inspector-error" "(disabled)"))))))
+                     (:span :class "inspector-error" " (disabled)"))))))
 
 ;; Releases, in alphabetical order
 (defview releases (dist ql-dist:dist)
@@ -114,6 +114,51 @@
                       (markup:markup
                           (:tr (:td (:a :href url :target "_blank" date))))))))))
 
+;; Update view if an update is available
+(defview update (dist ql-dist:dist)
+  (when-let (update (ql-dist:available-update dist))
+    (multiple-value-bind (new updated removed)
+        (ql-dist:update-release-differences dist update)
+      (lazy-html-view :title "Update" :priority 5
+       (markup:markup
+        (:span
+         (markup:raw
+          (action-button (format nil "Install update to ~a" (ql-dist:version update))
+                         (thunk (ql-dist:update-in-place dist update)
+                                nil))))
+        (:h4 "New")
+        (:table :class "inspector-table"
+                (map 'list
+                     #'(lambda (item)
+                         (markup:markup
+                          (:tr
+                           (:td
+                            (markup:raw
+                             (object-ref item :display #'ql-dist:prefix))))))
+                     new))
+        (:h4 "Updated")
+        (:table :class "inspector-table"
+                (:tr (:th "Old") (:th "New"))
+                (map 'list
+                     #'(lambda (item)
+                         (markup:markup
+                          (:tr (:td (markup:raw
+                                     (object-ref (first item)
+                                                 :display #'ql-dist:prefix)))
+                               (:td (markup:raw
+                                     (object-ref (second item)
+                                                 :display #'ql-dist:prefix))))))
+                     updated))
+        (:h4 "Removed")
+        (:table :class "inspector-table"
+                (map 'list
+                     #'(lambda (item)
+                         (markup:markup
+                          (:tr
+                           (:td
+                            (markup:raw
+                             (object-ref item :display #'ql-dist:prefix))))))
+                     removed)))))))
 ;;
 ;; Releases
 ;;
