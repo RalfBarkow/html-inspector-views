@@ -20,27 +20,19 @@
 ;;
 
 (defmethod title-bar ((object t))
-  (let* ((object-id (symbol-name (gensym "inspect-")))
-         (class-id (symbol-name (gensym "inspect-")))
-         (references (list (cons object-id object)
-                           (cons class-id (class-of object)))))
-    (values
-     (markup:markup
+  (html-and-references
+   (markup:markup
       (:span
-       (:span :id class-id :class "inspector-title-bar-class"
+       (:span :id (object-id (class-of object)) :class "inspector-title-bar-class"
               (:i (str:downcase (class-name (class-of object)))))
-       (:span :id object-id :class "inspector-title-bar-object"
-              (markup:raw (title-bar-representation object)))))
-     references)))
+       (:span :id (object-id object) :class "inspector-title-bar-object"
+              (markup:raw (title-bar-representation object)))))))
 
 (defmethod title-bar ((object gui-class))
-  (let* ((object-id (symbol-name (gensym "inspect-")))
-         (references (list (cons object-id object))))
-    (values
-     (markup:markup
-      (:span :id object-id :class "inspector-title-bar-object"
-             (pane-title object)))
-     references)))
+  (html-and-references
+   (markup:markup
+    (:span :id (object-id object) :class "inspector-title-bar-object"
+           (pane-title object)))))
 
 ;;
 ;; The printed representation of an object

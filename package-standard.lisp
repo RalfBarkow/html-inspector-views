@@ -5,7 +5,7 @@
 (defpackage :html-inspector-views/standard
   (:use :cl :html-inspector-views)
   (:import-from :alexandria
-   :if-let :when-let)
+   :if-let :when-let :compose)
   (:import-from :arrows
    :-> :-<> :->> :-<>> :some-> :some->>)
   (:export #:print-string

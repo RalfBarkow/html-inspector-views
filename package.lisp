@@ -6,7 +6,7 @@
   (:use :cl)
   (:export #:view
            #:html-view #:lazy-html-view
-           #:make-html-view #:make-lazy-html-view
+           #:make-html-view #:make-lazy-html-view #:html-and-references
            #:object #:title #:priority #:html #:references #:create-html
            #:all-views
            #:rename-view
