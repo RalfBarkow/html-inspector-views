@@ -27,4 +27,5 @@
            #:list-view
            #:enumerated-list-view
            #:multi-column-list-view
-           #:key-value-table-view))
+           #:key-value-table-view
+           #+quicklisp #:*quicklisp*))

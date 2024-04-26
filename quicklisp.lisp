@@ -2,7 +2,7 @@
 ;;
 ;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:html-inspector-views/quicklisp)
+(in-package #:html-inspector-views/standard)
 
 ;;
 ;; GUI class for inspecting Quicklisp

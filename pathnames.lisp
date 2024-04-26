@@ -35,8 +35,8 @@
       (directory-items object))))
 
 (defun directory-items (pathname)
-  (let* ((html1 (subdirectories pathname))
-         (html2 (files pathname)))
+  (let* ((html1 (directory-subdirectories pathname))
+         (html2 (directory-files pathname)))
     (markup:markup
      (:details :open nil
                (:summary (format nil "~a directories" (length html1)))
@@ -45,7 +45,7 @@
                (:summary (format nil "~a files" (length html2)))
                (:table :class "inspector-table" (identity html2))))))
 
-(defun subdirectories (pathname)
+(defun directory-subdirectories (pathname)
   (loop
     for dir in (uiop:subdirectories pathname)
     and i from 0
@@ -59,7 +59,7 @@
                       :display #'(lambda (dir)
                                    (car (last (pathname-directory dir))))))))))))
 
-(defun files (pathname)
+(defun directory-files (pathname)
   (loop
     for file in (uiop:directory-files pathname)
     and i from 0

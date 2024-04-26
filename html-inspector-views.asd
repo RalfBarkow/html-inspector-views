@@ -39,20 +39,5 @@
                (:file "packages")
                (:file "systems")
                (:file "image")
-               (:file "conditions")))
-
-(asdf:defsystem #:html-inspector-views/quicklisp
-  :description "HTML inspector views for Quicklisp"
-  :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
-  :license  "GPL"
-  :version "0.0.1"
-  :serial t
-  :depends-on (#:quicklisp
-               #:html-inspector-views
-               #:html-inspector-views/standard
-               #:alexandria
-               #:arrows
-               #:str
-               #:cl-markup)
-  :components ((:file "package-quicklisp")
-               (:file "quicklisp")))
+               (:file "conditions")
+               #+quicklisp (:file "quicklisp")))
