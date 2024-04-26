@@ -14,8 +14,8 @@
    (priority :accessor priority :initarg :priority)))
 
 (defclass html-view (view)
-  ((html :reader html :initarg :html)
-   (references :reader references :initarg :references)))
+  ((html :accessor html :initarg :html)
+   (references :accessor references :initarg :references)))
 
 (defun make-html-view (html references &key (title "View") (priority 99))
   (make-instance 'html-view
@@ -24,14 +24,30 @@
                  :title title
                  :priority priority))
 
-(defclass lazy-html-view (view)
+(defclass lazy-html-view (html-view)
   ((create-html :reader create-html :initarg :create-html)))
 
 (defun make-lazy-html-view (fn &key (title "View") (priority 99))
   (make-instance 'lazy-html-view
+                 :html nil
+                 :references nil
                  :create-html fn
                  :title title
                  :priority priority))
+
+(defun evaluate-lazy-view (view)
+  (multiple-value-bind (html references)
+      (funcall (create-html view))
+    (setf (html view) html)
+    (setf (references view) references)))
+
+(defmethod html :before ((view lazy-html-view))
+  (unless (slot-value view 'html)
+    (evaluate-lazy-view view)))
+
+(defmethod references :before ((view lazy-html-view))
+  (unless (slot-value view 'html)
+    (evaluate-lazy-view view)))
 
 ;;
 ;; Change the name and priority of a view
