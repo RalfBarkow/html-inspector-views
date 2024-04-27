@@ -75,6 +75,21 @@
                     (markup:markup
                      (:span :class "inspector-error" " (disabled)"))))))
 
+;; Add an enable/disable button to the title bar
+(defmethod title-bar ((dist ql-dist:dist))
+  (html-and-references
+   (markup:markup
+    (:span (insert-html-and-references (call-next-method))
+           (if (ql-dist:enabledp dist)
+               (markup:raw
+                (action-button "Disable"
+                               (thunk (ql-dist:disable dist)
+                                      t)))
+               (markup:raw
+                (action-button "Enable"
+                               (thunk (ql-dist:enable dist)
+                                      t))))))))
+
 ;; Releases, in alphabetical order
 (defview releases (dist ql-dist:dist)
   (-> dist
