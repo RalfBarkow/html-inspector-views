@@ -167,15 +167,26 @@
 ;; Releases
 ;;
 
-;; The standard text representation is the name of the release
+;; The text representation is the name of the release
 (defmethod text-representation ((release ql-dist:release))
   (ql-dist:name release))
 
-;; In title bars, add the distribution containing the release
-(defmethod title-bar-representation ((release ql-dist:release))
-  (markup:markup
-   (:span (ql-dist:name release)
-          (:small " from " (ql-dist:name (ql-dist:dist release))))))
+;; Add the distribution and an (un)install butto to the titlebar
+(defmethod title-bar ((release ql-dist:release))
+  (html-and-references
+   (markup:markup
+    (:span (insert-html-and-references (call-next-method))
+           (:small " from " (ql-dist:name (ql-dist:dist release)))
+           " "
+           (if (ql-dist:installedp release)
+               (markup:raw
+                (action-button "Uninstall"
+                               (thunk (ql-dist:uninstall release)
+                                      t)))
+               (markup:raw
+                (action-button "Install"
+                               (thunk (ql-dist:install release)
+                                      t))))))))
 
 ;; The systems defined in the release
 (defview systems (release ql-dist:release)
@@ -238,18 +249,29 @@
 ;; Systems
 ;;
 
-;; The standard text representation is the name of the system
+;; The text representation is the name of the system
 (defmethod text-representation ((system ql-dist:system))
   (ql-dist:name system))
 
-;; In title bars, add the distribution and release defining the system
-(defmethod title-bar-representation ((system ql-dist:system))
-  (markup:markup
-   (:span (ql-dist:name system)
-          (:small " from "
-                  (ql-dist:name (ql-dist:dist system))
-                  ":"
-                  (ql-dist:name (ql-dist:release system))))))
+;; Add the distribution/release and an (un)install butto to the titlebar
+(defmethod title-bar ((system ql-dist:system))
+  (html-and-references
+   (markup:markup
+    (:span (insert-html-and-references (call-next-method))
+           (:small " from "
+                   (ql-dist:name (ql-dist:dist system))
+                   ":"
+                   (ql-dist:name (ql-dist:release system)))
+           " "
+           (if (ql-dist:installedp system)
+               (markup:raw
+                (action-button "Uninstall"
+                               (thunk (ql-dist:uninstall system)
+                                      t)))
+               (markup:raw
+                (action-button "Install"
+                               (thunk (ql-dist:install system)
+                                      t))))))))
 
 ;; Dependency system as they are resolved by Quicklisp
 (defview dependencies (system ql-dist:system)
