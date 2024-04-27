@@ -57,6 +57,15 @@
      (values ,@body
              (accumulator-items *object-references*))))
 
+(defmacro insert-html-and-references (&rest body)
+  (let ((html-sym (gensym))
+        (ref-sym (gensym)))
+    `(multiple-value-bind (,html-sym ,ref-sym)
+         ,@body
+       (setf (accumulator-items *object-references*)
+             (concatenate 'list (accumulator-items *object-references*) ,ref-sym))
+       (markup:raw ,html-sym))))
+
 (eval-when (:compile-toplevel :load-toplevel :execute)
     (defun kwargs-then-body (body)
       (let ((kwargs))
