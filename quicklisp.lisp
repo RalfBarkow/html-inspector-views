@@ -20,10 +20,10 @@
       (multi-column-list-view
        :title "Releases"
        :priority 1
-       :columns '("Name" "Installed" "Distribution")
-       :display (list #'identity
-                      #'(lambda (release)
+       :columns '(" " "Name" "Distribution")
+       :display (list #'(lambda (release)
                           (if (ql-dist:installedp release) "✓" ""))
+                      #'identity
                       (alexandria:compose #'ql-dist:name #'ql-dist:dist)))))
 
 ;; Available systems, installed ones show a checkmark
@@ -34,10 +34,10 @@
       (multi-column-list-view
        :title "Systems"
        :priority 2
-       :columns '("Name" "Installed" "Distribution")
-       :display (list #'identity
-                      #'(lambda (system)
+       :columns '(" " "Name" "Distribution")
+       :display (list #'(lambda (system)
                           (if (ql-dist:installedp system) "✓" ""))
+                      #'identity
                       (alexandria:compose #'ql-dist:name #'ql-dist:dist)))))
 
 ;; Available distributions with their preference values
@@ -81,10 +81,10 @@
       (multi-column-list-view
        :title "Releases"
        :priority 1
-       :columns '("Name" "Installed")
-       :display (list #'identity
-                      #'(lambda (release)
-                          (if (ql-dist:installedp release) "✓" ""))))))
+       :columns '(" " "Name")
+       :display (list #'(lambda (release)
+                          (if (ql-dist:installedp release) "✓" ""))
+                      #'identity))))
 
 ;; Systems, in alphabetical order
 (defview systems (dist ql-dist:dist)
@@ -96,10 +96,10 @@
       (multi-column-list-view
        :title "Systems"
        :priority 2
-       :columns '("Name" "Installed")
-       :display (list #'identity
-                      #'(lambda (system)
-                          (if (ql-dist:installedp system) "✓" ""))))))
+       :columns '(" " "Name")
+       :display (list #'(lambda (system)
+                          (if (ql-dist:installedp system) "✓" ""))
+                      #'identity))))
 
 ;; The versions that are available locally
 (defview versions (dist ql-dist:dist)
