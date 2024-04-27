@@ -47,9 +47,13 @@
       (multi-column-list-view
        :title "Distributions"
        :priority 5
-       :columns '("Name" "Preference")
+       :columns '("Name" "Preference" "Updatable to")
        :display (list #'identity
-                      #'ql-dist:preference))))
+                      #'ql-dist:preference
+                      #'(lambda (dist)
+                          (if-let (update (ql-dist:available-update dist))
+                            (ql-dist:version update)
+                            ""))))))
 
 ;;
 ;; Distributions
