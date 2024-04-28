@@ -5,13 +5,6 @@
 (in-package #:html-inspector-views)
 
 ;;
-;; Lazy views require a lot of thunks.
-;;
-
-(defmacro thunk (&rest body)
-  `#'(lambda () ,@body))
-
-;;
 ;; A view consists of two parts: HTML code and a map from HTML ids to
 ;; Lisp objects. Both need to be constructed in parallel. The following
 ;; support code hides the generation of the object map. The HTML-generating
@@ -93,9 +86,9 @@
 ;; Configurable standard views
 ;;
 
-(defun list-view (items-thunk &key title priority (display #'identity))
+(defun list-view (items-or-thunk &key title priority (display #'identity))
   (lazy-html-view :title title :priority priority
-    (let ((items (funcall items-thunk)))
+    (let ((items (eval-thunk items-or-thunk)))
       (markup:markup
        (:small :class "inspector-index"
                (format nil "~a items" (length items)))
@@ -110,9 +103,9 @@
                                      (funcall display item)))))))
                     items))))))
 
-(defun enumerated-list-view (items-thunk &key title priority (display #'identity))
+(defun enumerated-list-view (items-or-thunk &key title priority (display #'identity))
   (lazy-html-view :title title :priority priority
-    (let ((items (coerce (funcall items-thunk) 'vector)))
+    (let ((items (coerce (eval-thunk items-or-thunk) 'vector)))
       (markup:markup
        (:small :class "inspector-index"
                (format nil "~a items" (length items)))
@@ -127,9 +120,9 @@
                                   (:td (markup:raw (html-representation
                                                     (funcall display item))))))))))))
 
-(defun multi-column-list-view (items-thunk &key title priority columns display)
+(defun multi-column-list-view (items-or-thunk &key title priority columns display)
   (lazy-html-view :title title :priority priority
-    (let ((items (funcall items-thunk)))
+    (let ((items (eval-thunk items-or-thunk)))
       (markup:markup
        (:small :class "inspector-index"
                (format nil "~a items" (length items)))
@@ -148,12 +141,12 @@
                                                     (funcall fn item)))))))))
                     items))))))
 
-(defun key-value-table-view (kv-pairs-thunk
+(defun key-value-table-view (kv-pairs-or-thunk
                              &key title priority (display #'identity))
   (lazy-html-view :title title :priority priority
    (markup:markup
     (:table :class "inspector-table"
-            (loop for (key . value) in (funcall kv-pairs-thunk)
+            (loop for (key . value) in (eval-thunk kv-pairs-or-thunk)
                   collect (markup:markup
                            (:tr (:td key)
                                 (:td (markup:raw (object-ref

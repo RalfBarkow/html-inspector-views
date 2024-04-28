@@ -11,6 +11,7 @@
   :depends-on (#:cl-markup)
   :components ((:file "package")
                (:file "html-inspector-views")
+               (:file "thunks")
                (:file "view-support")))
 
 (asdf:defsystem #:html-inspector-views/standard

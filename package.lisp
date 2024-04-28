@@ -22,7 +22,7 @@
            #:title-bar
            #:gui-class
            #:pane-title
-           #:thunk
+           #:thunk #:eval-thunk
            #:object-ref #:object-id
            #:action-button #:action-id
            #:list-view

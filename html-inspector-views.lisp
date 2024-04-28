@@ -37,7 +37,7 @@
 
 (defun evaluate-lazy-view (view)
   (multiple-value-bind (html references)
-      (funcall (create-html view))
+      (eval-thunk (create-html view))
     (setf (html view) html)
     (setf (references view) references)))
 

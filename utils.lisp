@@ -8,8 +8,8 @@
 ;; Trees
 ;;
 
-(defun tree-view (cons-tree-thunk)
-  (lazy-html-view (tree (funcall cons-tree-thunk) t)))
+(defun tree-view (cons-tree-or-thunk)
+  (lazy-html-view (tree (eval-thunk cons-tree-or-thunk) t)))
 
 (defun tree (cons-tree root?)
   (if (consp cons-tree)
