@@ -11,7 +11,7 @@
 (defview source (object function)
   (when-let ((code (source-code function)))
     (html-view :title "Source code" :priority 1
-      (markup:markup
+      (markup
        (:pre (:code code))))))
 
 (defun source-code (function)

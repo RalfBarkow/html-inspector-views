@@ -11,8 +11,8 @@
 (defmethod html-representation ((object t) &optional id)
   (let ((text (text-representation object)))
     (if id 
-        (markup:markup (:span :id id text))
-        (markup:markup (:span text)))))
+        (markup (:span :id id text))
+        (markup (:span text)))))
 
 ;;
 ;; The title bar of an inspector pane defaults to the class name
@@ -21,16 +21,16 @@
 
 (defmethod title-bar ((object t))
   (html-and-references
-   (markup:markup
+   (markup
       (:span
        (:span :id (object-id (class-of object)) :class "inspector-title-bar-class"
               (:i (str:downcase (class-name (class-of object)))))
        (:span :id (object-id object) :class "inspector-title-bar-object"
-              (markup:raw (title-bar-representation object)))))))
+              (raw (title-bar-representation object)))))))
 
 (defmethod title-bar ((object gui-class))
   (html-and-references
-   (markup:markup
+   (markup
     (:span :id (object-id object) :class "inspector-title-bar-object"
            (pane-title object)))))
 
@@ -40,7 +40,7 @@
 
 (defview print-string (object t)
   (lazy-html-view :title "Print" :priority 90
-    (markup:markup
+    (markup
      (:div :class "inspector-text"
            (princ-to-string object)))))
 

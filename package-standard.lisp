@@ -8,6 +8,7 @@
    :if-let :when-let :compose)
   (:import-from :arrows
    :-> :-<> :->> :-<>> :some-> :some->>)
+  (:import-from :cl-markup :markup :raw)
   (:export #:print-string
            #:representations
            #:slots #:slot-names

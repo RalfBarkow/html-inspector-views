@@ -33,8 +33,8 @@
                                (funcall display object)
                                object)
                            html-id)))
-    (markup:markup (:span :class "inspector-inspect"
-                          (markup:raw html-for-object)))))
+    (markup (:span :class "inspector-inspect"
+                   (raw html-for-object)))))
 
 (defun action-id (thunk)
   (let ((html-id (symbol-name (gensym "action-"))))
@@ -43,7 +43,7 @@
 
 (defun action-button (label thunk)
   (let* ((html-id (action-id thunk)))
-    (markup:markup (:button :id html-id :class "inspector-action" label))))
+    (markup (:button :id html-id :class "inspector-action" label))))
 
 (defmacro html-and-references (&rest body)
   `(let ((*object-references* (make-accumulator)))
@@ -57,7 +57,7 @@
          ,@body
        (setf (accumulator-items *object-references*)
              (concatenate 'list (accumulator-items *object-references*) ,ref-sym))
-       (markup:raw ,html-sym))))
+       (raw ,html-sym))))
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
     (defun kwargs-then-body (body)
@@ -81,73 +81,3 @@
       (kwargs-then-body args-and-body)
     `(make-lazy-html-view (thunk (html-and-references ,@body))
                           ,@kwargs)))
-
-;;
-;; Configurable standard views
-;;
-
-(defun list-view (items-or-thunk &key title priority (display #'identity))
-  (lazy-html-view :title title :priority priority
-    (let ((items (eval-thunk items-or-thunk)))
-      (markup:markup
-       (:small :class "inspector-index"
-               (format nil "~a items" (length items)))
-       (:table :class "inspector-table"
-               (map 'list
-                    #'(lambda (item)
-                        (markup:markup
-                         (:tr :id (object-id item)
-                              :class "inspector-inspect"
-                              (:td (markup:raw
-                                    (html-representation
-                                     (funcall display item)))))))
-                    items))))))
-
-(defun enumerated-list-view (items-or-thunk &key title priority (display #'identity))
-  (lazy-html-view :title title :priority priority
-    (let ((items (coerce (eval-thunk items-or-thunk) 'vector)))
-      (markup:markup
-       (:small :class "inspector-index"
-               (format nil "~a items" (length items)))
-       (:table :class "inspector-table"
-              (loop for i from 0
-                    and item across items
-                    collect (markup:markup
-                             (:tr :id (object-id item)
-                                  :class "inspector-inspect"
-                                  (:td (:small :class "inspector-index"
-                                               (princ-to-string i)))
-                                  (:td (markup:raw (html-representation
-                                                    (funcall display item))))))))))))
-
-(defun multi-column-list-view (items-or-thunk &key title priority columns display)
-  (lazy-html-view :title title :priority priority
-    (let ((items (eval-thunk items-or-thunk)))
-      (markup:markup
-       (:small :class "inspector-index"
-               (format nil "~a items" (length items)))
-       (:table :class "inspector-table"
-               (:tr (loop for label in columns
-                          collect (markup:markup (:th label))))
-               (map 'list
-                    #'(lambda (item)
-                        (markup:markup
-                         (:tr :id (object-id item)
-                              :class "inspector-inspect"
-                              (loop for fn in display
-                                    collect (markup:markup
-                                             (:td (markup:raw
-                                                   (html-representation 
-                                                    (funcall fn item)))))))))
-                    items))))))
-
-(defun key-value-table-view (kv-pairs-or-thunk
-                             &key title priority (display #'identity))
-  (lazy-html-view :title title :priority priority
-   (markup:markup
-    (:table :class "inspector-table"
-            (loop for (key . value) in (eval-thunk kv-pairs-or-thunk)
-                  collect (markup:markup
-                           (:tr (:td key)
-                                (:td (markup:raw (object-ref
-                                                  (funcall display value)))))))))))

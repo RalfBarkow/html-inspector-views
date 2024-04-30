@@ -37,7 +37,7 @@
 (defun directory-items (pathname)
   (let* ((html1 (directory-subdirectories pathname))
          (html2 (directory-files pathname)))
-    (markup:markup
+    (markup
      (:details :open nil
                (:summary (format nil "~a directories" (length html1)))
                (:table :class "inspector-table" (identity html1)))
@@ -51,10 +51,10 @@
     and i from 0
     collect
     (progn
-      (markup:markup
+      (markup
        (:tr
         (:td
-         (markup:raw
+         (raw
           (object-ref dir
                       :display #'(lambda (dir)
                                    (car (last (pathname-directory dir))))))))))))
@@ -65,10 +65,10 @@
     and i from 0
     collect
     (progn
-      (markup:markup
+      (markup
        (:tr
         (:td
-         (markup:raw
+         (raw
           (object-ref file
                       :display #'(lambda (file)
                                    (-> (make-pathname :name (pathname-name file)
@@ -128,7 +128,7 @@
                  (encoded (base64:usb8-array-to-base64-string bytes))
                  (mime (mime-type (-> pathname pathname-type str:upcase alexandria:make-keyword)))
                  (data-url (str:concat "data:" mime ";base64," encoded)))
-            (values (markup:markup (:img :src data-url :width "100%"))
+            (values (markup (:img :src data-url :width "100%"))
                     nil)))
    :title "Image"
    :priority 1))

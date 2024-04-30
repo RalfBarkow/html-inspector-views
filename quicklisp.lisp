@@ -72,20 +72,20 @@
     (if (ql-dist:enabledp dist)
         standard
         (str:concat standard
-                    (markup:markup
+                    (markup
                      (:span :class "inspector-error" " (disabled)"))))))
 
 ;; Add an enable/disable button to the title bar
 (defmethod title-bar ((dist ql-dist:dist))
   (html-and-references
-   (markup:markup
+   (markup
     (:span (insert-html-and-references (call-next-method))
            (if (ql-dist:enabledp dist)
-               (markup:raw
+               (raw
                 (action-button "Disable"
                                (thunk (ql-dist:disable dist)
                                       t)))
-               (markup:raw
+               (raw
                 (action-button "Enable"
                                (thunk (ql-dist:enable dist)
                                       t))))))))
@@ -124,13 +124,13 @@
 (defview versions (dist ql-dist:dist)
   (when-let ((versions (ql-dist:available-versions dist)))
     (lazy-html-view :title "Versions" :priority 3
-     (markup:markup
+     (markup
         (:small :class "inspector-index"
                 (format nil "~a items" (length versions)))
         (:table :class "inspector-table"
                 (loop for (date . url) in versions
                       collect
-                      (markup:markup
+                      (markup
                           (:tr (:td (:a :href url :target "_blank" date))))))))))
 
 ;; Update view if an update is available
@@ -139,9 +139,9 @@
     (multiple-value-bind (new updated removed)
         (ql-dist:update-release-differences dist update)
       (lazy-html-view :title "Update" :priority 5
-       (markup:markup
+       (markup
         (:span
-         (markup:raw
+         (raw
           (action-button (format nil "Install update to ~a" (ql-dist:version update))
                          (thunk (ql-dist:update-in-place dist update)
                                 nil))))
@@ -149,10 +149,10 @@
         (:table :class "inspector-table"
                 (map 'list
                      #'(lambda (item)
-                         (markup:markup
+                         (markup
                           (:tr
                            (:td
-                            (markup:raw
+                            (raw
                              (object-ref item :display #'ql-dist:prefix))))))
                      new))
         (:h4 "Updated")
@@ -160,11 +160,11 @@
                 (:tr (:th "Old") (:th "New"))
                 (map 'list
                      #'(lambda (item)
-                         (markup:markup
-                          (:tr (:td (markup:raw
+                         (markup
+                          (:tr (:td (raw
                                      (object-ref (first item)
                                                  :display #'ql-dist:prefix)))
-                               (:td (markup:raw
+                               (:td (raw
                                      (object-ref (second item)
                                                  :display #'ql-dist:prefix))))))
                      updated))
@@ -172,10 +172,10 @@
         (:table :class "inspector-table"
                 (map 'list
                      #'(lambda (item)
-                         (markup:markup
+                         (markup
                           (:tr
                            (:td
-                            (markup:raw
+                            (raw
                              (object-ref item :display #'ql-dist:prefix))))))
                      removed)))))))
 ;;
@@ -189,16 +189,16 @@
 ;; Add the distribution and an (un)install butto to the titlebar
 (defmethod title-bar ((release ql-dist:release))
   (html-and-references
-   (markup:markup
+   (markup
     (:span (insert-html-and-references (call-next-method))
            (:small " from " (ql-dist:name (ql-dist:dist release)))
            " "
            (if (ql-dist:installedp release)
-               (markup:raw
+               (raw
                 (action-button "Uninstall"
                                (thunk (ql-dist:uninstall release)
                                       t)))
-               (markup:raw
+               (raw
                 (action-button "Install"
                                (thunk (ql-dist:install release)
                                       t))))))))
@@ -271,7 +271,7 @@
 ;; Add the distribution/release and an (un)install butto to the titlebar
 (defmethod title-bar ((system ql-dist:system))
   (html-and-references
-   (markup:markup
+   (markup
     (:span (insert-html-and-references (call-next-method))
            (:small " from "
                    (ql-dist:name (ql-dist:dist system))
@@ -279,11 +279,11 @@
                    (ql-dist:name (ql-dist:release system)))
            " "
            (if (ql-dist:installedp system)
-               (markup:raw
+               (raw
                 (action-button "Uninstall"
                                (thunk (ql-dist:uninstall system)
                                       t)))
-               (markup:raw
+               (raw
                 (action-button "Install"
                                (thunk (ql-dist:install system)
                                       t))))))))

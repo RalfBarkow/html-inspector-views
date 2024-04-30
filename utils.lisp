@@ -18,15 +18,15 @@
           ((null (cdr cons-tree)) head)
           (t (let* ((ul-classes (if root? "inspector-tree" ""))
                     (subtree (loop for item in (cdr cons-tree)
-                                   collect (markup:markup
-                                            (:li (markup:raw (tree item nil)))))))
+                                   collect (markup
+                                            (:li (raw (tree item nil)))))))
                (if head
-                   (markup:markup
+                   (markup
                     (:details :open nil
-                              (:summary (markup:raw head))
+                              (:summary (raw head))
                               (:ul :class ul-classes
-                                   (markup:raw (apply #'str:concat subtree)))))
-                   (markup:markup
+                                   (raw (apply #'str:concat subtree)))))
+                   (markup
                     (:ul :class ul-classes
-                         (markup:raw (apply #'str:concat subtree)))))))))
+                         (raw (apply #'str:concat subtree)))))))))
       (object-ref cons-tree)))

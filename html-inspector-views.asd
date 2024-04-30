@@ -12,7 +12,8 @@
   :components ((:file "package")
                (:file "html-inspector-views")
                (:file "thunks")
-               (:file "view-support")))
+               (:file "view-support")
+               (:file "views")))
 
 (asdf:defsystem #:html-inspector-views/standard
   :description "HTML inspector views for standard Common Lisp objects"
