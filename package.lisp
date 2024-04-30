@@ -26,6 +26,7 @@
            #:thunk #:eval-thunk
            #:object-ref #:object-id
            #:action-button #:action-id
+           #:html-table
            #:list-view
            #:enumerated-list-view
            #:multi-column-list-view

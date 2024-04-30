@@ -10,16 +10,7 @@
       (markup
        (:small :class "inspector-index"
                (format nil "~a items" (length items)))
-       (:table :class "inspector-table"
-               (map 'list
-                    #'(lambda (item)
-                        (markup
-                         (:tr :id (object-id item)
-                              :class "inspector-inspect"
-                              (:td (raw
-                                    (html-representation
-                                     (funcall display item)))))))
-                    items))))))
+       (:div (raw (html-table items :display (list display))))))))
 
 (defun enumerated-list-view (items-or-thunk &key title priority (display #'identity))
   (lazy-html-view :title title :priority priority
@@ -41,23 +32,7 @@
 (defun multi-column-list-view (items-or-thunk &key title priority columns display)
   (lazy-html-view :title title :priority priority
     (let ((items (eval-thunk items-or-thunk)))
-      (markup
-       (:small :class "inspector-index"
-               (format nil "~a items" (length items)))
-       (:table :class "inspector-table"
-               (:tr (loop for label in columns
-                          collect (markup (:th label))))
-               (map 'list
-                    #'(lambda (item)
-                        (markup
-                         (:tr :id (object-id item)
-                              :class "inspector-inspect"
-                              (loop for fn in display
-                                    collect (markup
-                                             (:td (raw
-                                                   (html-representation 
-                                                    (funcall fn item)))))))))
-                    items))))))
+      (html-table items :columns columns :display display))))
 
 (defun key-value-table-view (kv-pairs-or-thunk
                              &key title priority (display #'identity))

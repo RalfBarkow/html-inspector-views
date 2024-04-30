@@ -146,15 +146,7 @@
                          (thunk (ql-dist:update-in-place dist update)
                                 nil))))
         (:h4 "New")
-        (:table :class "inspector-table"
-                (map 'list
-                     #'(lambda (item)
-                         (markup
-                          (:tr
-                           (:td
-                            (raw
-                             (object-ref item :display #'ql-dist:prefix))))))
-                     new))
+        (:div (raw (html-table new :display (list #'ql-dist:prefix))))
         (:h4 "Updated")
         (:table :class "inspector-table"
                 (:tr (:th "Old") (:th "New"))
@@ -169,15 +161,8 @@
                                                  :display #'ql-dist:prefix))))))
                      updated))
         (:h4 "Removed")
-        (:table :class "inspector-table"
-                (map 'list
-                     #'(lambda (item)
-                         (markup
-                          (:tr
-                           (:td
-                            (raw
-                             (object-ref item :display #'ql-dist:prefix))))))
-                     removed)))))))
+        (:div (raw (html-table removed :display (list #'ql-dist:prefix)))))))))
+
 ;;
 ;; Releases
 ;;

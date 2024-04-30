@@ -81,3 +81,27 @@
       (kwargs-then-body args-and-body)
     `(make-lazy-html-view (thunk (html-and-references ,@body))
                           ,@kwargs)))
+
+;;
+;; Reusable HTML snippets
+;;
+
+(defun html-table (items &key (columns nil) (display (list #'identity)))
+  (macrolet ((rows ()
+               `(map 'list
+                     #'(lambda (item)
+                         (markup
+                          (:tr :id (object-id item)
+                               :class "inspector-inspect"
+                               (loop for fn in display
+                                     collect (markup
+                                              (:td (raw
+                                                    (html-representation
+                                                     (funcall fn item)))))))))
+                     items)))
+    (if columns
+        (markup (:table :class "inspector-table"
+                        (:tr (mapcar #'(lambda (label) (markup (:th label))) columns))
+                        (rows)))
+        (markup (:table :class "inspector-table"
+                        (rows))))))
