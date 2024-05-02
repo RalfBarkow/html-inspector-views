@@ -69,3 +69,14 @@
   (-> (content (asdf:system-source-file system))
       (rename-view :title "Source"
                    :priority 1)))
+
+;;
+;; Quicklisp release containing the system
+;;
+#+quicklisp
+(defview files (system asdf/system:system)
+  (when-let (ql-system (-> system asdf:component-name ql-dist:find-system))
+    (-> ql-system
+        ql-dist:release
+        files
+        (rename-view :title "Project files" :priority 2))))
