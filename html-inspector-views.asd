@@ -8,12 +8,15 @@
   :license  "GPL"
   :version "0.0.1"
   :serial t
-  :depends-on (#:cl-markup)
+  :depends-on (#:cl-markup #:cl-who)
   :components ((:file "package")
                (:file "html-inspector-views")
                (:file "thunks")
                (:file "view-support")
-               (:file "views")))
+               (:file "views")
+
+               (:file "html")
+               (:file "title-bar")))
 
 (asdf:defsystem #:html-inspector-views/standard
   :description "HTML inspector views for standard Common Lisp objects"
