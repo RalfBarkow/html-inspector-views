@@ -19,7 +19,6 @@
            #:content
            #:text-representation
            #:html-representation
-           #:title-bar-representation
            #:title-bar
            #:gui-class
            #:pane-title

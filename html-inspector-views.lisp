@@ -146,12 +146,6 @@ plus an alist mapping the HTML ids of elements to the objects they refer to.
 Defaults to the class name in italics followed by the object's
 html-representation."))
 
-(defgeneric title-bar-representation (object)
-  (:documentation "Return an HTML string representing the object in the title.
-bar of an inspector pane. The default is the object's html-representation.")
-  (:method ((object t))
-    (html-representation object)))
-
 ;;
 ;; Base class for GUI classes
 ;; GUI classes are classes created mainly to serve as a support

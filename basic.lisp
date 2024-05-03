@@ -26,7 +26,7 @@
        (:span :id (object-id (class-of object)) :class "inspector-title-bar-class"
               (:i (str:downcase (class-name (class-of object)))))
        (:span :id (object-id object) :class "inspector-title-bar-object"
-              (raw (title-bar-representation object)))))))
+              (raw (html-representation object)))))))
 
 (defmethod title-bar ((object gui-class))
   (html-and-references
