@@ -4,13 +4,13 @@
 
 (defpackage :html-inspector-views
   (:use :cl)
-  (:import-from :cl-markup :markup :raw)
   (:import-from :cl-who :esc :fmt :htm :str)
   (:export #:view
            #:html-view #:lazy-html-view
            #:make-html-view #:make-lazy-html-view
-           #:html-and-references #:insert-html-and-references
-           #:object #:title #:priority #:html #:references #:create-html
+           #:html #:html-and-references
+           #:view-object #:view-title #:view-priority
+           #:view-html #:view-references #:view-create-html
            #:all-views
            #:rename-view
            #:defview

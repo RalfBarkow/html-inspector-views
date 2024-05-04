@@ -13,20 +13,21 @@
 
 (defun tree (cons-tree root?)
   (if (consp cons-tree)
-      (let ((head (some-> (car cons-tree) object-ref)))
+      (let ((head (some-> (car cons-tree))))
         (cond
-          ((null (cdr cons-tree)) head)
-          (t (let* ((ul-classes (if root? "inspector-tree" ""))
-                    (subtree (loop for item in (cdr cons-tree)
-                                   collect (markup
-                                            (:li (raw (tree item nil)))))))
+          ((null (cdr cons-tree)) (object-ref head))
+          (t (let* ((ul-classes (if root? "inspector-tree" "")))
                (if head
-                   (markup
-                    (:details :open nil
-                              (:summary (raw head))
+                   (html
+                    (:details :open t
+                              (:summary (object-ref head))
                               (:ul :class ul-classes
-                                   (raw (apply #'str:concat subtree)))))
-                   (markup
+                                   (loop for item in (cdr cons-tree)
+                                         do (html
+                                              (:li (tree item nil)))))))
+                   (html
                     (:ul :class ul-classes
-                         (raw (apply #'str:concat subtree)))))))))
+                         (loop for item in (cdr cons-tree)
+                               do (html
+                                    (:li (tree item nil)))))))))))
       (object-ref cons-tree)))

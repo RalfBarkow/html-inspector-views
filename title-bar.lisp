@@ -2,7 +2,7 @@
 ;;
 ;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:html-inspector-views/test)
+(in-package #:html-inspector-views)
 
 (defgeneric title-bar (object)
   (:documentation "Generate an HTML inline element for an object's title bar,
@@ -19,7 +19,7 @@ an object's title bar. Defaults to no action buttons.")
   (html-and-references
     (:span :id (inspect-id (class-of object))
            :class "inspector-title-bar-class"
-           (:i (esc (-> object class-of class-name str:downcase))))
+           (:i (esc (string-downcase (class-name (class-of object))))))
     (:span :id (inspect-id object)
            :class "inspector-title-bar-object"
            (html-representation object))

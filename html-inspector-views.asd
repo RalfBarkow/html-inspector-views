@@ -10,13 +10,12 @@
   :serial t
   :depends-on (#:cl-markup #:cl-who)
   :components ((:file "package")
-               (:file "html-inspector-views")
                (:file "thunks")
-               (:file "view-support")
-               (:file "views")
-
                (:file "html")
-               (:file "title-bar")))
+               (:file "title-bar")
+               (:file "views")
+               (:file "view-support")
+               (:file "gui-class")))
 
 (asdf:defsystem #:html-inspector-views/standard
   :description "HTML inspector views for standard Common Lisp objects"
@@ -45,4 +44,5 @@
                (:file "systems")
                (:file "image")
                (:file "conditions")
-               #+quicklisp (:file "quicklisp")))
+               ;; #+quicklisp (:file "quicklisp")
+))

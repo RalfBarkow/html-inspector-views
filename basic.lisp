@@ -5,50 +5,6 @@
 (in-package #:html-inspector-views/standard)
 
 ;;
-;; The HTML representation of an object defaults to its text representation
-;;
-
-(defmethod html-representation ((object t) &optional id)
-  (let ((text (text-representation object)))
-    (if id 
-        (markup (:span :id id text))
-        (markup (:span text)))))
-
-;;
-;; The title bar of an inspector pane defaults to the class name
-;; in italics followed by the object's html-representation.
-;;
-
-(defmethod title-bar ((object t))
-  (html-and-references
-   (markup
-      (:span
-       (:span :id (object-id (class-of object)) :class "inspector-title-bar-class"
-              (:i (str:downcase (class-name (class-of object)))))
-       (:span :id (object-id object) :class "inspector-title-bar-object"
-              (raw (html-representation object)))))))
-
-(defmethod title-bar ((object gui-class))
-  (html-and-references
-   (markup
-    (:span :id (object-id object) :class "inspector-title-bar-object"
-           (pane-title object)))))
-
-;;
-;; The printed representation of an object
-;;
-
-(defview print-string (object t)
-  (lazy-html-view :title "Print" :priority 90
-    (markup
-     (:div :class "inspector-text"
-           (princ-to-string object)))))
-
-;; Suppress the view for GUI classes
-(defmethod print-string ((object gui-class))
-  nil)
-
-;;
 ;; The slots of any object
 ;;
 
@@ -73,4 +29,18 @@
 
 ;; Suppress the view for GUI classes
 (defview slots (object gui-class)
+  nil)
+
+;;
+;; The printed representation of an object
+;;
+
+(defview print-string (object t)
+  (lazy-html-view :title "Print" :priority 90
+    (html
+     (:div :class "inspector-text"
+           (esc (princ-to-string object))))))
+
+;; Suppress the view for GUI classes
+(defmethod print-string ((object gui-class))
   nil)

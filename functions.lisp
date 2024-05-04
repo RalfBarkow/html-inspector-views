@@ -11,8 +11,7 @@
 (defview source (object function)
   (when-let ((code (source-code function)))
     (html-view :title "Source code" :priority 1
-      (markup
-       (:pre (:code code))))))
+      (html (:pre (:code (esc code)))))))
 
 (defun source-code (function)
   (multiple-value-bind (pathname offset)

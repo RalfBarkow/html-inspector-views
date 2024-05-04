@@ -71,20 +71,20 @@
           (internal (loop for (s kind) in sorted
                           when (equal kind :internal)
                             collect s)))
-     (markup
-      (:div (list (when external (symbol-list-section external "External" object-fn))
-                  (when internal (symbol-list-section internal "Internal" object-fn))))))))
+     (when external
+       (symbol-list-section external "External" object-fn))
+     (when internal
+       (symbol-list-section internal "Internal" object-fn)))))
 
 (defun symbol-list-section (symbols title object-fn)
-  (markup
-   (:details :open nil
-             (:summary title)
-             (:table :class "inspector-table"
-                     (loop for s in symbols
-                           collect 
-                           (markup
-                            (:tr (:td (raw (object-ref s)))
-                                 (:td (raw (object-ref (funcall object-fn s)))))))))))
+  (html
+    (:details :open t
+              (:summary (esc title))
+              (:table :class "inspector-table"
+                      (loop for s in symbols do
+                        (html
+                          (:tr (:td (object-ref s))
+                               (:td (object-ref (funcall object-fn s))))))))))
 
 ;;
 ;; Unbound symbols

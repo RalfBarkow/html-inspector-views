@@ -4,42 +4,115 @@
 
 (in-package #:html-inspector-views)
 
-(defun list-view (items-or-thunk &key title priority (display #'identity))
-  (lazy-html-view :title title :priority priority
-    (let ((items (eval-thunk items-or-thunk)))
-      (markup
-       (:small :class "inspector-index"
-               (format nil "~a items" (length items)))
-       (:div (raw (html-table items :display (list display))))))))
+;;
+;; Generic and HTML view classes
+;;
 
-(defun enumerated-list-view (items-or-thunk &key title priority (display #'identity))
-  (lazy-html-view :title title :priority priority
-    (let ((items (coerce (eval-thunk items-or-thunk) 'vector)))
-      (markup
-       (:small :class "inspector-index"
-               (format nil "~a items" (length items)))
-       (:table :class "inspector-table"
-              (loop for i from 0
-                    and item across items
-                    collect (markup
-                             (:tr :id (object-id item)
-                                  :class "inspector-inspect"
-                                  (:td (:small :class "inspector-index"
-                                               (princ-to-string i)))
-                                  (:td (raw (html-representation
-                                             (funcall display item))))))))))))
+(defclass view ()
+  ((object :accessor view-object :initarg :object)
+   (title :accessor view-title :initarg :title)
+   (priority :accessor view-priority :initarg :priority)))
 
-(defun multi-column-list-view (items-or-thunk &key title priority columns display)
-  (lazy-html-view :title title :priority priority
-    (let ((items (eval-thunk items-or-thunk)))
-      (html-table items :columns columns :display display))))
+(defmethod text-representation ((object view))
+  (view-title object))
 
-(defun key-value-table-view (kv-pairs-or-thunk
-                             &key title priority (display #'identity))
-  (lazy-html-view :title title :priority priority
-   (markup
-    (:table :class "inspector-table"
-            (loop for (key . value) in (eval-thunk kv-pairs-or-thunk)
-                  collect (markup
-                           (:tr (:td key)
-                                (:td (raw (object-ref (funcall display value)))))))))))
+(defclass html-view (view)
+  ((html :accessor view-html :initarg :html)
+   (references :accessor view-references :initarg :references)))
+
+(defun make-html-view (html references &key (title "View") (priority 99))
+  (make-instance 'html-view
+                 :html html
+                 :references references
+                 :title title
+                 :priority priority))
+
+(defclass lazy-html-view (html-view)
+  ((create-html :reader view-create-html :initarg :create-html)))
+
+(defun make-lazy-html-view (fn &key (title "View") (priority 99))
+  (make-instance 'lazy-html-view
+                 :html nil
+                 :references nil
+                 :create-html fn
+                 :title title
+                 :priority priority))
+
+(defun evaluate-lazy-view (view)
+  (multiple-value-bind (html references)
+      (eval-thunk (view-create-html view))
+    (setf (view-html view) html)
+    (setf (view-references view) references)))
+
+(defmethod view-html :before ((view lazy-html-view))
+  (unless (slot-value view 'html)
+    (evaluate-lazy-view view)))
+
+(defmethod view-references :before ((view lazy-html-view))
+  (unless (slot-value view 'html)
+    (evaluate-lazy-view view)))
+
+;;
+;; Change the name and priority of a view
+;;
+
+(defun rename-view (view &key title priority)
+  (when view
+    (when title (setf (view-title view) title))
+    (when priority (setf (view-priority view) priority))
+    view))
+
+;;
+;; Retrieve all views for an object
+;;
+
+(defun all-views (object)
+  (let* ((views (mapcar (lambda (f) (funcall f object)) *view-functions*))
+         (non-nil-views (remove-if-not (lambda (x) x) views)))
+    (dolist (view non-nil-views)
+      (setf (view-object view) object))
+    (sort non-nil-views #'< :key #'view-priority)))
+
+;;
+;; List of registered view functions
+;;
+
+(defvar *view-functions* '())
+
+;; Macro for defining (generic) view functions
+;;
+;; It defines a default method for class T that returns nil,
+;; ensuring that a view function never fails due to a missing
+;; method implementation.
+;;
+
+(defmacro defview (symbol arg &rest body)
+  `(progn (unless (member (quote ,symbol) *view-functions*)
+            (defgeneric ,symbol (object)
+              (:method ((object t)) nil))
+            (push (quote ,symbol) *view-functions*))
+          (defmethod ,symbol (,arg)
+            ,@body)))
+
+;;
+;;
+;; Views for basic data types from html-inspector-views/standard
+;; Defined here for class T so that they can be called from
+;; custom views.
+;;
+
+;; Items of a list, vector, or hash table
+(defview items (object t)
+  nil)
+
+;; Description of a hash table
+(defview description (object t)
+  nil)
+
+;; Representations of a number
+(defview representations (object t)
+  nil)
+
+;; Content of a pathname
+(defview content (object t)
+  nil)

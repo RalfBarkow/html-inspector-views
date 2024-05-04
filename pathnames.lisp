@@ -31,49 +31,42 @@
   (unless (or (pathname-name object)
               (zerop (+ (length (uiop:subdirectories object))
                         (length (uiop:directory-files object)))))
-    (lazy-html-view :title "Items" :priority 1
-      (directory-items object))))
+    (let ((directories (uiop:subdirectories object))
+          (files (uiop:directory-files object)))
+      (lazy-html-view :title "Items" :priority 1
+        (html
+          (:details :open t
+                    (:summary (fmt "~a directories" (length directories)))
+                    (:table :class "inspector-table" 
+                            (directory-subdirectories directories)))
+          (:details :open t
+                    (:summary (fmt "~a files" (length files)))
+                    (:table :class "inspector-table"
+                            (directory-files files))))))))
 
-(defun directory-items (pathname)
-  (let* ((html1 (directory-subdirectories pathname))
-         (html2 (directory-files pathname)))
-    (markup
-     (:details :open nil
-               (:summary (format nil "~a directories" (length html1)))
-               (:table :class "inspector-table" (identity html1)))
-     (:details :open nil
-               (:summary (format nil "~a files" (length html2)))
-               (:table :class "inspector-table" (identity html2))))))
-
-(defun directory-subdirectories (pathname)
+(defun directory-subdirectories (dirs)
   (loop
-    for dir in (uiop:subdirectories pathname)
+    for dir in dirs
     and i from 0
-    collect
-    (progn
-      (markup
-       (:tr
-        (:td
-         (raw
-          (object-ref dir
-                      :display #'(lambda (dir)
-                                   (car (last (pathname-directory dir))))))))))))
+    do
+    (html
+      (:tr (:td
+            (object-ref dir
+                        :display #'(lambda (dir)
+                                     (car (last (pathname-directory dir))))))))))
 
-(defun directory-files (pathname)
+(defun directory-files (files)
   (loop
-    for file in (uiop:directory-files pathname)
+    for file in files
     and i from 0
-    collect
-    (progn
-      (markup
-       (:tr
-        (:td
-         (raw
-          (object-ref file
-                      :display #'(lambda (file)
-                                   (-> (make-pathname :name (pathname-name file)
-                                                      :type (pathname-type file))
-                                       princ-to-string))))))))))
+    do
+    (html
+     (:tr (:td
+           (object-ref file
+                       :display #'(lambda (file)
+                                    (-> (make-pathname :name (pathname-name file)
+                                                       :type (pathname-type file))
+                                        princ-to-string))))))))
 
 ;;
 ;; Content view
@@ -128,7 +121,7 @@
                  (encoded (base64:usb8-array-to-base64-string bytes))
                  (mime (mime-type (-> pathname pathname-type str:upcase alexandria:make-keyword)))
                  (data-url (str:concat "data:" mime ";base64," encoded)))
-            (values (markup (:img :src data-url :width "100%"))
+            (values (format nil "<img src=\"~a\" width=\"100%\"/>" data-url)
                     nil)))
    :title "Image"
    :priority 1))

@@ -11,5 +11,5 @@
 (defmethod html-representation ((object condition) &optional id)
   (let ((text (text-representation object)))
     (if id
-        (markup (:span :id id :class "inspector-error" text))
-        (markup (:span :class "inspector-error" text)))))
+        (html (:span :id id :class "inspector-error" (esc text)))
+        (html (:span :class "inspector-error" (esc text))))))

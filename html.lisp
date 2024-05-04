@@ -2,17 +2,7 @@
 ;;
 ;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(defpackage :html-inspector-views/test
-  (:use :cl)
-  (:import-from  :html-inspector-views
-   :text-representation :thunk)
-  (:import-from :alexandria
-   :if-let :when-let :compose)
-  (:import-from :arrows
-   :-> :-<> :->> :-<>> :some-> :some->>)
-  (:import-from :cl-who :esc :fmt :htm :str))
-
-(in-package #:html-inspector-views/test)
+(in-package #:html-inspector-views)
 
 ;;
 ;; HTML streams with an associated map from HTML ids to objects
@@ -42,6 +32,16 @@
          (setf (cl-who:html-mode) ,html-mode-sym)
          (values ,html-sym
                  (accumulator-items *object-references*))))))
+
+;;
+;; The text representation of an object defaults to its print representation
+;;
+
+(defgeneric text-representation (object)
+  (:documentation "Return a text representation of object for use in views and
+title bars. Defaults to write-to-string with :escape nil :readably nil.")
+  (:method ((object t))
+    (write-to-string object :length 100 :escape nil :readably nil)))
 
 ;;
 ;; The HTML representation of an object defaults to its text representation
