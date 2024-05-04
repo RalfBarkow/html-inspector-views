@@ -20,7 +20,7 @@
            #:content
            #:text-representation
            #:html-representation
-           #:title-bar
+           #:title-bar #:title-bar-representation #:title-bar-action-buttons
            #:gui-class
            #:pane-title
            #:thunk #:eval-thunk

@@ -10,18 +10,30 @@ plus an alist mapping the HTML ids of elements to the objects they refer to.
 Defaults to the class name in italics followed by the object's
 html-representation."))
 
-(defgeneric title-bar-action-buttons (object)
-  (:documentation "Generate HTML inline elements for action buttons in
-an object's title bar. Defaults to no action buttons.")
-  (:method ((object t))))
+(defgeneric title-bar-representation (object)
+  (:documentation "Generate an HTML string representing the object in the
+title bar of an inspector pane. Defaults to html-representation.")
+  (:method ((object t))
+    (html-representation object)))
 
 (defmethod title-bar ((object t))
-  (html-and-references
+  (html
     (:span :id (inspect-id (class-of object))
            :class "inspector-title-bar-class"
            (:i (esc (string-downcase (class-name (class-of object))))))
     (:span :id (inspect-id object)
            :class "inspector-title-bar-object"
-           (html-representation object))
-    (:span :class "inspector-title-bar-separator")
-    (title-bar-action-buttons object)))
+           (title-bar-representation object))))
+
+(defmethod title-bar :around ((object t))
+  (html-and-references
+   (call-next-method)))
+
+(defgeneric title-bar-action-buttons (object)
+  (:documentation "Generate HTML inline elements for action buttons in
+an object's title bar. Defaults to no action buttons.")
+  (:method ((object t))))
+
+(defmethod title-bar-action-buttons :around ((object t))
+  (html-and-references
+   (call-next-method)))

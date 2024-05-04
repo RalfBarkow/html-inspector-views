@@ -51,13 +51,18 @@
        :display (list #'identity
                       #'ql-dist:preference
                       #'(lambda (dist)
-                          (if-let (update (ql-dist:available-update dist))
+                          (if-let (update (available-update dist))
                             (ql-dist:version update)
                             ""))))))
 
 ;;
 ;; Distributions
 ;;
+
+;; Network errors are converted to "no update available"
+(defun available-update (dist)
+  (handler-case (ql-dist:available-update dist)
+    (error (c) (declare (ignore c)) nil)))
 
 ;; Text representation is name + version
 (defmethod text-representation ((dist ql-dist:dist))
@@ -117,7 +122,7 @@
 
 ;; The versions that are available locally
 (defview versions (dist ql-dist:dist)
-  (when-let ((versions (ql-dist:available-versions dist)))
+  (when-let ((versions (available-versions dist)))
     (lazy-html-view :title "Versions" :priority 3
      (html
         (:small :class "inspector-index"
@@ -127,9 +132,14 @@
                       (html
                         (:tr (:td (:a :href url :target "_blank" (esc date)))))))))))
 
+;; Network errors are converted to "no versions available"
+(defun available-versions (dist)
+  (handler-case (ql-dist:available-versions dist)
+    (error (c) (declare (ignore c)) nil)))
+
 ;; Update view if an update is available
 (defview update (dist ql-dist:dist)
-  (when-let (update (ql-dist:available-update dist))
+  (when-let (update (available-update dist))
     (multiple-value-bind (new updated removed)
         (ql-dist:update-release-differences dist update)
       (lazy-html-view :title "Update" :priority 5
@@ -160,23 +170,21 @@
 (defmethod text-representation ((release ql-dist:release))
   (ql-dist:name release))
 
+;; Add the distribution to the titlebar
+(defmethod title-bar-representation ((release ql-dist:release))
+  (call-next-method)
+  (html (:small (esc " from ")
+                (esc (ql-dist:name (ql-dist:dist release))))))
+
 ;; Add an (un)install butto to the titlebar
 (defmethod title-bar-action-buttons ((release ql-dist:release))
-  (if (ql-dist:enabledp release)
+  (if (ql-dist:installedp release)
       (action-button "Uninstall"
                      (thunk (ql-dist:uninstall release)
                             t))
       (action-button "Install"
                      (thunk (ql-dist:install release)
                             t))))
-
-;; Add the distribution and an (un)install butto to the titlebar
-;; (defmethod title-bar ((release ql-dist:release))
-;;   (html-and-references
-;;    (markup
-;;     (:span (insert-html-and-references (call-next-method))
-;;            (:small " from " (ql-dist:name (ql-dist:dist release)))
-;;            " "))))
 
 ;; The systems defined in the release
 (defview systems (release ql-dist:release)
@@ -243,25 +251,22 @@
 (defmethod text-representation ((system ql-dist:system))
   (ql-dist:name system))
 
+;; Add the distribution/release to the titlebar
+(defmethod title-bar-representation ((system ql-dist:system))
+  (call-next-method)
+  (html (:small (fmt " from ~a:~a"
+                     (ql-dist:name (ql-dist:dist system))
+                     (ql-dist:name (ql-dist:release system))))))
+
 ;; Add an (un)install butto to the titlebar
 (defmethod title-bar-action-buttons ((system ql-dist:system))
-  (if (ql-dist:enabledp system)
+  (if (ql-dist:installedp system)
       (action-button "Uninstall"
                      (thunk (ql-dist:uninstall system)
                             t))
       (action-button "Install"
                      (thunk (ql-dist:install system)
                             t))))
-
-;; Add the distribution/release to the titlebar
-;; (defmethod title-bar ((system ql-dist:system))
-;;   (html-and-references
-;;    (markup
-;;     (:span (insert-html-and-references (call-next-method))
-;;            (:small " from "
-;;                    (ql-dist:name (ql-dist:dist system))
-;;                    ":"
-;;                    (ql-dist:name (ql-dist:release system)))))))
 
 ;; Dependency system as they are resolved by Quicklisp
 (defview dependencies (system ql-dist:system)

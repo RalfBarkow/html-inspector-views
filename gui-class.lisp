@@ -16,7 +16,7 @@
   ((pane-title :accessor pane-title :initarg :pane-title)))
 
 (defmethod title-bar ((object gui-class))
-  (html-and-references
+  (html
     (:span :id (inspect-id object)
            :class "inspector-title-bar-object"
            (esc (pane-title object)))))
