@@ -71,24 +71,19 @@
   (let ((standard (call-next-method)))
     (if (ql-dist:enabledp dist)
         standard
-        (str:concat standard
-                    (markup
-                     (:span :class "inspector-error" " (disabled)"))))))
+        (html
+          (str standard)
+          (:span :class "inspector-error" " (disabled)")))))
 
 ;; Add an enable/disable button to the title bar
-(defmethod title-bar ((dist ql-dist:dist))
-  (html-and-references
-   (markup
-    (:span (insert-html-and-references (call-next-method))
-           (if (ql-dist:enabledp dist)
-               (raw
-                (action-button "Disable"
-                               (thunk (ql-dist:disable dist)
-                                      t)))
-               (raw
-                (action-button "Enable"
-                               (thunk (ql-dist:enable dist)
-                                      t))))))))
+(defmethod title-bar-action-buttons ((dist ql-dist:dist))
+  (if (ql-dist:enabledp dist)
+      (action-button "Disable"
+                     (thunk (ql-dist:disable dist)
+                            t))
+      (action-button "Enable"
+                     (thunk (ql-dist:enable dist)
+                            t))))
 
 ;; Releases, in alphabetical order
 (defview releases (dist ql-dist:dist)
@@ -124,14 +119,13 @@
 (defview versions (dist ql-dist:dist)
   (when-let ((versions (ql-dist:available-versions dist)))
     (lazy-html-view :title "Versions" :priority 3
-     (markup
+     (html
         (:small :class "inspector-index"
-                (format nil "~a items" (length versions)))
+                (fmt "~a items" (length versions)))
         (:table :class "inspector-table"
-                (loop for (date . url) in versions
-                      collect
-                      (markup
-                          (:tr (:td (:a :href url :target "_blank" date))))))))))
+                (loop for (date . url) in versions do
+                      (html
+                        (:tr (:td (:a :href url :target "_blank" (esc date)))))))))))
 
 ;; Update view if an update is available
 (defview update (dist ql-dist:dist)
@@ -139,29 +133,24 @@
     (multiple-value-bind (new updated removed)
         (ql-dist:update-release-differences dist update)
       (lazy-html-view :title "Update" :priority 5
-       (markup
+       (html
         (:span
-         (raw
-          (action-button (format nil "Install update to ~a" (ql-dist:version update))
-                         (thunk (ql-dist:update-in-place dist update)
-                                nil))))
+         (action-button (format nil "Install update to ~a" (ql-dist:version update))
+                        (thunk (ql-dist:update-in-place dist update)
+                               nil)))
         (:h4 "New")
-        (:div (raw (html-table new :display (list #'ql-dist:prefix))))
+        (html-table new :display (list #'ql-dist:prefix))
         (:h4 "Updated")
         (:table :class "inspector-table"
                 (:tr (:th "Old") (:th "New"))
-                (map 'list
-                     #'(lambda (item)
-                         (markup
-                          (:tr (:td (raw
-                                     (object-ref (first item)
-                                                 :display #'ql-dist:prefix)))
-                               (:td (raw
-                                     (object-ref (second item)
-                                                 :display #'ql-dist:prefix))))))
-                     updated))
+                (loop for item in updated do
+                      (htm
+                       (:tr (:td (object-ref (first item)
+                                             :display #'ql-dist:prefix))
+                            (:td (object-ref (second item)
+                                             :display #'ql-dist:prefix))))))
         (:h4 "Removed")
-        (:div (raw (html-table removed :display (list #'ql-dist:prefix)))))))))
+        (html-table removed :display (list #'ql-dist:prefix)))))))
 
 ;;
 ;; Releases
@@ -171,22 +160,23 @@
 (defmethod text-representation ((release ql-dist:release))
   (ql-dist:name release))
 
+;; Add an (un)install butto to the titlebar
+(defmethod title-bar-action-buttons ((release ql-dist:release))
+  (if (ql-dist:enabledp release)
+      (action-button "Uninstall"
+                     (thunk (ql-dist:uninstall release)
+                            t))
+      (action-button "Install"
+                     (thunk (ql-dist:install release)
+                            t))))
+
 ;; Add the distribution and an (un)install butto to the titlebar
-(defmethod title-bar ((release ql-dist:release))
-  (html-and-references
-   (markup
-    (:span (insert-html-and-references (call-next-method))
-           (:small " from " (ql-dist:name (ql-dist:dist release)))
-           " "
-           (if (ql-dist:installedp release)
-               (raw
-                (action-button "Uninstall"
-                               (thunk (ql-dist:uninstall release)
-                                      t)))
-               (raw
-                (action-button "Install"
-                               (thunk (ql-dist:install release)
-                                      t))))))))
+;; (defmethod title-bar ((release ql-dist:release))
+;;   (html-and-references
+;;    (markup
+;;     (:span (insert-html-and-references (call-next-method))
+;;            (:small " from " (ql-dist:name (ql-dist:dist release)))
+;;            " "))))
 
 ;; The systems defined in the release
 (defview systems (release ql-dist:release)
@@ -253,25 +243,25 @@
 (defmethod text-representation ((system ql-dist:system))
   (ql-dist:name system))
 
-;; Add the distribution/release and an (un)install butto to the titlebar
-(defmethod title-bar ((system ql-dist:system))
-  (html-and-references
-   (markup
-    (:span (insert-html-and-references (call-next-method))
-           (:small " from "
-                   (ql-dist:name (ql-dist:dist system))
-                   ":"
-                   (ql-dist:name (ql-dist:release system)))
-           " "
-           (if (ql-dist:installedp system)
-               (raw
-                (action-button "Uninstall"
-                               (thunk (ql-dist:uninstall system)
-                                      t)))
-               (raw
-                (action-button "Install"
-                               (thunk (ql-dist:install system)
-                                      t))))))))
+;; Add an (un)install butto to the titlebar
+(defmethod title-bar-action-buttons ((system ql-dist:system))
+  (if (ql-dist:enabledp system)
+      (action-button "Uninstall"
+                     (thunk (ql-dist:uninstall system)
+                            t))
+      (action-button "Install"
+                     (thunk (ql-dist:install system)
+                            t))))
+
+;; Add the distribution/release to the titlebar
+;; (defmethod title-bar ((system ql-dist:system))
+;;   (html-and-references
+;;    (markup
+;;     (:span (insert-html-and-references (call-next-method))
+;;            (:small " from "
+;;                    (ql-dist:name (ql-dist:dist system))
+;;                    ":"
+;;                    (ql-dist:name (ql-dist:release system)))))))
 
 ;; Dependency system as they are resolved by Quicklisp
 (defview dependencies (system ql-dist:system)

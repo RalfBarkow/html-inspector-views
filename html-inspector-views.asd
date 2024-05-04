@@ -8,7 +8,7 @@
   :license  "GPL"
   :version "0.0.1"
   :serial t
-  :depends-on (#:cl-markup #:cl-who)
+  :depends-on (#:cl-who)
   :components ((:file "package")
                (:file "thunks")
                (:file "html")
@@ -27,7 +27,7 @@
                #:alexandria
                #:arrows
                #:str
-               #:cl-markup
+               #:cl-who
                #:closer-mop
                #:cl-base64)
   :components ((:file "package-standard")
@@ -44,5 +44,4 @@
                (:file "systems")
                (:file "image")
                (:file "conditions")
-               ;; #+quicklisp (:file "quicklisp")
-))
+               #+quicklisp (:file "quicklisp")))
