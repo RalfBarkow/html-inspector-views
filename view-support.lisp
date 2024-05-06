@@ -35,7 +35,7 @@
   (html
    (:table :class "inspector-table"
            (when columns
-             (html (:tr (loop for label in columns do (html (:th label))))))
+             (html (:tr (loop for label in columns do (html (:th (str label)))))))
            (loop for item in items do
                  (html
                   (:tr :id (inspect-id item)
