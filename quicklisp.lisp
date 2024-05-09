@@ -47,13 +47,26 @@
       (multi-column-list-view
        :title "Distributions"
        :priority 5
-       :columns '("Name" "Preference" "Updatable to")
+       :columns '("Name" "Preference")
        :display (list #'identity
-                      #'ql-dist:preference
-                      #'(lambda (dist)
-                          (if-let (update (available-update dist))
-                            (ql-dist:version update)
-                            ""))))))
+                      #'ql-dist:preference))))
+
+;; Available updates
+(defview updates (object (eql *quicklisp*))
+  (when-let (updates
+             (-<> (ql-dist:all-dists)
+                  (mapcar #'available-update <>)
+                  (remove nil <>)))
+    (multi-column-list-view updates
+                            :title "Updates"
+                            :priority 7
+                            :columns '("Distribution" "From" "To")
+                            :display (list #'ql-dist:name
+                                           #'(lambda (d)
+                                               (-> d
+                                                   current-version
+                                                   ql-dist:version))
+                                           #'ql-dist:version))))
 
 ;;
 ;; Distributions
@@ -63,6 +76,15 @@
 (defun available-update (dist)
   (handler-case (ql-dist:available-update dist)
     (error (c) (declare (ignore c)) nil)))
+
+;; Current version of a distribution
+(defun current-version (dist)
+  (-> dist ql-dist:name ql-dist:find-dist))
+
+;; Test if a distribution is an update to an installed one
+(defun is-update? (dist)
+  (string-lessp (-> dist current-version ql-dist:version)
+                (-> dist ql-dist:version)))
 
 ;; Text representation is name + version
 (defmethod text-representation ((dist ql-dist:dist))
@@ -78,7 +100,10 @@
         standard
         (html
           (str standard)
-          (:span :class "inspector-error" " (disabled)")))))
+          (:span :class "inspector-error"
+                 (if (is-update? dist)
+                     (esc " (update)")
+                     (esc " (disabled)")))))))
 
 ;; Add an enable/disable button to the title bar
 (defmethod title-bar-action-buttons ((dist ql-dist:dist))
@@ -86,9 +111,10 @@
       (action-button "Disable"
                      (thunk (ql-dist:disable dist)
                             t))
-      (action-button "Enable"
-                     (thunk (ql-dist:enable dist)
-                            t))))
+      (unless (is-update? dist)
+        (action-button "Enable"
+                       (thunk (ql-dist:enable dist)
+                              t)))))
 
 ;; Releases, in alphabetical order
 (defview releases (dist ql-dist:dist)
@@ -139,28 +165,29 @@
 
 ;; Update view if an update is available
 (defview update (dist ql-dist:dist)
-  (when-let (update (available-update dist))
-    (multiple-value-bind (new updated removed)
-        (ql-dist:update-release-differences dist update)
-      (lazy-html-view :title "Update" :priority 5
-       (html
-        (:span
-         (action-button (format nil "Install update to ~a" (ql-dist:version update))
-                        (thunk (ql-dist:update-in-place dist update)
-                               nil)))
-        (:h4 "New")
-        (html-table new :display (list #'ql-dist:prefix))
-        (:h4 "Updated")
-        (:table :class "inspector-table"
-                (:tr (:th "Old") (:th "New"))
-                (loop for item in updated do
-                      (htm
-                       (:tr (:td (object-ref (first item)
-                                             :display #'ql-dist:prefix))
-                            (:td (object-ref (second item)
-                                             :display #'ql-dist:prefix))))))
-        (:h4 "Removed")
-        (html-table removed :display (list #'ql-dist:prefix)))))))
+  (when (is-update? dist)
+    (let ((current (current-version dist)))
+      (multiple-value-bind (new updated removed)
+          (ql-dist:update-release-differences current dist)
+        (lazy-html-view :title "Update" :priority 0
+                        (html
+                          (:span
+                           (action-button (format nil "Install update to ~a" (ql-dist:version dist))
+                                          (thunk (ql-dist:update-in-place current dist)
+                                                 t)))
+                          (:h4 "New")
+                          (html-table new :display (list #'ql-dist:prefix))
+                          (:h4 "Updated")
+                          (:table :class "inspector-table"
+                                  (:tr (:th "Current") (:th "New"))
+                                  (loop for item in updated do
+                                    (htm
+                                     (:tr (:td (object-ref (first item)
+                                                           :display #'ql-dist:prefix))
+                                          (:td (object-ref (second item)
+                                                           :display #'ql-dist:prefix))))))
+                          (:h4 "Removed")
+                          (html-table removed :display (list #'ql-dist:prefix))))))))
 
 ;;
 ;; Releases
