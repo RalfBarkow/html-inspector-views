@@ -24,8 +24,8 @@
            #:gui-class
            #:pane-title
            #:thunk #:eval-thunk
-           #:object-ref #:object-id
-           #:action-button #:action-id
+           #:inspect-id #:action-id
+           #:object-ref #:action-button
            #:html-table
            #:list-view
            #:enumerated-list-view
