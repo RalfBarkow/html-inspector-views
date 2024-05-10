@@ -266,11 +266,11 @@
         (rename-view :title "Files" :priority 5))))
 
 ;; Other releases with the same name
-(defview alternatives (release ql-dist:release)
+(defview homonyms (release ql-dist:release)
   (let ((releases (ql-dist::find-releases-named (ql-dist:name release))))
     (if (> (length releases) 1)
         (multi-column-list-view (thunk releases)
-         :title "Alternatives"
+         :title "Homonyms"
          :priority 5
          :columns '("Preference" "Distribution")
          :display (list #'ql-dist:preference
@@ -311,11 +311,11 @@
          (list-view :title "Dependencies" :priority 1))))
 
 ;; Other systems with the same name
-(defview alternatives (system ql-dist:system)
+(defview homonyms (system ql-dist:system)
   (let ((systems (ql-dist::find-systems-named (ql-dist:name system))))
     (if (> (length systems) 1)
         (multi-column-list-view (thunk systems)
-         :title "Alternatives"
+         :title "Homonyms"
          :priority 5
          :columns '("Preference" "Distribution" "Release")
          :display (list #'ql-dist:preference
