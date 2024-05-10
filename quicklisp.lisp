@@ -163,6 +163,13 @@
   (handler-case (ql-dist:available-versions dist)
     (error (c) (declare (ignore c)) nil)))
 
+;; Local files defining a distribution
+(defview files (dist ql-dist:dist)
+  (-> dist
+      ql-dist:base-directory
+      items
+      (rename-view :title "Files" :priority 5)))
+
 ;; Update view if an update is available
 (defview update (dist ql-dist:dist)
   (when (is-update? dist)
