@@ -71,12 +71,13 @@
                    :priority 1)))
 
 ;;
-;; Quicklisp release containing the system
+;; Files view (directory containing the ASD file)
 ;;
-#+quicklisp
+
 (defview files (system asdf/system:system)
-  (when-let (ql-system (-> system asdf:component-name ql-dist:find-system))
-    (-> ql-system
-        ql-dist:release
-        files
-        (rename-view :title "Project files" :priority 2))))
+  (-<> (asdf:system-source-file system)
+       pathname-directory
+       (make-pathname :directory <>)
+       items
+       (rename-view :title "Files"
+                   :priority 2)))

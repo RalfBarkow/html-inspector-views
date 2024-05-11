@@ -47,11 +47,14 @@
                                   (car (last dir))))))))))
 
 (defun path-parents (pathnames)
-  (let* ((top (first pathnames))
-         (parent (uiop:pathname-parent-directory-pathname top)))
-    (if (equal parent top)
-        pathnames
-        (path-parents (cons parent pathnames)))))
+  (let ((top (first pathnames)))
+    (if (uiop:directory-pathname-p top)
+        (let ((parent (uiop:pathname-parent-directory-pathname top)))
+          (if (equal parent top)
+              pathnames
+              (path-parents (cons parent pathnames))))
+        (let ((directory (make-pathname :directory (pathname-directory top))))
+          (path-parents (cons directory pathnames))))))
 
 ;;
 ;; Directory view
