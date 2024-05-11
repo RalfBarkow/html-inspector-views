@@ -40,7 +40,8 @@
                           (if (probe-file p) "✓" "❌"))
                       #'(lambda (p)
                           (if-let (name (pathname-name p))
-                            name
+                            (princ-to-string
+                             (make-pathname :name name :type (pathname-type p)))
                             (let ((dir (pathname-directory p)))
                               (if (equal dir '(:absolute))
                                   "/"
