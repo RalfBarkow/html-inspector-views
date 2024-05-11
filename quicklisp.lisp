@@ -68,6 +68,15 @@
                                                    ql-dist:version))
                                            #'ql-dist:version))))
 
+;; Local projects
+(defview local-projects (object (eql *quicklisp*))
+  (when-let (local (ql:list-local-projects))
+    (-> local
+        (sort #'string< :key #'pathname-name)
+        (list-view :title "Local projects"
+                   :priority 10
+                   :display #'pathname-name))))
+
 ;;
 ;; Distributions
 ;;
