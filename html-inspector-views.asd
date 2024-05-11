@@ -29,7 +29,8 @@
                #:str
                #:cl-who
                #:closer-mop
-               #:cl-base64)
+               #:cl-base64
+               #:uiop)
   :components ((:file "package-standard")
                (:file "utils")
                (:file "basic")

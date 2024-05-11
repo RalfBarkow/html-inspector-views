@@ -24,6 +24,36 @@
         (cons "Version" (pathname-version p))))
 
 ;;
+;; Path view
+;;
+
+(defview path (object pathname)
+  (-> object
+      list
+      path-parents
+      thunk
+      (multi-column-list-view
+       :title "Path"
+       :priority 4
+       :columns '("" "Name")
+       :display (list #'(lambda (p)
+                          (if (probe-file p) "✓" "❌"))
+                      #'(lambda (p)
+                          (if-let (name (pathname-name p))
+                            name
+                            (let ((dir (pathname-directory p)))
+                              (if (equal dir '(:absolute))
+                                  "/"
+                                  (car (last dir))))))))))
+
+(defun path-parents (pathnames)
+  (let* ((top (first pathnames))
+         (parent (uiop:pathname-parent-directory-pathname top)))
+    (if (equal parent top)
+        pathnames
+        (path-parents (cons parent pathnames)))))
+
+;;
 ;; Directory view
 ;;
 
