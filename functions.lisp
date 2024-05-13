@@ -56,6 +56,17 @@
              :priority 3))
 
 ;;
+;; Callers
+;;
+
+(defview callers (fn function)
+  (when-let (callers (find-callers fn))
+    (list-view callers
+               :title "Callers"
+               :priority 11
+               :display #'text-representation)))
+
+;;
 ;; Methods
 ;;
 
