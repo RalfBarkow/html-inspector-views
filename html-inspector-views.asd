@@ -39,6 +39,7 @@
                (:file "symbols")
                (:file "lists")
                (:file "hash-tables")
+               (:file "swank")
                (:file "functions")
                (:file "classes")
                (:file "packages")
