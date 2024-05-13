@@ -5,6 +5,17 @@
 (in-package #:html-inspector-views/standard)
 
 ;;
+;; Function name as text representation
+;;
+
+(defmethod text-representation ((object function))
+  (if-let ((name (function-name object)))
+    (if (symbolp name)
+        (-> name symbol-package-qualified-name str:downcase)
+        (-> name princ-to-string))
+    (call-next-method)))
+
+;;
 ;; Source code view
 ;;
 
@@ -36,12 +47,27 @@
           (t (values nil nil)))))
 
 ;;
-;; Function name as text representation
+;; Methods of a generic function
 ;;
 
-(defmethod text-representation ((object function))
-  (if-let ((name (function-name object)))
-    (if (symbolp name)
-        (-> name symbol-package-qualified-name str:downcase)
-        (-> name princ-to-string))
-    (call-next-method)))
+(defview methods (fn standard-generic-function)
+  (list-view (c2mop:generic-function-methods fn)
+             :title "Methods"
+             :priority 3))
+
+;;
+;; Methods
+;;
+
+(defmethod text-representation ((method standard-method))
+  (format nil "~a ~a"
+          (-> method
+              c2mop:method-generic-function
+              function-name
+              symbol-package-qualified-name
+              str:downcase)
+          (->> method
+              c2mop:method-specializers
+              (mapcar #'class-name)
+              (mapcar #'symbol-package-qualified-name)
+              (mapcar #'str:downcase))))
