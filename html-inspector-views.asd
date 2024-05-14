@@ -26,12 +26,13 @@
   :depends-on (#:html-inspector-views
                #:alexandria
                #:arrows
-               #:str
+               #:cl-base64
                #:cl-who
                #:closer-mop
-               #:cl-base64
-               #:uiop
-               #:trivial-clipboard)
+               #:str
+               #:swank
+               #:trivial-clipboard
+               #:uiop)
   :components ((:file "package-standard")
                (:file "utils")
                (:file "basic")
