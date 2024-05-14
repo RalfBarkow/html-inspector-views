@@ -112,3 +112,28 @@
       (sort #'string< :key #'package-name)
       (list-view :title "Use list"
                  :priority 7)))
+
+;;
+;; The package's source code
+;;
+
+(defview source (pkg package)
+  (when-let ((code (source-code pkg)))
+    (html-view :title "Source code" :priority 8
+      (html (:pre (:code (esc code)))))))
+
+;;
+;; The package's files
+;;
+
+(defview files (pkg package)
+  (multiple-value-bind (pathname offset)
+      (source-code-location pkg)
+    (declare (ignore offset))
+    (when pathname
+      (-<> pathname
+           uiop:ensure-pathname
+           pathname-directory
+           (make-pathname :directory <>)
+           items
+           (rename-view :title "Files" :priority 9)))))

@@ -20,7 +20,7 @@
 ;;
 
 (defview source (object function)
-  (when-let ((code (source-code function)))
+  (when-let ((code (source-code object)))
     (html-view :title "Source code" :priority 1
       (html (:pre (:code (esc code)))))))
 
@@ -37,9 +37,9 @@
 
 ;; Get the source code location from swank
 
-(defun source-code-location (function)
+(defun source-code-location (object)
   (let ((location
-          (-> function
+          (-> object
               find-source-location)))
     (cond ((equal (car location) :location)
            (values (->> location cdr (assoc :file) cadr)
