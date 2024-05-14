@@ -24,7 +24,7 @@
     (html-view :title "Source code" :priority 1
       (html (:pre (:code (esc code)))))))
 
-(defun source-code (function)
+(defun source-code (object)
   (multiple-value-bind (pathname offset)
       (source-code-location object)
     (when (and pathname offset)
@@ -32,8 +32,8 @@
                              :direction :input
                              :if-does-not-exist nil)
         (when input
-          (loop for i from 0 below offset do (read-char input))
-          (read input))))))
+          (loop for i from 0 below (- offset 1) do (read-char input))
+          (princ-to-string (read input)))))))
 
 ;; Get the source code location from swank
 
@@ -46,9 +46,7 @@
                    (->> location cdr (assoc :position) cadr)))
           (t (values nil nil)))))
 
-;;
 ;; Methods of a generic function
-;;
 
 (defview methods (fn standard-generic-function)
   (list-view (c2mop:generic-function-methods fn)
@@ -74,11 +72,21 @@
   (format nil "~a ~a"
           (-> method
               c2mop:method-generic-function
-              function-name
-              symbol-package-qualified-name
-              str:downcase)
+              text-representation)
           (->> method
               c2mop:method-specializers
-              (mapcar #'class-name)
-              (mapcar #'symbol-package-qualified-name)
-              (mapcar #'str:downcase))))
+              (mapcar #'text-representation))))
+
+(defmethod text-representation ((eqs c2mop:eql-specializer))
+  (format nil "(eql ~a)"
+          (text-representation (c2mop:eql-specializer-object eqs))))
+
+;; The generic function and its specializers
+
+(defview generic (method standard-method)
+  (lazy-html-view :title "Generic" :priority 0
+    (html
+     (:h4 (esc "Generic function"))
+     (:div (object-ref (c2mop:method-generic-function method)))
+     (:h4 (esc "Specializers"))
+     (html-table (c2mop:method-specializers method)))))
