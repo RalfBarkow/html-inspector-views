@@ -30,7 +30,8 @@
                #:cl-who
                #:closer-mop
                #:cl-base64
-               #:uiop)
+               #:uiop
+               #:trivial-clipboard)
   :components ((:file "package-standard")
                (:file "utils")
                (:file "basic")

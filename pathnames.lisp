@@ -159,3 +159,11 @@
                     nil)))
    :title "Image"
    :priority 1))
+
+;;
+;; Action button "copy to clipboard"
+
+(defmethod title-bar-action-buttons ((pathname pathname))
+  (action-button "copy"
+                 (thunk (trivial-clipboard:text (princ-to-string pathname))
+                        t)))
