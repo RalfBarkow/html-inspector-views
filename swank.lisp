@@ -27,51 +27,24 @@
        function-name
        swank-backend:who-calls
        (mapcar #'car)
-       (remove-if-not #'symbolp) ;; only plain functions for now
-       (mapcar #'symbol-function)))
+       (mapcar #'find-callable)))
 
-;;;; Example 1
+(defun find-callable (dspec)
+  (cond
+    ((symbolp dspec)
+     (symbol-function dspec))
+    ((and (consp dspec)
+          (equal 'cl:defmethod (car dspec)))
+     (let* ((generic (symbol-function (cadr dspec)))
+            (methods (c2mop:generic-function-methods generic))
+            (specializers (caddr dspec)))
+       (find-if #'(lambda (m)
+                    (equal (mapcar #'swank-designator (c2mop:method-specializers m))
+                           specializers))
+                methods)))))
 
-;; > (swank-backend:who-calls 'html-inspector-views::html-id)
-;; ((INSPECT-ID
-;;   (:LOCATION (:FILE "/home/hinsen/common-lisp/html-inspector-views/html.lisp")
-;;    (:POSITION 2184)
-;;    (:SNIPPET "(html-id \"inspect-\" object))
-
-;; (defun action-id (thunk)
-;;   (html-id \"action-\" thunk))
-
-;; (defun object-ref (object &key (display nil display?))
-;;   (let ((html-id (inspect-id object)))
-;;     (html
-;;       (:span :class \"inspector-inspect\"
-;;              (html-represen")))
-;;  (ACTION-ID
-;;   (:LOCATION (:FILE "/home/hinsen/common-lisp/html-inspector-views/html.lisp")
-;;    (:POSITION 2241)
-;;    (:SNIPPET "(html-id \"action-\" thunk))
-
-;; (defun object-ref (object &key (display nil display?))
-;;   (let ((html-id (inspect-id object)))
-;;     (html
-;;       (:span :class \"inspector-inspect\"
-;;              (html-representation
-;;               (if display? (funcall display object"))))
-
-;;;; Example 2
-
-;; > (swank-backend:who-calls 'HTML-INSPECTOR-VIEWS/STANDARD:list-view)
-
-;; A proper list:
-;; 0: ((DEFMETHOD SLOTS (CLASS)) ..)
-;; 1: ((DEFMETHOD USE-LIST (PACKAGE)) ..)
-;; 2: ((DEFMETHOD DEPENDENCIES (QL-DIST:SYSTEM)) ..)
-;; 3: ((DEFMETHOD PACKAGES ((EQL #<IMAGE {10056E8EE3}>))) ..)
-;; 4: ((DEFMETHOD SYSTEMS ((EQL #<IMAGE {10056E8EE3}>))) ..)
-;; 5: ((DEFMETHOD SYSTEMS (QL-DIST:RELEASE)) ..)
-;; 6: (SYSTEM-FILE-LIST-VIEW ..)
-;; 7: ((DEFMETHOD LOCAL-PROJECTS ((EQL #<QUICKLISP {10056E8DE3}>))) ..)
-;; 8: (SYSTEM-FILENAME-LIST-VIEW ..)
-;; 9: ((DEFMETHOD CALLERS (FUNCTION)) (:ERROR "Error: DEFINITION-SOURCE of function (FAST-METHOD CALLERS (FUNCTION)) did not contain meaningful information."))
-;; 10: ((DEFMETHOD FEATURES ((EQL #<IMAGE {10056E8EE3}>))) ..)
-
+(defgeneric swank-designator (specializer)
+  (:method ((specializer class))
+    (class-name specializer))
+  (:method ((specializer c2mop:eql-specializer))
+    (list 'cl:eql (c2mop:eql-specializer-object specializer))))
