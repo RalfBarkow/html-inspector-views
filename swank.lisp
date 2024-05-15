@@ -15,8 +15,14 @@
 ;; Source code location for functions (including generic)
 ;;
 
-(defun find-source-location (object)
-  (swank-backend:find-source-location object))
+(defun source-code-location (object)
+  (let ((location
+          (-> object
+              swank-backend:find-source-location)))
+    (cond ((equal (car location) :location)
+           (values (->> location cdr (assoc :file) cadr)
+                   (->> location cdr (assoc :position) cadr)))
+          (t (values nil nil)))))
 
 ;;
 ;; Callers

@@ -35,17 +35,6 @@
           (loop for i from 0 below (- offset 1) do (read-char input))
           (princ-to-string (read input)))))))
 
-;; Get the source code location from swank
-
-(defun source-code-location (object)
-  (let ((location
-          (-> object
-              find-source-location)))
-    (cond ((equal (car location) :location)
-           (values (->> location cdr (assoc :file) cadr)
-                   (->> location cdr (assoc :position) cadr)))
-          (t (values nil nil)))))
-
 ;; Methods of a generic function
 
 (defview methods (fn standard-generic-function)
@@ -68,7 +57,7 @@
 ;; Methods
 ;;
 
-(defmethod text-representation ((method standard-method))
+(defmethod text-representation ((method method))
   (format nil "~a ~a"
           (-> method
               c2mop:method-generic-function
@@ -83,10 +72,17 @@
 
 ;; The generic function and its specializers
 
-(defview generic (method standard-method)
-  (lazy-html-view :title "Generic" :priority 0
+(defview generic (method method)
+  (lazy-html-view :title "Generic" :priority 2
     (html
      (:h4 (esc "Generic function"))
      (:div (object-ref (c2mop:method-generic-function method)))
      (:h4 (esc "Specializers"))
      (html-table (c2mop:method-specializers method)))))
+
+;; Source code
+
+(defview source (object method)
+  (when-let ((code (source-code object)))
+    (html-view :title "Source code" :priority 1
+      (html (:pre (:code (esc code)))))))
