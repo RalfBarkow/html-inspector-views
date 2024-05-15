@@ -9,7 +9,7 @@
            #:html-view #:lazy-html-view
            #:make-html-view #:make-lazy-html-view
            #:html #:html-and-references
-           #:view-object #:view-title #:view-priority
+           #:view-object #:view-method #:view-title #:view-priority
            #:view-html #:view-references #:view-create-html
            #:all-views
            #:rename-view

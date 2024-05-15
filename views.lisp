@@ -9,7 +9,8 @@
 ;;
 
 (defclass view ()
-  ((object :accessor view-object :initarg :object)
+  ((object :accessor view-object)
+   (method :accessor view-method)
    (title :accessor view-title :initarg :title)
    (priority :accessor view-priority :initarg :priority)))
 
@@ -67,12 +68,18 @@
 ;;
 
 (defun all-views (object)
-  (let* ((views (mapcar (lambda (f) (funcall f object)) *view-functions*))
-         (non-nil-views (remove-if-not (lambda (x) x) views)))
-    (dolist (view non-nil-views)
-      (setf (view-object view) object))
+  (let* ((views (mapcar #'(lambda (f) (apply-view-function f object)) *view-functions*))
+         (non-nil-views (remove-if-not #'(lambda (x) x) views)))
     (sort non-nil-views #'< :key #'view-priority)))
 
+(defun apply-view-function (symbol object)
+  (let ((view (funcall symbol object)))
+    (when view
+      (setf (view-object view)
+            object)
+      (setf (view-method view)
+            (first (compute-applicable-methods (symbol-function symbol) (list object)))))
+    view))
 ;;
 ;; List of registered view functions
 ;;
