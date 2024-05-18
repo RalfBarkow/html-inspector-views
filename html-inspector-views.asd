@@ -48,4 +48,5 @@
                (:file "systems")
                (:file "image")
                (:file "conditions")
+               (:file "views-on-views")
                #+quicklisp (:file "quicklisp")))
