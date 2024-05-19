@@ -84,5 +84,5 @@ becomes the HTML element's id.")
   (html
     (:button :id (action-id thunk)
              :class "inspector-action"
-             (esc label))))
+             (str label))))
 

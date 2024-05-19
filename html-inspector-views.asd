@@ -49,4 +49,5 @@
                (:file "image")
                (:file "conditions")
                (:file "views-on-views")
+               (:file "svg")
                #+quicklisp (:file "quicklisp")))
