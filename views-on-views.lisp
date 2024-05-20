@@ -25,15 +25,28 @@
        (:pre (esc (view-html object)))))))
 
 ;;
-;; References
+;; References and actions
 ;;
 
 (defview references (object view)
-  (-> object
-      view-references
-      (multi-column-list-view
-       :title "References"
-       :priority 3
-       :columns '("Id" "Object")
-       :display (list #'(lambda (pair) (car pair))
-                      #'(lambda (pair) (cdr pair))))))
+  (reference-view object "inspect" "References" 3))
+
+(defview actions (object view)
+  (reference-view object "action" "Actions" 4))
+
+(defun reference-view (object reftype title priority)
+  (when-let (refs (->> object
+                       view-references
+                       (remove-if-not #'(lambda (pair)
+                                          (string= reftype
+                                                   (->> pair
+                                                        car
+                                                        (str:split "-")
+                                                        first))))))
+    (multi-column-list-view refs
+                            :title title
+                            :priority priority
+                            :columns '("Id" "Object")
+                            :display (list #'(lambda (pair) (car pair))
+                                           #'(lambda (pair) (cdr pair))))))
+
