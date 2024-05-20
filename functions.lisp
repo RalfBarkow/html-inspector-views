@@ -86,3 +86,10 @@
   (when-let ((code (source-code object)))
     (html-view :title "Source code" :priority 1
       (html (:pre (:code (esc code)))))))
+
+;;
+;; Thunks
+;;
+
+(defview source (object thunk)
+  (source (html-inspector-views::fn object)))
