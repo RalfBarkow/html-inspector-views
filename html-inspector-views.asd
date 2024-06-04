@@ -29,6 +29,7 @@
                #:cl-base64
                #:cl-who
                #:closer-mop
+               #:plump #:plump-sexp
                #:str
                #:swank
                #:trivial-clipboard

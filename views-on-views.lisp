@@ -24,15 +24,27 @@
       (:code
        (:pre (esc (view-html object)))))))
 
+(defview html-sexp (object view)
+  (lazy-html-view :title "HTML/sexp" :priority 3
+    (html
+      (:code
+       (:pre (esc (with-output-to-string (s)
+                    (-> object
+                        view-html
+                        plump:parse
+                        plump-sexp:serialize
+                        cdr
+                        (pprint s)))))))))
+
 ;;
 ;; References and actions
 ;;
 
 (defview references (object view)
-  (reference-view object "inspect" "References" 3))
+  (reference-view object "inspect" "References" 5))
 
 (defview actions (object view)
-  (reference-view object "action" "Actions" 4))
+  (reference-view object "action" "Actions" 6))
 
 (defun reference-view (object reftype title priority)
   (when-let (refs (->> object
