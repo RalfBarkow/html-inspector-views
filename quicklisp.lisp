@@ -191,19 +191,24 @@
                            (action-button (format nil "Install update to ~a" (ql-dist:version dist))
                                           (thunk (ql-dist:update-in-place current dist)
                                                  t)))
-                          (:h4 "New")
-                          (html-table new :display (list #'ql-dist:prefix))
-                          (:h4 "Updated")
-                          (:table :class "inspector-table"
-                                  (:tr (:th "Current") (:th "New"))
-                                  (loop for item in updated do
-                                    (htm
-                                     (:tr (:td (object-ref (first item)
-                                                           :display #'ql-dist:prefix))
-                                          (:td (object-ref (second item)
-                                                           :display #'ql-dist:prefix))))))
-                          (:h4 "Removed")
-                          (html-table removed :display (list #'ql-dist:prefix))))))))
+                          (when new
+                            (cl-who:htm
+                             (:h4 "New")
+                             (html-table new :display (list #'ql-dist:prefix))))
+                          (when updated
+                            (cl-who:htm
+                             (:h4 "Updated")
+                             (:table :class "inspector-table"
+                                     (:tr (:th "Current") (:th "New"))
+                                     (loop for item in updated do
+                                       (htm
+                                        (:tr (:td (object-ref (first item)
+                                                              :display #'ql-dist:prefix))
+                                             (:td (object-ref (second item)
+                                                              :display #'ql-dist:prefix))))))))
+                          (when removed
+                            (cl-who:htm (:h4 "Removed")
+                                        (html-table removed :display (list #'ql-dist:prefix))))))))))
 
 ;;
 ;; Releases
