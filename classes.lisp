@@ -58,3 +58,15 @@
 
 (defmethod text-representation ((object c2mop:slot-definition))
   (-> object c2mop:slot-definition-name str:downcase))
+
+;;
+;; Specializers
+;;
+
+(defview specializing-methods (class class)
+  (when-let (specializers (find-specializers class))
+    (-> specializers
+        (sort #'string< :key #'text-representation)
+        (list-view :title "Methods"
+                   :priority 4
+                   :display #'text-representation))))
