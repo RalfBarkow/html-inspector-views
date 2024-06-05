@@ -6,7 +6,8 @@
 
 (defmethod text-representation ((object class))
   (if-let ((symbol (class-name object)))
-    (-> symbol symbol-package-qualified-name str:downcase)
+    (let ((*package* (find-package 'common-lisp)))
+      (-> symbol prin1-to-string str:downcase))
     (call-next-method)))
 
 (defview slots (class class)
@@ -68,5 +69,5 @@
     (-> specializers
         (sort #'string< :key #'text-representation)
         (list-view :title "Methods"
-                   :priority 4
+                   :priority 8
                    :display #'text-representation))))

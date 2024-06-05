@@ -16,10 +16,3 @@
         (cons "Function" (handler-case (symbol-function s) (undefined-function (c) c)))
         (cons "Plist" (symbol-plist s))))
 
-(defun symbol-package-qualified-name (symbol)
-  (let* ((package (symbol-package symbol))
-         (type (nth-value 1 (find-symbol (symbol-name symbol) package))))
-    (case type
-      (:external (format nil "~a:~a" (package-name package) symbol))
-      (:internal (format nil "~a::~a" (package-name package) symbol))
-      (otherwise (symbol-name symbol)))))

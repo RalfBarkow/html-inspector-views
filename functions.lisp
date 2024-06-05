@@ -10,9 +10,8 @@
 
 (defmethod text-representation ((object function))
   (if-let ((name (function-name object)))
-    (if (symbolp name)
-        (-> name symbol-package-qualified-name str:downcase)
-        (-> name princ-to-string))
+    (let ((*package* (find-package 'common-lisp)))
+      (-> name prin1-to-string str:downcase))
     (call-next-method)))
 
 ;;
