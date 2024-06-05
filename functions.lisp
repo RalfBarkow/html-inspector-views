@@ -37,7 +37,7 @@
 
 ;; Methods of a generic function
 
-(defview methods (fn standard-generic-function)
+(defview methods (fn generic-function)
   (list-view (c2mop:generic-function-methods fn)
              :title "Methods"
              :priority 3))
@@ -48,20 +48,25 @@
 
 (defview callers (fn function)
   (when-let (callers (find-callers fn))
-    (list-view callers
-               :title "Callers"
-               :priority 11
-               :display #'text-representation)))
+    (-> callers
+        (sort #'string< :key #'text-representation)
+        (list-view :title "Callers"
+                   :priority 4
+                   :display #'text-representation))))
 
 ;;
 ;; Methods
 ;;
 
 (defmethod text-representation ((method method))
-  (format nil "~a ~a"
+  (format nil "~a ~{~a ~} ~a"
           (-> method
               c2mop:method-generic-function
               text-representation)
+          (->> method
+               method-qualifiers
+               (mapcar #'(lambda (s)
+                           (->> s symbol-name str:downcase (str:concat ":")))))
           (->> method
               c2mop:method-specializers
               (mapcar #'text-representation))))
@@ -77,6 +82,14 @@
     (html
      (:h4 (esc "Generic function"))
      (:div (object-ref (c2mop:method-generic-function method)))
+     (when-let (qs (method-qualifiers method))
+       (html
+         (:h4 (esc "Qualifiers"))
+         (html-table qs :display (list #'(lambda (s)
+                                           (->> s
+                                                symbol-name
+                                                str:downcase
+                                                (str:concat ":")))))))
      (:h4 (esc "Specializers"))
      (html-table (c2mop:method-specializers method)))))
 
