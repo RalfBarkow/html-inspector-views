@@ -44,3 +44,27 @@
 ;; Suppress the view for GUI classes
 (defmethod print-string ((object gui-class))
   nil)
+
+;;
+;; Methods directly runnable on an object
+;;
+
+(defview operations (object t)
+  (when-let (specializers (find-specializers-with-superclasses (class-of object)))
+    (lazy-html-view :title "Operations" :priority 95
+      (let ((items (-<> specializers
+                        (remove-if-not #'(lambda (m)
+                                           (= 1 (length (c2mop:method-specializers m))))
+                                       <>)
+                        (sort #'string< :key #'text-representation))))
+        (html
+          (:table :class "inspector-table"
+                  (dolist (item items)
+                    (html
+                      (:tr (:td (eval-button
+                                 *icon-eval*
+                                 (thunk
+                                  (funcall
+                                   (c2mop:method-generic-function item)
+                                   object))))
+                           (:td (object-ref item)))))))))))

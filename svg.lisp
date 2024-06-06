@@ -17,3 +17,4 @@
       alexandria:read-file-into-string))
 
 (defparameter *icon-copy* (load-svg-icon "icon-copy.svg"))
+(defparameter *icon-eval* (load-svg-icon "icon-eval.svg"))

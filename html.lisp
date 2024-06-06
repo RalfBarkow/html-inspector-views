@@ -72,6 +72,9 @@ becomes the HTML element's id.")
 (defun action-id (thunk)
   (html-id "action-" thunk))
 
+(defun eval-id (thunk)
+  (html-id "eval-" thunk))
+
 (defun object-ref (object &key (display nil display?))
   (let ((html-id (inspect-id object)))
     (html
@@ -83,6 +86,12 @@ becomes the HTML element's id.")
 (defun action-button (label thunk)
   (html
     (:button :id (action-id thunk)
+             :class "inspector-action"
+             (str label))))
+
+(defun eval-button (label thunk)
+  (html
+    (:button :id (eval-id thunk)
              :class "inspector-action"
              (str label))))
 
