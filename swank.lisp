@@ -78,3 +78,23 @@
                            (mapcar #'swank-designator (c2mop:method-specializers m))
                            :test #'equal))
                methods))))
+
+(defun find-specializers-with-superclasses (class)
+  (apply #'append
+         (cons (find-specializers class)
+               (mapcar #'find-specializers-with-superclasses
+                       (remove-if #'ignore-class?
+                                  (c2mop:class-direct-superclasses class))))))
+
+(defun ignore-class? (class)
+  (let ((name (class-name class)))
+    (cond
+      ((eq name 't) t)
+      ((eq name 'standard-object) t)
+      ((not (external? name)) t)
+      (t nil))))
+
+(defun external? (symbol)
+  (multiple-value-bind (_ status)
+      (find-symbol (symbol-name symbol) (symbol-package symbol))
+    (eql status :external)))
