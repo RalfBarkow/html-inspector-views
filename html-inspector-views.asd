@@ -52,3 +52,17 @@
                (:file "views-on-views")
                (:file "svg")
                #+quicklisp (:file "quicklisp")))
+
+(asdf:defsystem #:html-inspector-views/fset
+  :description "HTML inspector views for FSet objects"
+  :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
+  :license  "GPL"
+  :version "0.0.1"
+  :serial t
+  :depends-on (#:fset
+               #:html-inspector-views
+               #:alexandria
+               #:arrows
+               #:cl-who)
+  :components ((:file "package-fset")
+               (:file "fset")))
