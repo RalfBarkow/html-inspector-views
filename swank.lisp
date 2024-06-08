@@ -66,7 +66,8 @@
   (->> class
        class-name
        swank-backend:who-specializes
-       (mapcar #'(lambda (d) (find-specializer (car d) class)))))
+       (mapcar #'(lambda (d) (find-specializer (car d) class)))
+       (remove nil)))
 
 (defun find-specializer (dspec class)
   (when (and (consp dspec)
@@ -79,12 +80,25 @@
                            :test #'equal))
                methods))))
 
+(defun find-applicable-methods (object)
+  ;; TODO eql specializers
+  (find-specializers-with-superclasses (class-of object)))
+
 (defun find-specializers-with-superclasses (class)
-  (apply #'append
-         (cons (find-specializers class)
-               (mapcar #'find-specializers-with-superclasses
-                       (remove-if #'ignore-class?
-                                  (c2mop:class-direct-superclasses class))))))
+  (let* ((direct (find-specializers class))
+         (generic-fns (mapcar #'c2mop:method-generic-function direct))
+         (superclasses (remove-if #'ignore-class?
+                                  (c2mop:class-direct-superclasses class))))
+    (flet ((generic-seen? (method)
+             (member
+              (c2mop:method-generic-function method)
+              generic-fns)))
+      (apply #'append
+             (cons direct
+                   (mapcar #'(lambda (sc)
+                               (remove-if #'generic-seen?
+                                          (find-specializers-with-superclasses sc)))
+                           superclasses))))))
 
 (defun ignore-class? (class)
   (let ((name (class-name class)))

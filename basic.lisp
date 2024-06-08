@@ -50,7 +50,7 @@
 ;;
 
 (defview operations (object t)
-  (when-let (specializers (find-specializers-with-superclasses (class-of object)))
+  (when-let (specializers (find-applicable-methods object))
     (lazy-html-view :title "Operations" :priority 95
       (let ((items (-<> specializers
                         (remove-if-not #'(lambda (m)
@@ -68,3 +68,7 @@
                                    (c2mop:method-generic-function item)
                                    object))))
                            (:td (object-ref item)))))))))))
+
+;; Suppress the view for GUI classes
+(defmethod operations ((object gui-class))
+  nil)
