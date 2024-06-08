@@ -68,18 +68,10 @@
 ;;
 
 (defun all-views (object)
-  (let* ((views (mapcar #'(lambda (f) (apply-view-function f object)) *view-functions*))
+  (let* ((views (mapcar #'(lambda (f) (funcall f object)) *view-functions*))
          (non-nil-views (remove-if-not #'(lambda (x) x) views)))
     (sort non-nil-views #'< :key #'view-priority)))
 
-(defun apply-view-function (symbol object)
-  (let ((view (funcall symbol object)))
-    (when view
-      (setf (view-object view)
-            object)
-      (setf (view-method view)
-            (first (compute-applicable-methods (symbol-function symbol) (list object)))))
-    view))
 ;;
 ;; List of registered view functions
 ;;
@@ -96,7 +88,16 @@
 (defmacro defview (symbol arg &rest body)
   `(progn (unless (member (quote ,symbol) *view-functions*)
             (defgeneric ,symbol (object)
-              (:method ((object t)) nil))
+              (:method ((object t)) nil)
+              (:method :around ((object t))
+                (let ((view (call-next-method)))
+                  (when view
+                    (setf (view-object view)
+                          object)
+                    (setf (view-method view)
+                          (first (compute-applicable-methods
+                                  (function ,symbol) (list object))))
+                    view))))
             (push (quote ,symbol) *view-functions*))
           (defmethod ,symbol (,arg)
             ,@body)))
