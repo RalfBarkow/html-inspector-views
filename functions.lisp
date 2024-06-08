@@ -58,17 +58,26 @@
 ;;
 
 (defmethod text-representation ((method method))
+  (let ((*package* (find-package 'common-lisp)))
+    (method-text-representation method)))
+
+(defun method-text-representation (method)
   (format nil "~a ~{~a ~} ~a"
-          (-> method
-              c2mop:method-generic-function
-              text-representation)
+          (method-fn-name method)
           (->> method
                method-qualifiers
                (mapcar #'(lambda (s)
                            (->> s symbol-name str:downcase (str:concat ":")))))
           (->> method
-              c2mop:method-specializers
-              (mapcar #'text-representation))))
+               c2mop:method-specializers
+               (mapcar #'text-representation))))
+
+(defun method-fn-name (method)
+  (-> method
+      c2mop:method-generic-function
+      function-name
+      prin1-to-string
+      str:downcase))
 
 (defmethod text-representation ((eqs c2mop:eql-specializer))
   (format nil "(eql ~a)"

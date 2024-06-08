@@ -50,24 +50,58 @@
 ;;
 
 (defview operations (object t)
-  (when-let (specializers (find-applicable-methods object))
-    (lazy-html-view :title "Operations" :priority 95
-      (let ((items (-<> specializers
-                        (remove-if-not #'(lambda (m)
-                                           (= 1 (length (c2mop:method-specializers m))))
-                                       <>)
-                        (sort #'string< :key #'text-representation))))
-        (html
-          (:table :class "inspector-table"
-                  (dolist (item items)
-                    (html
-                      (:tr (:td (eval-button
-                                 *icon-eval*
-                                 (thunk
-                                  (funcall
-                                   (c2mop:method-generic-function item)
-                                   object))))
-                           (:td (object-ref item)))))))))))
+  (lazy-html-view :title "Operations" :priority 95
+    (let ((m-groups (-<> object
+                         find-applicable-methods
+                         (remove-if-not #'callable-with-one-arg? <>)
+                         (fset:convert 'fset:seq <>)
+                         (fset:sort-and-group #'string<
+                                              :key #'method-package-name)))
+          (class-package-name (-> object
+                                  class-of
+                                  class-name
+                                  symbol-package
+                                  package-name)))
+      (html
+        (fset:do-seq (methods m-groups)
+          (let* ((package (method-package (fset:first methods)))
+                 (package-name (package-name package)))
+            (flet ((m-in-p (method)
+                     (let ((*package* package))
+                       (method-fn-name method))))
+              (html
+                (:details
+                 :open (string= package-name class-package-name)
+                 (:summary (esc (str:downcase package-name)))
+                 (:table :class "inspector-table"
+                         (fset:do-seq (method (fset:stable-sort methods
+                                                                #'string<
+                                                                :key #'method-fn-name))
+                           (html
+                             (:tr (:td (eval-button
+                                        *icon-eval*
+                                        (thunk
+                                         (funcall
+                                          (c2mop:method-generic-function method)
+                                          object))))
+                                  (:td (object-ref method
+                                                   :display #'m-in-p)))))))))))))))
+
+(defun callable-with-one-arg? (method)
+  (= 1 (length (c2mop:method-specializers method))))
+
+(defun method-package (method)
+  (let ((fn-name (-> method c2mop:method-generic-function function-name)))
+    (cond
+      ((symbolp fn-name) (symbol-package fn-name))
+      ((and (consp fn-name)
+            (equal 'cl:setf (car fn-name))
+            (symbolp (cadr fn-name)))
+       (symbol-package (cadr fn-name)))
+      (t nil))))
+
+(defun method-package-name (method)
+  (package-name (method-package method)))
 
 ;; Suppress the view for GUI classes
 (defmethod operations ((object gui-class))
