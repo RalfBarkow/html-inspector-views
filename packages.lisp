@@ -107,11 +107,11 @@
 ;;
 
 (defview use-list (object package)
-  (-> object
-      package-use-list
-      (sort #'string< :key #'package-name)
-      (list-view :title "Use list"
-                 :priority 7)))
+  (when-let (use-list (-> object package-use-list))
+    (-> use-list
+        (sort #'string< :key #'package-name)
+        (list-view :title "Use list"
+                   :priority 7))))
 
 ;;
 ;; The package's source code
