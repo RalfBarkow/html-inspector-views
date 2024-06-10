@@ -5,7 +5,8 @@
 (defpackage :html-inspector-views
   (:use :cl)
   (:import-from :cl-who :esc :fmt :htm :str)
-  (:export #:view
+  (:export :esc :fmt :htm :str
+           #:view
            #:html-view #:lazy-html-view
            #:make-html-view #:make-lazy-html-view
            #:html #:html-and-references
