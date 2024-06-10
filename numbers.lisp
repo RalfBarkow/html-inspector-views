@@ -9,7 +9,9 @@
        (thunk `(("Decimal" . ,(princ-to-string n))
                 ("Hex" . ,(format nil "#x~x" n))
                 ("Octal" . ,(format nil "#o~o" n))
-                ("Binary" . ,(format nil "#b~b" n))))
+                ("Binary" . ,(format nil "#b~b" n))
+                ("Universal time" . ,(format nil "~a" (local-time:universal-to-timestamp n)))
+                ("Unix time" . ,(format nil "~a" (local-time:unix-to-timestamp n)))))
        :title "Representations" :priority 1)))
 
 (defview representations (q rational)

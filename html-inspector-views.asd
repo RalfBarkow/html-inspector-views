@@ -30,6 +30,7 @@
                #:cl-who
                #:closer-mop
                #:fset
+               #:local-time
                #:plump #:plump-sexp
                #:str
                #:swank
