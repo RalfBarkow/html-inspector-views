@@ -124,3 +124,6 @@
 ;; Content of a pathname
 (defview content (object t)
   nil)
+
+;; Generic function for configuring the operations view
+(defgeneric open-package-operations? (object package-name))

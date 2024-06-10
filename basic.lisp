@@ -56,12 +56,7 @@
                          (remove-if-not #'callable-with-one-arg? <>)
                          (fset:convert 'fset:seq <>)
                          (fset:sort-and-group #'string<
-                                              :key #'method-package-name)))
-          (class-package-name (-> object
-                                  class-of
-                                  class-name
-                                  symbol-package
-                                  package-name)))
+                                              :key #'method-package-name))))
       (html
         (fset:do-seq (methods m-groups)
           (let* ((package (method-package (fset:first methods)))
@@ -71,7 +66,7 @@
                        (method-fn-name method))))
               (html
                 (:details
-                 :open (string= package-name class-package-name)
+                 :open (open-package-operations? object package-name)
                  (:summary (esc (str:downcase package-name)))
                  (:table :class "inspector-table"
                          (fset:do-seq (method (fset:stable-sort methods
@@ -102,6 +97,14 @@
 
 (defun method-package-name (method)
   (package-name (method-package method)))
+
+(defmethod open-package-operations? ((object t) package-name)
+  (let ((class-package-name (-> object
+                                class-of
+                                class-name
+                                symbol-package
+                                package-name)))
+    (string= package-name class-package-name)))
 
 ;; Suppress the view for GUI classes
 (defmethod operations ((object gui-class))

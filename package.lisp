@@ -19,6 +19,7 @@
            #:description
            #:representations
            #:content
+           #:open-package-operations?
            #:text-representation
            #:html-representation
            #:title-bar #:title-bar-representation #:title-bar-action-buttons
