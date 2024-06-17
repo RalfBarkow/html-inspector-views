@@ -75,10 +75,12 @@ becomes the HTML element's id.")
 (defun eval-id (thunk)
   (html-id "eval-" thunk))
 
-(defun object-ref (object &key (display nil display?))
+(defun object-ref (object &key (display nil display?) (highlight nil))
   (let ((html-id (inspect-id object)))
     (html
-      (:span :class "inspector-inspect"
+      (:span :class (if highlight
+                        "inspector-inspect inspector-highlight"
+                        "inspector-inspect")
              (html-representation
               (if display? (funcall display object) object)
               html-id)))))
