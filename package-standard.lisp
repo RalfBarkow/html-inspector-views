@@ -18,4 +18,5 @@
            #:content
            #:file-content
            #:mime-type
-           #:*image*))
+           #:*image*
+           #+quicklisp #:*quicklisp*))
