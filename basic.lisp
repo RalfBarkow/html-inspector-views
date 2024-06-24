@@ -71,7 +71,7 @@
                  (:table :class "inspector-table"
                          (fset:do-seq (method (fset:stable-sort methods
                                                                 #'string<
-                                                                :key #'method-fn-name))
+                                                                :key #'m-in-p))
                            (html
                              (:tr (:td (eval-button
                                         *icon-eval*
