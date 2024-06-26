@@ -4,11 +4,29 @@
 
 (in-package #:html-inspector-views/standard)
 
+;;
+;; Text reoresentation is the class name with package prefix,
+;; unless the package is common-lisp
+;;
+
 (defmethod text-representation ((object class))
   (if-let ((symbol (class-name object)))
     (let ((*package* (find-package 'common-lisp)))
       (-> symbol prin1-to-string str:downcase))
     (call-next-method)))
+
+;;
+;; Source code view
+;;
+
+(defview source (object class)
+  (when-let ((code (source-code object)))
+    (html-view :title "Source code" :priority 1
+      (html (:pre (:code (esc code)))))))
+
+;;
+;; Slot view
+;;
 
 (defview slots (class class)
   (when (and (c2mop:class-finalized-p class)
