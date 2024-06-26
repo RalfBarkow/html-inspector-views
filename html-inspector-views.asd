@@ -41,6 +41,7 @@
                (:file "basic")
                (:file "pathnames")
                (:file "numbers")
+               (:file "characters")
                (:file "symbols")
                (:file "lists")
                (:file "hash-tables")
