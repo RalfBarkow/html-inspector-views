@@ -28,24 +28,25 @@
 ;;
 
 (defview path (object pathname)
-  (-> object
-      list
-      path-parents
-      thunk
-      (multi-column-list-view
-       :title "Path"
-       :priority 4
-       :columns '("" "Name")
-       :display (list #'(lambda (p)
-                          (if (probe-file p) "✓" "❌"))
-                      #'(lambda (p)
-                          (if-let (name (pathname-name p))
-                            (princ-to-string
-                             (make-pathname :name name :type (pathname-type p)))
-                            (let ((dir (pathname-directory p)))
-                              (if (equal dir '(:absolute))
-                                  "/"
-                                  (car (last dir))))))))))
+  (unless (-> object pathname-directory first (equal :relative))
+    (-> object
+        list
+        path-parents
+        thunk
+        (multi-column-list-view
+         :title "Path"
+         :priority 4
+         :columns '("" "Name")
+         :display (list #'(lambda (p)
+                            (if (probe-file p) "✓" "❌"))
+                        #'(lambda (p)
+                            (if-let (name (pathname-name p))
+                              (princ-to-string
+                               (make-pathname :name name :type (pathname-type p)))
+                              (let ((dir (pathname-directory p)))
+                                (cond
+                                  ((equal dir '(:absolute)) "/")
+                                  (t (car (last dir))))))))))))
 
 (defun path-parents (pathnames)
   (let ((top (first pathnames)))
