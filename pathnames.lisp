@@ -28,7 +28,8 @@
 ;;
 
 (defview path (object pathname)
-  (unless (-> object pathname-directory first (equal :relative))
+  (when (equal :absolute
+               (first (pathname-directory object)))
     (-> object
         list
         path-parents
