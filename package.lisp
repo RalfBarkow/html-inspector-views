@@ -35,4 +35,5 @@
            #:enumerated-list-view
            #:multi-column-list-view
            #:key-value-table-view
+           #:html-code-view
            #+quicklisp #:*quicklisp*))

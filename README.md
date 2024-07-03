@@ -27,3 +27,4 @@ Any HTML element in the view whose id has an entry in the Alist is associated wi
 
 [BSD](./LICENSE)
 
+The file `assets/html-inspector-views/js/beautify-html.min.js` is from the [js-beautify](https://github.com/beautifier/js-beautify) project (version 1.15.1) and covered by an [MIT license](https://github.com/beautifier/js-beautify/blob/main/LICENSE). It was downloaded from https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-html.min.js on 2024-06-03.

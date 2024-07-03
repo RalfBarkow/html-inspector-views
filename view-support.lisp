@@ -88,3 +88,16 @@
                   do (html
                        (:tr (:td (str key))
                             (:td (object-ref (funcall display value))))))))))
+
+;;
+;; HTML code views
+;;
+
+(defun html-code-view (html-string-or-thunk &key title priority)
+  (lazy-html-view :title "HTML" :priority 3
+    (use-script "/html-inspector-views/js/beautify-html.min.js")
+    (use-script "/html-inspector-views/js/beautify-html-code-elements.js")
+    (html
+      (:html-code
+       (str (eval-thunk html-string-or-thunk)))
+      (:script (str "processHtmlCodeElements(window.currentInspectorView)")))))
