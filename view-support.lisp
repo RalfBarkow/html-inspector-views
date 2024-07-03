@@ -54,7 +54,7 @@
     (let ((items (eval-thunk items-or-thunk)))
       (html
        (:small :class "inspector-index"
-               (fmt "~a items" (length items)))
+               (fmt "~a item(s)" (length items)))
        (html-table items :display (list display))))))
 
 (defun enumerated-list-view (items-or-thunk &key title priority (display #'identity))
@@ -62,7 +62,7 @@
     (let ((items (coerce (eval-thunk items-or-thunk) 'vector)))
       (html
        (:small :class "inspector-index"
-               (fmt "~a items" (length items)))
+               (fmt "~a item(s)" (length items)))
        (:table :class "inspector-table"
               (loop for i from 0
                     and item across items
