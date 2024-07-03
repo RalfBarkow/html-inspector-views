@@ -94,7 +94,7 @@
 ;;
 
 (defun html-code-view (html-string-or-thunk &key title priority)
-  (lazy-html-view :title "HTML" :priority 3
+  (lazy-html-view :title title :priority priority
     (use-script "/html-inspector-views/js/beautify-html.min.js")
     (use-script "/html-inspector-views/js/beautify-html-code-elements.js")
     (html

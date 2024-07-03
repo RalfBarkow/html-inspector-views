@@ -19,10 +19,8 @@
 ;;
 
 (defview html-code (object view)
-  (lazy-html-view :title "HTML" :priority 2
-    (html
-      (:code
-       (:pre (esc (view-html object)))))))
+  (html-code-view (thunk (view-html object))
+                  :title "HTML" :priority 2))
 
 (defview html-sexp (object view)
   (lazy-html-view :title "HTML/sexp" :priority 3
