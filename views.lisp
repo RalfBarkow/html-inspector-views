@@ -12,7 +12,8 @@
   ((object :accessor view-object)
    (method :accessor view-method)
    (title :accessor view-title :initarg :title)
-   (priority :accessor view-priority :initarg :priority)))
+   (priority :accessor view-priority :initarg :priority)
+   (scripts :accessor view-scripts :initarg :scripts :initform nil)))
 
 (defmethod text-representation ((object view))
   (view-title object))
@@ -21,10 +22,11 @@
   ((html :accessor view-html :initarg :html)
    (references :accessor view-references :initarg :references)))
 
-(defun make-html-view (html references &key (title "View") (priority 99))
+(defun make-html-view (html references scripts &key (title "View") (priority 99))
   (make-instance 'html-view
                  :html html
                  :references references
+                 :scripts scripts
                  :title title
                  :priority priority))
 
@@ -35,21 +37,27 @@
   (make-instance 'lazy-html-view
                  :html nil
                  :references nil
+                 :scripts nil
                  :create-html fn
                  :title title
                  :priority priority))
 
 (defun evaluate-lazy-view (view)
-  (multiple-value-bind (html references)
+  (multiple-value-bind (html references scripts)
       (eval-thunk (view-create-html view))
     (setf (view-html view) html)
-    (setf (view-references view) references)))
+    (setf (view-references view) references)
+    (setf (view-scripts view) scripts)))
 
 (defmethod view-html :before ((view lazy-html-view))
   (unless (slot-value view 'html)
     (evaluate-lazy-view view)))
 
 (defmethod view-references :before ((view lazy-html-view))
+  (unless (slot-value view 'html)
+    (evaluate-lazy-view view)))
+
+(defmethod view-scripts :before ((view lazy-html-view))
   (unless (slot-value view 'html)
     (evaluate-lazy-view view)))
 

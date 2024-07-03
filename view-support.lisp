@@ -17,7 +17,7 @@
 (defmacro html-view (&rest args-and-body)
   (multiple-value-bind (kwargs body)
       (kwargs-then-body args-and-body)
-    `(multiple-value-bind (html refs)
+    `(multiple-value-bind (html refs scripts)
          (html-and-references ,@body)
        (make-html-view html refs ,@kwargs))))
 

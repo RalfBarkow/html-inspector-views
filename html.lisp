@@ -8,14 +8,12 @@
 ;; HTML streams with an associated map from HTML ids to objects
 ;;
 
-(defclass reference-accumulator ()
-  ((items :accessor accumulator-items :initarg :items)))
-
-(defun make-reference-accumulator ()
-  (make-instance 'reference-accumulator :items '()))
+(defclass view-accumulator ()
+  ((references :accessor accumulator-references :initform nil)
+   (scripts :accessor accumulator-scripts :initform nil)))
 
 (defvar *html-stream*)
-(defvar *object-references*)
+(defvar *view-accumulator*)
 
 (defmacro html (&body body)
   `(cl-who:with-html-output (*html-stream*)
@@ -24,14 +22,15 @@
 (defmacro html-and-references (&body body)
   (let ((html-mode-sym (gensym))
         (html-sym (gensym)))
-    `(let ((*object-references* (make-reference-accumulator))
+    `(let ((*view-accumulator* (make-instance 'view-accumulator))
            (,html-mode-sym (cl-who:html-mode)))
        (setf (cl-who:html-mode) :html5)
        (let ((,html-sym (with-output-to-string (*html-stream*)
                           (html ,@body))))
          (setf (cl-who:html-mode) ,html-mode-sym)
          (values ,html-sym
-                 (accumulator-items *object-references*))))))
+                 (accumulator-references *view-accumulator*)
+                 (accumulator-scripts *view-accumulator*))))))
 
 ;;
 ;; The text representation of an object defaults to its print representation
@@ -63,7 +62,7 @@ becomes the HTML element's id.")
 
 (defun html-id (prefix object)
   (let ((html-id (symbol-name (gensym prefix))))
-    (push (cons html-id object) (accumulator-items *object-references*))
+    (push (cons html-id object) (accumulator-references *view-accumulator*))
     html-id))
 
 (defun inspect-id (object)
@@ -110,3 +109,10 @@ becomes the HTML element's id.")
 
 (defun get-input (html-id)
   (funcall *get-input-fn* html-id))
+
+;;
+;; Add JavaScript scripts, to be loaded before the view is rendered
+;;
+
+(defun use-script (url)
+  (push url (accumulator-scripts *view-accumulator*)))
