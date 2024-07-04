@@ -11,7 +11,7 @@
            #:make-html-view #:make-lazy-html-view
            #:html #:html-and-references
            #:view-object #:view-method #:view-title #:view-priority
-           #:view-html #:view-references #:view-scripts #:view-create-html
+           #:view-html #:view-references #:view-assets #:view-create-html
            #:all-views
            #:rename-view
            #:defview
@@ -29,7 +29,7 @@
            #:inspect-id #:action-id #:eval-id #:input-id
            #:object-ref #:action-button #:eval-button
            #:get-input #:*get-input-fn*
-           #:use-script
+           #:include-js #:include-css
            #:html-table
            #:list-view
            #:enumerated-list-view

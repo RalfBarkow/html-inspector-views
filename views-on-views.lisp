@@ -34,16 +34,19 @@
                         cdr
                         (pprint s)))))))))
 
-(defview scripts (object view)
-  (when-let (scripts (view-scripts object))
-    (lazy-html-view :title "Scripts" :priority 4
+(defview assets (object view)
+  (when-let (assets (view-assets object))
+    (lazy-html-view :title "Assets" :priority 4
       (html
         (:small :class "inspector-index"
-                (fmt "~a item(s)" (length scripts)))
+                (fmt "~a item(s)" (length assets)))
         (:table :class "inspector-table"
-                (loop for url in scripts do
+                (:tr (:th (esc "Type")) (:th (esc "URL")))
+                (loop for (type . url ) in assets do
                   (html
-                    (:tr (:td (:a :href url :target "_blank" (esc url)))))))))))
+                    (:tr
+                     (:td (esc (-> type symbol-name str:downcase)))
+                     (:td (:a :href url :target "_blank" (esc url)))))))))))
 
 ;;
 ;; References and actions

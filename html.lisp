@@ -10,7 +10,7 @@
 
 (defclass view-accumulator ()
   ((references :accessor accumulator-references :initform nil)
-   (scripts :accessor accumulator-scripts :initform nil)))
+   (assets :accessor accumulator-assets :initform nil)))
 
 (defvar *html-stream*)
 (defvar *view-accumulator*)
@@ -30,7 +30,7 @@
          (setf (cl-who:html-mode) ,html-mode-sym)
          (values ,html-sym
                  (accumulator-references *view-accumulator*)
-                 (accumulator-scripts *view-accumulator*))))))
+                 (accumulator-assets *view-accumulator*))))))
 
 ;;
 ;; The text representation of an object defaults to its print representation
@@ -111,8 +111,11 @@ becomes the HTML element's id.")
   (funcall *get-input-fn* html-id))
 
 ;;
-;; Add JavaScript scripts, to be loaded before the view is rendered
+;; Add JavaScript and CSS assets, to be loaded before the view is rendered
 ;;
 
-(defun use-script (url)
-  (push url (accumulator-scripts *view-accumulator*)))
+(defun include-js (url)
+  (push (cons :js url) (accumulator-assets *view-accumulator*)))
+
+(defun include-css (url)
+  (push (cons :css url) (accumulator-assets *view-accumulator*)))
