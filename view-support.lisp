@@ -95,9 +95,10 @@
 
 (defun html-code-view (html-string-or-thunk &key title priority)
   (lazy-html-view :title title :priority priority
-    (use-script "/html-inspector-views/js/beautify-html.min.js")
-    (use-script "/html-inspector-views/js/beautify-html-code-elements.js")
+    (include-js "/html-inspector-views/js/beautify-html.min.js")
+    (include-js "/html-inspector-views/js/beautify-html-code-elements.js")
+    (include-js "/html-inspector-views/js/highlight.min.js")
+    (include-css "/html-inspector-views/css/hljs-default.min.css")
     (html
-      (:html-code
-       (str (eval-thunk html-string-or-thunk)))
+      (:html-code (esc (eval-thunk html-string-or-thunk)))
       (:script (str "processHtmlCodeElements(window.currentInspectorView)")))))
