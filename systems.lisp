@@ -32,9 +32,9 @@
 
 (defun system-dependencies (system)
   (->> system
-      asdf:system-depends-on
-      (remove-if-not #'stringp)
-      (mapcar #'asdf:find-system)))
+       asdf:system-depends-on
+       (remove-if-not #'stringp)
+       (mapcar #'asdf:find-system)))
 
 ;;
 ;; Dependendee view
