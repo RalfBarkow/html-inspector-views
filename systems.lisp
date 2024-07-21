@@ -75,9 +75,10 @@
 ;;
 
 (defview files (system asdf/system:system)
-  (-<> (asdf:system-source-file system)
-       pathname-directory
-       (make-pathname :directory <>)
-       items
-       (rename-view :title "Files"
-                   :priority 2)))
+  (when-let (source-file (asdf:system-source-file system))
+    (-<> source-file
+         pathname-directory
+         (make-pathname :directory <>)
+         items
+         (rename-view :title "Files"
+                      :priority 2))))
