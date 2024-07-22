@@ -35,7 +35,7 @@
                #:str
                #:swank
                #:trivial-clipboard
-               #:uiop)
+               #:asdf #:uiop)
   :components ((:file "package-standard")
                (:file "utils")
                (:file "basic")

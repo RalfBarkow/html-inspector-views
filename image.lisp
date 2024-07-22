@@ -5,20 +5,69 @@
 (in-package #:html-inspector-views/standard)
 
 ;;
-;; Common Lisp has no object representing the image, so let's make one.
-;; A gensym would do, but would inherit the symbol views, creating
-;; visual clutter. Better make a special class for this object.
+;; The singleton image object stores information about systems
+;; and packages that are used by various views.
 ;;
 
-(defclass image (gui-class) ())
+(defclass image ()
+  ((system-layer)
+   (system-dependees)))
 
-(defvar *image* (make-instance 'image :pane-title "Image"))
+(defvar *image* (make-instance 'image))
+
+(defmethod text-representation ((image image))
+  "Image")
+
+;;
+;; Precompute dependency information on all systems, to speed up view
+;; generation.
+;;
+
+(defun precompute-dependency-data ()
+  (setf (slot-value *image* 'system-layer) (precompute-layers))
+  (setf (slot-value *image* 'system-dependees) (precompute-dependees)))
+
+(defun precompute-layers ()
+  (let ((layers (fset:empty-map)))
+    (labels ((find-layer (system)
+               (or (fset:@ layers system)
+                   (let ((layer (compute-layer system)))
+                     (fset:adjoinf layers system layer)
+                     layer)))
+             (compute-layer (system)
+               (+ 1
+                  (reduce #'max
+                          (system-dependencies system)
+                          :key #'(lambda (s) (find-layer s))
+                          :initial-value 0))))
+      (dolist (system (loaded-systems))
+        (find-layer system))
+      layers)))
+
+(defun precompute-dependees ()
+  (let ((dependees (fset:empty-map (fset:empty-seq))))
+    (dolist (system (loaded-systems))
+      (dolist (dep (system-dependencies system))
+        (fset:push-last (fset:@ dependees dep) system)))
+    (fset:image #'(lambda (key seq)
+                    (values key (fset:sort seq #'string<
+                                           :key #'asdf:component-name)))
+                dependees)))
+
+; Precompute when the image object is created
+(defmethod initialize-instance :after ((object image) &key)
+  (precompute-dependency-data))
+
+; Precompute again every time a system is loaded
+(defmethod asdf:perform :after ((op asdf:load-op) component)
+  (declare (ignore op) (ignore component))
+  (precompute-dependency-data))
 
 ;;
 ;; A view for all packages
 ;;
 
-(defview packages (object (eql *image*))
+(defview packages (object image)
   (-> (list-all-packages)
       (sort #'string< :key #'package-name)
       thunk
@@ -29,7 +78,7 @@
 ;; A view for all loaded ASDF systems
 ;;
 
-(defview systems (object (eql *image*))
+(defview systems (object image)
   (-> (loaded-systems)
       (sort #'string< :key #'asdf:component-name)
       thunk
@@ -44,7 +93,7 @@
 ;; A view for *features*
 ;;
 
-(defview features (object (eql *image*))
+(defview features (object image)
   (-<> *features*
        copy-list
        (sort #'string<)
