@@ -13,3 +13,7 @@ wget https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.
      -O ./assets/html-inspector-views/js/highlight.min.js
 wget https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/default.min.css  \
      -O ./assets/html-inspector-views/css/hljs-default.min.css
+
+# https://viz-js.com/ / https://github.com/mdaines/viz-js
+wget https://github.com/mdaines/viz-js/releases/download/release-viz-3.7.0/viz-standalone.js \
+     -O ./assets/html-inspector-views/js/viz-standalone.js

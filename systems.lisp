@@ -26,6 +26,15 @@
          (rename-view :title "Dependencies"
                       :priority 5))))
 
+(defview dependency-graph (system asdf/system:system)
+  (when (system-dependencies system)
+    (-<> system
+         list
+         (cl-dot:generate-graph-from-roots 'system-dependencies <>)
+         rendered
+         (rename-view :title "Dependency graph"
+                      :priority 6))))
+
 (defun dependency-tree (system)
   (cons system
         (mapcar #'dependency-tree (system-dependencies system))))
@@ -35,6 +44,23 @@
        asdf:system-depends-on
        (remove-if-not #'stringp)
        (mapcar #'asdf:find-system)))
+
+(defmethod cl-dot:graph-object-node ((graph (eql 'system-dependencies))
+                                     (object asdf:system))
+  (make-instance 'cl-dot:node
+                 :attributes `(:label ,(asdf:component-name object)
+                               :shape :box)))
+
+(defmethod cl-dot:graph-object-points-to ((graph (eql 'system-dependencies))
+                                          (object asdf:system))
+  (system-dependencies object))
+
+(defmethod cl-dot:graph-object-cluster ((graph (eql 'system-dependencies))
+                                        (object asdf:system))
+  (make-instance 'cl-dot:cluster
+                 :id 
+                 (fset:lookup (slot-value *image* 'system-layer) object)
+                 :attributes '(:color "white")))
 
 ;;
 ;; Dependendee view
@@ -49,17 +75,42 @@
          thunk
          tree-view
          (rename-view :title "Dependees"
-                      :priority 6))))
+                      :priority 7))))
+
+(defview dependee-graph (system asdf/system:system)
+  (when (system-dependees system)
+    (-<> system
+         list
+         (cl-dot:generate-graph-from-roots 'system-dependees <>)
+         rendered
+         (rename-view :title "Dependee graph"
+                      :priority 8))))
 
 (defun system-dependees (system)
-  (remove-if-not #'(lambda (s) (member (asdf:component-name system)
-                                       (asdf:system-depends-on s)
-                                       :test #'equal))
-                 (loaded-systems)))
+  (->> system
+       (fset:lookup (slot-value *image* 'system-dependees))
+       (fset:convert 'list)))
 
 (defun dependee-tree (system)
   (cons system
         (mapcar #'dependee-tree (system-dependees system))))
+
+(defmethod cl-dot:graph-object-node ((graph (eql 'system-dependees))
+                                     (object asdf:system))
+  (make-instance 'cl-dot:node
+                 :attributes `(:label ,(asdf:component-name object)
+                               :shape :box)))
+
+(defmethod cl-dot:graph-object-pointed-to-by ((graph (eql 'system-dependees))
+                                              (object asdf:system))
+  (fset:convert 'list (fset:lookup (slot-value *image* 'system-dependees) object)))
+
+(defmethod cl-dot:graph-object-cluster ((graph (eql 'system-dependees))
+                                        (object asdf:system))
+  (make-instance 'cl-dot:cluster
+                 :id 
+                 (fset:lookup (slot-value *image* 'system-layer) object)
+                 :attributes '(:color "white")))
 
 ;;
 ;; Source code view (ASD file)

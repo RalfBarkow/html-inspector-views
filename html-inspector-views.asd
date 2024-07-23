@@ -27,6 +27,7 @@
                #:alexandria
                #:arrows
                #:cl-base64
+               #:cl-dot
                #:cl-who
                #:closer-mop
                #:fset
@@ -53,6 +54,7 @@
                (:file "image")
                (:file "conditions")
                (:file "views-on-views")
+               (:file "graphviz")
                (:file "svg")
                #+quicklisp (:file "quicklisp")))
 

@@ -102,3 +102,15 @@
     (html
       (:html-code (esc (eval-thunk html-string-or-thunk)))
       (:script (str "processHtmlCodeElements(window.currentInspectorView)")))))
+
+;;
+;; Graphviz views
+;;
+
+(defun graphviz-view (dot-string-or-thunk &key title priority)
+  (lazy-html-view :title title :priority priority
+    (include-js "/html-inspector-views/js/viz-standalone.js")
+    (include-js "/html-inspector-views/js/process-graphviz-code-elements.js")
+    (html
+      (:graphviz-code (esc (eval-thunk dot-string-or-thunk)))
+      (:script (str "processGraphvizCodeElements(window.currentInspectorView)")))))

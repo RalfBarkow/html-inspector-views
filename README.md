@@ -38,4 +38,8 @@ The files
  - `assets/html-inspector-views/css/hljs-default.min.css`
 are from the [highlight.js](https://github.com/highlightjs/highlight.js) project and covered by a [BSD 3-clause license](https://github.com/highlightjs/highlight.js/blob/main/LICENSE).
 
+The file
+ - `assets/html-inspector-views/js/viz-standalone.js`
+is from the [Viz.js](https://github.com/mdaines/viz-js) project and covered by an [MIT license](https://github.com/mdaines/viz-js/blob/v3/LICENSE).
+
 See [download-assets.sh](./download-assets.sh) for how these files were obtained.
