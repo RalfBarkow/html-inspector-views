@@ -8,7 +8,13 @@ processGraphvizElements = function(element) {
         for(var i = 0; i < graphvizElements.length; ++ i)
         {
             var e = graphvizElements[i];
-            var svg = viz.renderSVGElement(e.textContent, {engine: "dot"});
+            var options = Array.from(e.attributes)
+                .map(a => [a.name, a.value])
+                .reduce((acc, attr) => {
+                    acc[attr[0]] = attr[1]
+                    return acc
+                }, {});
+            var svg = viz.renderSVGElement(e.textContent, options);
             e.textContent = '';
             e.appendChild(svg);
         }
