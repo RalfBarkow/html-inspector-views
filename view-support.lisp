@@ -110,7 +110,8 @@
 (defun graphviz-view (dot-string-or-thunk &key title priority)
   (lazy-html-view :title title :priority priority
     (include-js "/html-inspector-views/js/viz-standalone.js")
-    (include-js "/html-inspector-views/js/process-graphviz-code-elements.js")
+    (include-js "/html-inspector-views/js/process-graphviz-elements.js")
     (html
-      (:graphviz-code (esc (eval-thunk dot-string-or-thunk)))
-      (:script (str "processGraphvizCodeElements(window.currentInspectorView)")))))
+      (:graphviz-element :engine "dot"
+                         (esc (eval-thunk dot-string-or-thunk)))
+      (:script (str "processGraphvizElements(window.currentInspectorView)")))))
