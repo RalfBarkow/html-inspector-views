@@ -1,4 +1,4 @@
-;;;; Views for Graphviz/cl-dot objects
+;;;; Views for cl-dot objects
 ;;
 ;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
