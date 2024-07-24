@@ -2,7 +2,7 @@
 ;;
 ;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:html-inspector-views/fset)
+(in-package #:html-inspector-views/standard)
 
 (defmethod text-representation ((object fset:bag))
   (format nil "fset:bag :size ~a"
