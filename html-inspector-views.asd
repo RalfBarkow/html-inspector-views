@@ -27,12 +27,12 @@
                #:alexandria
                #:arrows
                #:cl-base64
-               #:cl-dot
                #:cl-who
                #:closer-mop
                #:fset
                #:local-time
                #:plump #:plump-sexp
+               #:s-graphviz
                #:str
                #:swank
                #:trivial-clipboard
@@ -55,7 +55,7 @@
                (:file "conditions")
                (:file "views-on-views")
                #+quicklisp (:file "quicklisp")
-               (:file "cl-dot")
+               (:file "s-graphviz")
                (:file "fset")
                (:file "svg")))
 

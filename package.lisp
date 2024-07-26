@@ -36,5 +36,5 @@
            #:multi-column-list-view
            #:key-value-table-view
            #:html-code-view
-           #:graphviz-view
+           #:graphviz-view #:dot-string
            #+quicklisp #:*quicklisp*))

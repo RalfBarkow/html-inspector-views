@@ -27,13 +27,52 @@
                       :priority 5))))
 
 (defview dependency-graph (system asdf/system:system)
-  (when (system-dependencies system)
-    (-<> system
-         list
-         (cl-dot:generate-graph-from-roots 'system-dependencies <>)
-         rendered
-         (rename-view :title "Dependency graph"
-                      :priority 6))))
+  (graphviz-view (thunk (dot-graph-from-edges (dependency-pairs system)))
+                 :engine "dot"
+                 :title "Dependency graph"
+                 :priority 6))
+
+(defun dot-graph-from-edges (edges)
+  (let* ((ids (node-ids edges))
+         (layers (slot-value *image* 'system-layer))
+         (used-layers (->> ids fset:domain (fset:image layers))))
+    (flet ((subgraph (layer)
+             (let ((cluster (fset:filter #'(lambda (s-i)
+                                             (= layer (fset:lookup layers
+                                                                   (car s-i))))
+                                         (fset:convert 'fset:set ids))))
+               `(:subgraph ,(format nil "cluster_~d" layer)
+                           (= :color :white)
+                           ,@(fset:convert 'list
+                             (fset:image #'(lambda (s-i)
+                                             `(,(cdr s-i)
+                                               (:label ,(asdf:component-name (car s-i)))
+                                               (:shape :box)))
+                                         cluster))))))
+      `(:digraph nil
+                 ,@(fset:convert 'list
+                     (fset:image #'subgraph used-layers))
+                 ,@(fset:convert 'list
+                     (fset:image #'(lambda (e)
+                                     `(:-> ()
+                                           ,(fset:lookup ids (first e))
+                                           ,(fset:lookup ids (second e))))
+                                 edges))))))
+
+(defun dependency-pairs (system)
+  (let ((deps (fset:convert 'fset:set (system-dependencies system))))
+    (fset:reduce #'fset:union (fset:image #'dependency-pairs deps)
+                 :initial-value (fset:image #'(lambda (d) (list system d)) deps))))
+
+(defun node-ids (edges)
+  (let ((nodes (fset:reduce #'(lambda (s e)
+                                (-> s (fset:with (first e)) (fset:with (second e))))
+                            edges
+                            :initial-value (fset:empty-set)))
+        (id-map (fset:empty-map)))
+    (fset:do-set (n nodes)
+      (fset:includef id-map n (inspect-id n)))
+    id-map))
 
 (defun dependency-tree (system)
   (cons system
@@ -44,23 +83,6 @@
        asdf:system-depends-on
        (remove-if-not #'stringp)
        (mapcar #'asdf:find-system)))
-
-(defmethod cl-dot:graph-object-node ((graph (eql 'system-dependencies))
-                                     (object asdf:system))
-  (make-instance 'cl-dot:node
-                 :attributes `(:label ,(asdf:component-name object)
-                               :shape :box)))
-
-(defmethod cl-dot:graph-object-points-to ((graph (eql 'system-dependencies))
-                                          (object asdf:system))
-  (system-dependencies object))
-
-(defmethod cl-dot:graph-object-cluster ((graph (eql 'system-dependencies))
-                                        (object asdf:system))
-  (make-instance 'cl-dot:cluster
-                 :id 
-                 (fset:lookup (slot-value *image* 'system-layer) object)
-                 :attributes '(:color "white")))
 
 ;;
 ;; Dependendee view
@@ -78,13 +100,15 @@
                       :priority 7))))
 
 (defview dependee-graph (system asdf/system:system)
-  (when (system-dependees system)
-    (-<> system
-         list
-         (cl-dot:generate-graph-from-roots 'system-dependees <>)
-         rendered
-         (rename-view :title "Dependee graph"
-                      :priority 8))))
+  (graphviz-view (thunk (dot-graph-from-edges (dependee-pairs system)))
+                 :engine "dot"
+                 :title "Dependee graph"
+                 :priority 8))
+
+(defun dependee-pairs (system)
+  (let ((deps (fset:convert 'fset:set (system-dependees system))))
+    (fset:reduce #'fset:union (fset:image #'dependee-pairs deps)
+                 :initial-value (fset:image #'(lambda (d) (list d system)) deps))))
 
 (defun system-dependees (system)
   (->> system
@@ -94,23 +118,6 @@
 (defun dependee-tree (system)
   (cons system
         (mapcar #'dependee-tree (system-dependees system))))
-
-(defmethod cl-dot:graph-object-node ((graph (eql 'system-dependees))
-                                     (object asdf:system))
-  (make-instance 'cl-dot:node
-                 :attributes `(:label ,(asdf:component-name object)
-                               :shape :box)))
-
-(defmethod cl-dot:graph-object-pointed-to-by ((graph (eql 'system-dependees))
-                                              (object asdf:system))
-  (fset:convert 'list (fset:lookup (slot-value *image* 'system-dependees) object)))
-
-(defmethod cl-dot:graph-object-cluster ((graph (eql 'system-dependees))
-                                        (object asdf:system))
-  (make-instance 'cl-dot:cluster
-                 :id 
-                 (fset:lookup (slot-value *image* 'system-layer) object)
-                 :attributes '(:color "white")))
 
 ;;
 ;; Source code view (ASD file)
