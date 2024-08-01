@@ -62,6 +62,9 @@
 (defun dependency-pairs (system)
   (let ((deps (fset:convert 'fset:set (system-dependencies system))))
     (fset:reduce #'fset:union (fset:image #'dependency-pairs deps)
+                 ;; Use a two-element list for each pair, rather than a single
+                 ;; cons cell, because of a bug in FSet:
+                 ;;   https://github.com/slburson/fset/issues/56
                  :initial-value (fset:image #'(lambda (d) (list system d)) deps))))
 
 (defun node-ids (edges)
