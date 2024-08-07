@@ -31,7 +31,6 @@
                #:closer-mop
                #:fset
                #:local-time
-               #:plump #:plump-sexp
                #:s-graphviz
                #:str
                #:swank
