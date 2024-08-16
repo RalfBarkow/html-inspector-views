@@ -5,8 +5,9 @@
 (asdf:defsystem #:html-inspector-views
   :description "Infrastructure for defining views for moldable HTML-based inspectors"
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
-  :license  "GPL"
+  :license  "BSD"
   :version "0.0.1"
+  :homepage "https://codeberg.org/html-inspector-views/"
   :serial t
   :depends-on (#:cl-who)
   :components ((:file "package")
@@ -20,7 +21,7 @@
 (asdf:defsystem #:html-inspector-views/standard
   :description "HTML inspector views for standard Common Lisp objects"
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
-  :license  "GPL"
+  :license  "BSD"
   :version "0.0.1"
   :serial t
   :depends-on (#:html-inspector-views
