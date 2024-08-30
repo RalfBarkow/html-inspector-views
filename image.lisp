@@ -78,11 +78,11 @@
 ;; A view for all loaded ASDF systems
 ;;
 
-(defview systems (object image)
+(defview loaded-systems (object image)
   (-> (loaded-systems)
       (sort #'string< :key #'asdf:component-name)
       thunk
-      (list-view :title "Systems"
+      (list-view :title "Loaded systems"
                  :priority 1)))
 
 (defun loaded-systems ()
@@ -122,3 +122,14 @@
             (:div
        (:h4 (esc "UIOP"))
        (:p (esc uiop:*uiop-version*))))))
+
+;;
+;; A view for all registered but not loaded ASDF systems
+;;
+
+(defview registered-systems (object image)
+  (-> (set-difference (asdf:registered-systems) (asdf:already-loaded-systems))
+      (sort #'string<)
+      thunk
+      (list-view :title "Registered unloaded systems"
+                 :priority 5)))
