@@ -57,16 +57,17 @@
              (-<> (ql-dist:all-dists)
                   (mapcar #'available-update <>)
                   (remove nil <>)))
-    (multi-column-list-view updates
-                            :title "Updates"
-                            :priority 7
-                            :columns '("Distribution" "From" "To")
-                            :display (list #'ql-dist:name
-                                           #'(lambda (d)
-                                               (-> d
-                                                   current-version
-                                                   ql-dist:version))
-                                           #'ql-dist:version))))
+    (multi-column-list-view
+     updates
+     :title "Updates"
+     :priority 7
+     :columns '("Distribution" "From" "To")
+     :display (list #'ql-dist:name
+                    #'(lambda (d)
+                        (-> d
+                            current-version
+                            ql-dist:version))
+                    #'ql-dist:version))))
 
 ;; Local projects
 (defview local-projects (object (eql *quicklisp*))
@@ -186,29 +187,37 @@
       (multiple-value-bind (new updated removed)
           (ql-dist:update-release-differences current dist)
         (lazy-html-view :title "Update" :priority 0
-                        (html
-                          (:span
-                           (action-button (format nil "Install update to ~a" (ql-dist:version dist))
-                                          (thunk (ql-dist:update-in-place current dist)
-                                                 t)))
-                          (when new
-                            (cl-who:htm
-                             (:h4 "New")
-                             (html-table new :display (list #'ql-dist:prefix))))
-                          (when updated
-                            (cl-who:htm
-                             (:h4 "Updated")
-                             (:table :class "inspector-table"
-                                     (:tr (:th "Current") (:th "New"))
-                                     (loop for item in updated do
-                                       (htm
-                                        (:tr (:td (object-ref (first item)
-                                                              :display #'ql-dist:prefix))
-                                             (:td (object-ref (second item)
-                                                              :display #'ql-dist:prefix))))))))
-                          (when removed
-                            (cl-who:htm (:h4 "Removed")
-                                        (html-table removed :display (list #'ql-dist:prefix))))))))))
+          (html
+            (:span
+             (action-button (format nil "Install update to ~a" (ql-dist:version dist))
+                            (thunk (ql-dist:update-in-place current dist)
+                                   t)))
+            (when new
+              (cl-who:htm
+               (:h4 "New")
+               (-> new
+                   (sort #'string< :key #'ql-dist:prefix)
+                   (html-table :display (list #'ql-dist:prefix)))))
+            (when updated
+              (cl-who:htm
+               (:h4 "Updated")
+               (:table :class "inspector-table"
+                       (:tr (:th "Current") (:th "New"))
+                       (let ((sorted (sort updated
+                                           #'string< :key
+                                           #'(lambda (u) (ql-dist:prefix (first u))))))
+                         (loop for item in sorted do
+                           (htm
+                            (:tr (:td (object-ref (first item)
+                                                  :display #'ql-dist:prefix))
+                                 (:td (object-ref (second item)
+                                                  :display #'ql-dist:prefix)))))))))
+            (when removed
+              (cl-who:htm
+               (:h4 "Removed")
+               (-> removed
+                   (sort #'string< :key #'ql-dist:prefix)
+                   (html-table :display (list #'ql-dist:prefix)))))))))))
 
 ;;
 ;; Releases
