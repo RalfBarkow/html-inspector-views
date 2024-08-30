@@ -229,9 +229,10 @@
 
 ;; Add the distribution to the titlebar
 (defmethod title-bar-representation ((release ql-dist:release))
-  (call-next-method)
-  (html (:small (esc " from ")
-                (esc (ql-dist:name (ql-dist:dist release))))))
+  (html (:span
+         (esc (ql-dist:prefix release))
+         (:small (esc " from ")
+                 (esc (ql-dist:name (ql-dist:dist release)))))))
 
 ;; Add an (un)install butto to the titlebar
 (defmethod title-bar-action-buttons ((release ql-dist:release))
