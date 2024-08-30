@@ -9,11 +9,11 @@
 ;; and packages that are used by various views.
 ;;
 
-(defclass image ()
+(defclass image (gui-class)
   ((system-layer)
    (system-dependees)))
 
-(defvar *image* (make-instance 'image))
+(defvar *image* (make-instance 'image :pane-title "Quicklisp"))
 
 (defmethod text-representation ((image image))
   "Image")
@@ -67,7 +67,7 @@
 ;; A view for all packages
 ;;
 
-(defview packages (object image)
+(defview package-view (object image)
   (-> (list-all-packages)
       (sort #'string< :key #'package-name)
       thunk
@@ -78,7 +78,7 @@
 ;; A view for all loaded ASDF systems
 ;;
 
-(defview loaded-systems (object image)
+(defview loaded-system-view (object image)
   (-> (loaded-systems)
       (sort #'string< :key #'asdf:component-name)
       thunk
@@ -93,7 +93,7 @@
 ;; A view for *features*
 ;;
 
-(defview features (object image)
+(defview feature-view (object image)
   (-<> *features*
        copy-list
        (sort #'string<)
@@ -106,7 +106,7 @@
 ;; A view for version numbers
 ;;
 
-(defview versions (object image)
+(defview version-view (object image)
   (lazy-html-view :title "Versions" :priority 4
     (html
       (:div
@@ -127,7 +127,7 @@
 ;; A view for all registered but not loaded ASDF systems
 ;;
 
-(defview registered-systems (object image)
+(defview registered-system-view (object image)
   (-> (set-difference (asdf:registered-systems) (asdf:already-loaded-systems))
       (sort #'string<)
       thunk
