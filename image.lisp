@@ -13,7 +13,7 @@
   ((system-layer)
    (system-dependees)))
 
-(defvar *image* (make-instance 'image :pane-title "Quicklisp"))
+(defvar *image* (make-instance 'image :pane-title "Image"))
 
 (defmethod text-representation ((image image))
   "Image")
