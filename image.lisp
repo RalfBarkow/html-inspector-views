@@ -101,3 +101,24 @@
        thunk
        (list-view :title "Features"
                   :priority 3)))
+
+;;
+;; A view for version numbers
+;;
+
+(defview versions (object image)
+  (lazy-html-view :title "Versions" :priority 4
+    (html
+      (:div
+       (:h4 "Machine and supporting software")
+       (:p (esc (machine-type)) (esc " ") (esc (machine-version)))
+       (:p (esc (software-type)) (esc " ") (esc (software-version))))
+      (:div 
+       (:h4 (esc "Lisp implementation"))
+       (:p (esc (lisp-implementation-type)) (esc " ") (esc (lisp-implementation-version))))
+      (:div
+       (:h4 (esc "ASDF"))
+       (:p (esc (asdf:asdf-version))))
+            (:div
+       (:h4 (esc "UIOP"))
+       (:p (esc uiop:*uiop-version*))))))
