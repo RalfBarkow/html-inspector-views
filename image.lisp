@@ -111,8 +111,8 @@
     (html
       (:div
        (:h4 "Machine and supporting software")
-       (:p (esc (machine-type)) (esc " ") (esc (machine-version)))
-       (:p (esc (software-type)) (esc " ") (esc (software-version))))
+       (:p (esc (machine-type)) (esc " ") (esc (or (machine-version) "(unknown version)")))
+       (:p (esc (software-type)) (esc " ") (esc (or (software-version) "(unknown version)"))))
       (:div 
        (:h4 (esc "Lisp implementation"))
        (:p (esc (lisp-implementation-type)) (esc " ") (esc (lisp-implementation-version))))
