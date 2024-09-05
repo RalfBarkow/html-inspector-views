@@ -119,3 +119,13 @@ becomes the HTML element's id.")
 
 (defun include-css (url)
   (push (cons :css url) (accumulator-assets *view-accumulator*)))
+
+;;
+;; Add a script asset, which will be run each time a view is
+;; displayed, after the DOM has been constructed in the browser.
+;;
+;; The script can access the view element as 'window.currentInspectorView'.
+;;
+
+(defun include-script (js-code)
+  (push (cons :script js-code) (accumulator-assets *view-accumulator*)))

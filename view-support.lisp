@@ -99,9 +99,9 @@
     (include-js "/html-inspector-views/js/beautify-html-code-elements.js")
     (include-js "/html-inspector-views/js/highlight.min.js")
     (include-css "/html-inspector-views/css/hljs-default.min.css")
+    (include-script "processHtmlCodeElements(window.currentInspectorView)")
     (html
-      (:html-code (esc (eval-thunk html-string-or-thunk)))
-      (:script (str "processHtmlCodeElements(window.currentInspectorView)")))))
+      (:html-code (esc (eval-thunk html-string-or-thunk))))))
 
 ;;
 ;; Graphviz views
@@ -111,10 +111,10 @@
   (lazy-html-view :title title :priority priority
     (include-js "/html-inspector-views/js/viz-standalone.js")
     (include-js "/html-inspector-views/js/process-graphviz-elements.js")
+    (include-script "processGraphvizElements(window.currentInspectorView)")
     (html
       (:graphviz-element :engine engine
-                         (esc (dot-string (eval-thunk dot-source-or-thunk))))
-      (:script (str "processGraphvizElements(window.currentInspectorView)")))))
+                         (esc (dot-string (eval-thunk dot-source-or-thunk)))))))
 
 (defgeneric dot-string (object)
   (:method ((object string))

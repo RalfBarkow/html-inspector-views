@@ -29,7 +29,7 @@
            #:inspect-id #:action-id #:eval-id #:input-id
            #:object-ref #:action-button #:eval-button
            #:get-input #:*get-input-fn*
-           #:include-js #:include-css
+           #:include-js #:include-css #:include-script
            #:html-table
            #:list-view
            #:enumerated-list-view
