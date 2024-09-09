@@ -31,19 +31,28 @@
 ;; Reusable HTML snippets
 ;;
 
-(defun html-table (items &key (columns nil) (display (list #'identity)))
+(defun html-table (items &key (columns nil) (display (list #'identity)) (inspect-items :row))
   (html
-   (:table :class "inspector-table"
-           (when columns
-             (html (:tr (loop for label in columns do (html (:th (str label)))))))
-           (loop for item in items do
-                 (html
-                  (:tr :id (inspect-id item)
-                       :class "inspector-inspect"
-                       (loop for fn in display
-                             do (html
-                                 (:td (html-representation
-                                       (funcall fn item)))))))))))
+    (:table :class "inspector-table"
+            (when columns
+              (html (:tr (loop for label in columns do (html (:th (str label)))))))
+            (loop for item in items do
+              (case inspect-items
+                (:row (html
+                        (:tr :id (inspect-id item)
+                             :class "inspector-inspect"
+                             (loop for fn in display
+                                   do (html
+                                        (:td (html-representation
+                                              (funcall fn item))))))))
+                (:by-column (html
+                              (:tr (loop for fn in display do
+                                     (let ((c-value (funcall fn item)))
+                                       (html
+                                         (:td :id (inspect-id c-value)
+                                              :class "inspector-inspect"
+                                              (html-representation
+                                                      c-value)))))))))))))
 
 ;;
 ;; Table views
@@ -74,10 +83,10 @@
                              (:td (html-representation
                                    (funcall display item)))))))))))
 
-(defun multi-column-list-view (items-or-thunk &key title priority columns display)
+(defun multi-column-list-view (items-or-thunk &key title priority columns display (inspect-items :row))
   (lazy-html-view :title title :priority priority
     (let ((items (eval-thunk items-or-thunk)))
-      (html-table items :columns columns :display display))))
+      (html-table items :columns columns :display display :inspect-items inspect-items))))
 
 (defun key-value-table-view (kv-pairs-or-thunk
                              &key title priority (display #'identity))
