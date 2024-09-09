@@ -23,9 +23,9 @@
 ;; generation.
 ;;
 
-(defun precompute-dependency-data ()
-  (setf (slot-value *image* 'system-layer) (precompute-layers))
-  (setf (slot-value *image* 'system-dependees) (precompute-dependees)))
+(defun precompute-dependency-data (image)
+  (setf (slot-value image 'system-layer) (precompute-layers))
+  (setf (slot-value image 'system-dependees) (precompute-dependees)))
 
 (defun precompute-layers ()
   (let ((layers (fset:empty-map)))
@@ -56,12 +56,12 @@
 
 ; Precompute when the image object is created
 (defmethod initialize-instance :after ((object image) &key)
-  (precompute-dependency-data))
+  (precompute-dependency-data object))
 
 ; Precompute again every time a system is loaded
 (defmethod asdf:perform :after ((op asdf:load-op) component)
   (declare (ignore op) (ignore component))
-  (precompute-dependency-data))
+  (precompute-dependency-data *image*))
 
 ;;
 ;; A view for all packages
