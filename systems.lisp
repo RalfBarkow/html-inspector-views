@@ -46,7 +46,7 @@
                            ,@(fset:convert 'list
                              (fset:image #'(lambda (s-i)
                                              `(,(cdr s-i)
-                                               (:label ,(asdf:component-name (car s-i)))
+                                               (:label ,(component-name (car s-i)))
                                                (:shape :box)))
                                          cluster))))))
       `(:digraph nil
@@ -81,11 +81,36 @@
   (cons system
         (mapcar #'dependency-tree (system-dependencies system))))
 
+(defclass missing-component ()
+  ((name :reader component-name :initarg :name )))
+
+(defmethod component-name ((component asdf:component))
+  (asdf:component-name component))
+
+(defmethod text-representation ((object missing-component))
+  (component-name object))
+
+(defmethod html-representation ((object missing-component) &optional id)
+  (let ((text (text-representation object)))
+    (if id
+        (html (:span :id id :class "inspector-error" (esc text)))
+        (html (:span :class "inspector-error" (esc text))))))
+
+(defun find-system (name)
+  (handler-case (asdf:find-system name)
+    (asdf:missing-component () (make-instance 'missing-component :name name))))
+
+(defgeneric system-depends-on (system)
+  (:method ((system asdf:system))
+    (asdf:system-depends-on system))
+  (:method ((system missing-component))
+    nil))
+
 (defun system-dependencies (system)
   (->> system
-       asdf:system-depends-on
+       system-depends-on
        (remove-if-not #'stringp)
-       (mapcar #'asdf:find-system)))
+       (mapcar #'find-system)))
 
 ;;
 ;; Dependendee view

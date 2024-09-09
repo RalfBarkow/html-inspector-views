@@ -28,12 +28,14 @@
   (setf (slot-value image 'system-dependees) (precompute-dependees)))
 
 (defun precompute-layers ()
-  (let ((layers (fset:empty-map)))
+  (let ((layers (fset:empty-map 0))) ;; Default of 0 for missing systems
     (labels ((find-layer (system)
-               (or (fset:@ layers system)
-                   (let ((layer (compute-layer system)))
-                     (fset:adjoinf layers system layer)
-                     layer)))
+               (let ((layer (fset:@ layers system)))
+                 (if (= layer 0)
+                     (progn
+                       (setf layer (compute-layer system))
+                       (fset:adjoinf layers system layer)))
+                 layer))
              (compute-layer (system)
                (+ 1
                   (reduce #'max
@@ -128,8 +130,8 @@
 ;;
 
 (defview registered-system-view (object image)
-  (-> (set-difference (asdf:registered-systems) (asdf:already-loaded-systems))
-      (sort #'string<)
-      thunk
-      (list-view :title "Registered unloaded systems"
-                 :priority 5)))
+  (-<> (set-difference (asdf:registered-systems) (asdf:already-loaded-systems))
+       (sort #'string<)
+       (mapcar #'asdf:find-system <>)
+       (list-view :title "Registered unloaded systems"
+                  :priority 5)))
