@@ -12,6 +12,7 @@
   (:export #:print-string
            #:representations
            #:slots #:slot-names
+           #:error-message
            #:source
            #:symbols
            #:use-list

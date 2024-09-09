@@ -13,3 +13,11 @@
     (if id
         (html (:span :id id :class "inspector-error" (esc text)))
         (html (:span :class "inspector-error" (esc text))))))
+
+;;
+;; Error message view
+;;
+
+(defview error-message (object condition)
+  (lazy-html-view :title "Error" :priority 1
+    (html (str (html-representation object)))))
