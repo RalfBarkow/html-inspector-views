@@ -168,3 +168,46 @@
          items
          (rename-view :title "Files"
                       :priority 2))))
+
+;;
+;; Plan view
+;;
+
+(defview actions (plan asdf/plan:plan)
+  (-> plan
+      asdf/plan:plan-actions
+      (multi-column-list-view
+       :title "Actions" :priority 1
+       :columns '("Operation" "Component")
+       :display (list #'asdf/action:action-operation #'asdf/action:action-component)
+       :inspect-items :by-column)))
+
+(defview plan (system asdf/system:system)
+  (rename-view
+   (handler-case (-<> system
+                   (asdf:make-plan nil 'asdf:load-op <>)
+                   actions)
+     (asdf:system-definition-error (e) (error-message e)))
+   :title "Plan" :priority 5))
+
+
+(defmethod text-representation ((op asdf/operation:operation))
+  (-> op
+      class-of
+      class-name
+      symbol-name
+      str:downcase))
+
+;;
+;; Source code view for source files
+;;
+
+(defmethod text-representation ((file asdf:source-file))
+  (format nil "source file: ~a" (slot-value file 'asdf::name)))
+
+(defview source (file asdf:source-file)
+  (when-let (pathname (slot-value file 'asdf::absolute-pathname))
+    (-> pathname
+        content
+        (rename-view :title "Source"
+                     :priority 1))))
