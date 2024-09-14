@@ -164,8 +164,9 @@
 
 ;;
 ;; Action button "copy to clipboard"
+;;
 
 (defmethod title-bar-action-buttons ((pathname pathname))
   (action-button *icon-copy*
                  (thunk (trivial-clipboard:text (princ-to-string pathname))
-                        t)))
+                        nil)))
