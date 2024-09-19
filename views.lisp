@@ -72,6 +72,12 @@
     view))
 
 ;;
+;; List of registered view functions
+;;
+
+(defvar *view-functions* '())
+
+;;
 ;; Retrieve all views for an object
 ;;
 
@@ -79,12 +85,6 @@
   (let* ((views (mapcar #'(lambda (f) (funcall f object)) *view-functions*))
          (non-nil-views (remove-if-not #'(lambda (x) x) views)))
     (sort non-nil-views #'< :key #'view-priority)))
-
-;;
-;; List of registered view functions
-;;
-
-(defvar *view-functions* '())
 
 ;; Macro for defining (generic) view functions
 ;;
