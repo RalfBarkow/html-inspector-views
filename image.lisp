@@ -10,8 +10,16 @@
 ;;
 
 (defclass image (gui-class)
-  ((system-layer)
-   (system-dependees)))
+  ((system-layer :reader image-system-layer :initform nil)
+   (system-dependees :reader image-system-dependees :initform nil)))
+
+(defmethod image-system-layer :before ((image image))
+  (unless (slot-value image 'system-layer)
+    (precompute-dependency-data image)))
+
+(defmethod image-system-dependees :before ((image image))
+  (unless (slot-value image 'system-dependees)
+    (precompute-dependency-data image)))
 
 (defvar *image* (make-instance 'image :pane-title "Image"))
 
@@ -25,7 +33,11 @@
 
 (defun precompute-dependency-data (image)
   (setf (slot-value image 'system-layer) (precompute-layers))
-  (setf (slot-value image 'system-dependees) (precompute-dependees)))
+  (setf (slot-value image 'system-dependees) (precompute-dependees))
+  ;; Recompute every time a system is loaded.
+  (defmethod asdf:perform :after ((op asdf:load-op) component)
+    (declare (ignore op) (ignore component))
+    (precompute-dependency-data *image*)))
 
 (defun precompute-layers ()
   (let ((layers (fset:empty-map 0))) ;; Default of 0 for missing systems
@@ -55,15 +67,6 @@
                     (values key (fset:sort seq #'string<
                                            :key #'asdf:component-name)))
                 dependees)))
-
-; Precompute when the image object is created
-(defmethod initialize-instance :after ((object image) &key)
-  (precompute-dependency-data object))
-
-; Precompute again every time a system is loaded
-(defmethod asdf:perform :after ((op asdf:load-op) component)
-  (declare (ignore op) (ignore component))
-  (precompute-dependency-data *image*))
 
 ;;
 ;; A view for all packages

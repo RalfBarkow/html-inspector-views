@@ -35,7 +35,7 @@
 
 (defun dot-graph-from-edges (edges)
   (let* ((ids (node-ids edges))
-         (layers (slot-value *image* 'system-layer))
+         (layers (image-system-layer *image*))
          (used-layers (->> ids fset:domain (fset:image layers))))
     (flet ((subgraph (layer)
              (let ((cluster (fset:filter #'(lambda (s-i)
@@ -141,7 +141,7 @@
 
 (defun system-dependees (system)
   (->> system
-       (fset:lookup (slot-value *image* 'system-dependees))
+       (fset:lookup (image-system-dependees *image*))
        (fset:convert 'list)))
 
 (defun dependee-tree (system)
