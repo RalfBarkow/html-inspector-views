@@ -27,10 +27,11 @@
                       :priority 5))))
 
 (defview dependency-graph (system asdf/system:system)
-  (graphviz-view (thunk (dot-graph-from-edges (dependency-pairs system)))
-                 :engine "dot"
-                 :title "Dependency graph"
-                 :priority 6))
+  (when (system-dependencies system)
+        (graphviz-view (thunk (dot-graph-from-edges (dependency-pairs system)))
+                       :engine "dot"
+                       :title "Dependency graph"
+                       :priority 6)))
 
 (defun dot-graph-from-edges (edges)
   (let* ((ids (node-ids edges))
