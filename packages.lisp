@@ -98,7 +98,8 @@
                                                 (fboundp s)
                                                 (find-class s nil)))))
                                  package))
-    (-> (symbol-value-view unbound-symbols #'(lambda (s) ""))
+    (-> (symbol-value-view unbound-symbols
+                           #'(lambda (_) (declare (ignore _)) ""))
         (rename-view :title "Unbound"
                      :priority 6))))
 

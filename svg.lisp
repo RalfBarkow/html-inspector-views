@@ -16,5 +16,5 @@
       (merge-pathnames *svg-directory*)
       alexandria:read-file-into-string))
 
-(defparameter *icon-copy* (load-svg-icon "icon-copy.svg"))
-(defparameter *icon-eval* (load-svg-icon "icon-eval.svg"))
+(defvar *icon-copy* (load-svg-icon "icon-copy.svg"))
+(defvar *icon-eval* (load-svg-icon "icon-eval.svg"))

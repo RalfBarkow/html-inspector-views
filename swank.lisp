@@ -111,4 +111,5 @@
 (defun external? (symbol)
   (multiple-value-bind (_ status)
       (find-symbol (symbol-name symbol) (symbol-package symbol))
+    (declare (ignore _))
     (eql status :external)))
