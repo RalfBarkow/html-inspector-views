@@ -18,7 +18,7 @@
 ;; HTML code
 ;;
 
-(defview html-code (object view)
+(defview html-code (object html-view)
   (html-code-view (thunk (view-html object))
                   :title "HTML" :priority 2))
 
