@@ -17,12 +17,13 @@ title bar of an inspector pane. Defaults to html-representation.")
 
 (defmethod title-bar ((object t))
   (html
-    (:span :id (inspect-id (class-of object))
-           :class "inspector-title-bar-class"
-           (:i (esc (string-downcase (class-name (class-of object))))))
-    (:span :id (inspect-id object)
-           :class "inspector-title-bar-object"
-           (title-bar-representation object))))
+    (:button :id (inspect-id (class-of object))
+             :class "inspector-title-bar-class"
+             (:i (esc (string-downcase (class-name (class-of object))))))
+    (:button :id (inspect-id object)
+             :class "inspector-title-bar-object"
+             :tabindex 0
+             (title-bar-representation object))))
 
 (defmethod title-bar :around ((object t))
   (multiple-value-bind (html refs assets)

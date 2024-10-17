@@ -17,6 +17,6 @@
 
 (defmethod title-bar ((object gui-class))
   (html
-    (:span :id (inspect-id object)
-           :class "inspector-title-bar-object"
-           (esc (pane-title object)))))
+    (:button :id (inspect-id object)
+             :class "inspector-title-bar-object"
+             (esc (pane-title object)))))
