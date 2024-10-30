@@ -1,6 +1,6 @@
 # html-inspector-views
 
-Infrastructure for defining inspector views in terms of HTML snippets. Requires an inspector implementation that can use these views, such as [clog-inspector](https://codeberg.org/khinsen/clog-inspector).
+Infrastructure for defining inspector views in terms of HTML snippets. Requires an inspector implementation that can use these views, such as [clog-moldable-inspector](https://codeberg.org/khinsen/clog-moldable-inspector).
 
 This repository contains three systems:
  - `html-inspector-views` is a very small system with a single dependency ([cl-who](https://edicl.github.io/cl-who/)). It contains only
