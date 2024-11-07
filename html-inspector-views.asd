@@ -60,3 +60,13 @@
                (:file "s-graphviz")
                (:file "fset")))
 
+(asdf:defsystem #:html-inspector-views/templates
+  :description "HTML templates for inspector views"
+  :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
+  :license  "BSD"
+  :version "0.0.1"
+  :serial t
+  :depends-on (#:html-inspector-views
+               #:eco)
+  :components ((:file "package-templates")
+               (:file "templates")))
