@@ -111,7 +111,6 @@
             ,@body)))
 
 ;;
-;;
 ;; Views for basic data types from html-inspector-views/standard
 ;; Defined here for class T so that they can be called from
 ;; custom views.

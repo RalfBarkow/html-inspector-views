@@ -15,12 +15,24 @@
       (rename-view :title "Source code" :priority 1)))
 
 ;;
+;; The view itself
+;;
+
+(defview view-view (object view)
+  ;; The funcall makes a copy of the view. This is necessary
+  ;; because the slot view-method of the view is modified
+  ;; by an :around method.
+  (-> (funcall (c2mop:method-generic-function (view-method object))
+               (view-object object))
+      (rename-view :title "View" :priority 2)))
+
+;;
 ;; HTML code
 ;;
 
 (defview html-code (object html-view)
   (html-code-view (thunk (view-html object))
-                  :title "HTML" :priority 2))
+                  :title "HTML" :priority 3))
 
 (defview assets (object view)
   (when-let (assets (view-assets object))
