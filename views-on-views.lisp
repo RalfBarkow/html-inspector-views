@@ -8,17 +8,17 @@
 ;; Source code
 ;;
 
-(defview source (object view)
+(defview 👀source (object view)
   (-> object
       view-method
-      source
+      👀source
       (rename-view :title "Source code" :priority 1)))
 
 ;;
 ;; The view itself
 ;;
 
-(defview view-view (object view)
+(defview 👀view (object view)
   ;; The funcall makes a copy of the view. This is necessary
   ;; because the slot view-method of the view is modified
   ;; by an :around method.
@@ -30,11 +30,11 @@
 ;; HTML code
 ;;
 
-(defview html-code (object html-view)
+(defview 👀html (object html-view)
   (html-code-view (thunk (view-html object))
                   :title "HTML" :priority 3))
 
-(defview assets (object view)
+(defview 👀assets (object view)
   (when-let (assets (view-assets object))
     (lazy-html-view :title "Assets" :priority 4
       (html
@@ -52,10 +52,10 @@
 ;; References and actions
 ;;
 
-(defview references (object view)
+(defview 👀references (object view)
   (reference-view object "inspect" "References" 5))
 
-(defview actions (object view)
+(defview 👀actions (object view)
   (reference-view object "action" "Actions" 6))
 
 (defun reference-view (object reftype title priority)

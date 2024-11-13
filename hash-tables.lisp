@@ -17,7 +17,7 @@
 ;; Items (key-value pairs)
 ;;
 
-(defview items (ht hash-table)
+(defview 👀items (ht hash-table)
   (unless (zerop (hash-table-count ht))
     (lazy-html-view :title "Items" :priority 1
      (html
@@ -32,7 +32,7 @@
 ;; Description (count, equality test)
 ;;
 
-(defview description (ht hash-table)
+(defview 👀description (ht hash-table)
   (-> (key-value-table-view
        (thunk `(("Count" . ,(hash-table-count ht))
                 ("Size" . ,(hash-table-size ht))

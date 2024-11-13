@@ -4,11 +4,11 @@
 
 (in-package #:html-inspector-views/standard)
 
-(defview items (object vector)
+(defview 👀items (object vector)
   (unless (zerop (length object))
     (enumerated-list-view (thunk object) :title "Items" :priority 5)))
 
-(defview items (object cons)
+(defview 👀items (object cons)
   (cond
     ((alexandria:proper-list-p object)
      (enumerated-list-view (thunk object) :title "Items" :priority 5))

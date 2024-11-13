@@ -72,7 +72,7 @@
 ;; A view for all packages
 ;;
 
-(defview package-view (object image)
+(defview 👀packages (object image)
   (-> (list-all-packages)
       (sort #'string< :key #'package-name)
       thunk
@@ -83,7 +83,7 @@
 ;; A view for all loaded ASDF systems
 ;;
 
-(defview loaded-system-view (object image)
+(defview 👀loaded-systems (object image)
   (-> (loaded-systems)
       (sort #'string< :key #'asdf:component-name)
       thunk
@@ -98,7 +98,7 @@
 ;; A view for *features*
 ;;
 
-(defview feature-view (object image)
+(defview 👀features (object image)
   (-<> *features*
        copy-list
        (sort #'string<)
@@ -111,7 +111,7 @@
 ;; A view for version numbers
 ;;
 
-(defview version-view (object image)
+(defview 👀version (object image)
   (lazy-html-view :title "Versions" :priority 4
     (html
       (:div
@@ -132,7 +132,7 @@
 ;; A view for all registered but not loaded ASDF systems
 ;;
 
-(defview registered-system-view (object image)
+(defview 👀registered-systems (object image)
   (-<> (set-difference (asdf:registered-systems) (asdf:already-loaded-systems))
        (sort #'string<)
        (mapcar #'asdf:find-system <>)

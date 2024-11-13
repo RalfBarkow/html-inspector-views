@@ -8,7 +8,7 @@
 ;; Components view
 ;;
 
-(defview components (object pathname)
+(defview 👀components (object pathname)
   (-> object
       pathname-components
       thunk
@@ -27,7 +27,7 @@
 ;; Path view
 ;;
 
-(defview path (object pathname)
+(defview 👀path (object pathname)
   (when (equal :absolute
                (first (pathname-directory object)))
     (-> object
@@ -63,7 +63,7 @@
 ;; Directory view
 ;;
 
-(defview items (object pathname)
+(defview 👀items (object pathname)
   (unless (or (pathname-name object)
               (zerop (+ (length (uiop:subdirectories object))
                         (length (uiop:directory-files object)))))
@@ -108,10 +108,14 @@
 ;; Content view
 ;;
 
-(defview content (object pathname)
+(defview 👀content (object pathname)
   (when (and (pathname-name object)        ; test for file
              (uiop:file-exists-p object))  ; test for existence
-    (file-content (-> object pathname-type str:upcase alexandria:make-keyword) object)))
+    (file-content (-> object
+                      pathname-type
+                      str:upcase
+                      alexandria:make-keyword)
+                  object)))
 
 ;; Dispatch by pathname-type
 

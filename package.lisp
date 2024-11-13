@@ -15,10 +15,10 @@
            #:all-views
            #:rename-view
            #:defview
-           #:items
-           #:description
-           #:representations
-           #:content
+           #:👀items
+           #:👀description
+           #:👀representations
+           #:👀content
            #:open-package-operations?
            #:text-representation
            #:html-representation

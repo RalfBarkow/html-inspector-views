@@ -15,7 +15,7 @@
 ;; Dependency view
 ;;
 
-(defview dependencies (system asdf/system:system)
+(defview 👀dependencies (system asdf/system:system)
   (when (system-dependencies system)
     (-<> system
          dependency-tree
@@ -26,7 +26,7 @@
          (rename-view :title "Dependencies"
                       :priority 5))))
 
-(defview dependency-graph (system asdf/system:system)
+(defview 👀dependency-graph (system asdf/system:system)
   (when (system-dependencies system)
         (graphviz-view (thunk (dot-graph-from-edges (dependency-pairs system)))
                        :engine "dot"
@@ -117,7 +117,7 @@
 ;; Dependendee view
 ;;
 
-(defview dependees (system asdf/system:system)
+(defview 👀dependees (system asdf/system:system)
   (when (system-dependees system)
     (-<> system
          dependee-tree
@@ -128,7 +128,7 @@
          (rename-view :title "Dependees"
                       :priority 7))))
 
-(defview dependee-graph (system asdf/system:system)
+(defview 👀dependee-graph (system asdf/system:system)
   (graphviz-view (thunk (dot-graph-from-edges (dependee-pairs system)))
                  :engine "dot"
                  :title "Dependee graph"
@@ -152,8 +152,10 @@
 ;; Source code view (ASD file)
 ;;
 
-(defview source (system asdf/system:system)
-  (-> (content (asdf:system-source-file system))
+(defview 👀source (system asdf/system:system)
+  (-> system
+      asdf:system-source-file
+      👀content 
       (rename-view :title "Source"
                    :priority 1)))
 
@@ -161,12 +163,12 @@
 ;; Files view (directory containing the ASD file)
 ;;
 
-(defview files (system asdf/system:system)
+(defview 👀files (system asdf/system:system)
   (when-let (source-file (asdf:system-source-file system))
     (-<> source-file
          pathname-directory
          (make-pathname :directory <>)
-         items
+         👀items
          (rename-view :title "Files"
                       :priority 2))))
 
@@ -174,7 +176,7 @@
 ;; Plan view
 ;;
 
-(defview actions (plan asdf/plan:plan)
+(defview 👀actions (plan asdf/plan:plan)
   (-> plan
       asdf/plan:plan-actions
       (multi-column-list-view
@@ -183,7 +185,7 @@
        :display (list #'asdf/action:action-operation #'asdf/action:action-component)
        :inspect-items :by-column)))
 
-(defview plan (system asdf/system:system)
+(defview 👀plan (system asdf/system:system)
   (rename-view
    (handler-case (-<> system
                    (asdf:make-plan nil 'asdf:load-op <>)
@@ -206,9 +208,9 @@
 (defmethod text-representation ((file asdf:source-file))
   (format nil "source file: ~a" (slot-value file 'asdf::name)))
 
-(defview source (file asdf:source-file)
+(defview 👀source (file asdf:source-file)
   (when-let (pathname (slot-value file 'asdf::absolute-pathname))
     (-> pathname
-        content
+        👀content
         (rename-view :title "Source"
                      :priority 1))))

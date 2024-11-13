@@ -11,7 +11,7 @@
 ;; Functions, macros, classes, values, plists
 ;;
 
-(defview functions (package package)
+(defview 👀functions (package package)
   (when-let (function-symbols
              (symbols-satisfying #'(lambda (s) (and (fboundp (car s))
                                                     (not (macro-function (car s)))))
@@ -20,7 +20,7 @@
         (rename-view :title "Functions"
                      :priority 1))))
 
-(defview macros (package package)
+(defview 👀macros (package package)
   (when-let (macro-symbols
              (symbols-satisfying #'(lambda (s) (and (fboundp (car s))
                                                     (macro-function (car s))))
@@ -30,7 +30,7 @@
           (rename-view :title "Macros"
                        :priority 2)))))
 
-(defview classes (package package)
+(defview 👀classes (package package)
   (when-let (class-symbols
              (symbols-satisfying #'(lambda (s) (find-class (car s) nil))
                                  package))
@@ -39,7 +39,7 @@
         (rename-view :title "Classes"
                      :priority 3))))
 
-(defview symbol-values (package package)
+(defview 👀values (package package)
   (when-let (value-symbols
              (symbols-satisfying #'(lambda (s) (boundp (car s)))
                                  package))
@@ -47,7 +47,7 @@
         (rename-view :title "Values"
                      :priority 4))))
 
-(defview plists (package package)
+(defview 👀plists (package package)
   (when-let (plist-symbols
              (symbols-satisfying #'(lambda (s) (symbol-plist (car s)))
                                  package))
@@ -90,7 +90,7 @@
 ;; Unbound symbols
 ;;
 
-(defview undefined (package package)
+(defview 👀unbound (package package)
   (when-let (unbound-symbols
              (symbols-satisfying #'(lambda (sk)
                                      (let ((s (car sk)))
@@ -107,7 +107,7 @@
 ;; The package's use-list
 ;;
 
-(defview use-list (object package)
+(defview 👀use-list (object package)
   (when-let (use-list (-> object package-use-list))
     (-> use-list
         (sort #'string< :key #'package-name)
@@ -118,7 +118,7 @@
 ;; The package's source code
 ;;
 
-(defview source (pkg package)
+(defview 👀source (pkg package)
   (when-let ((code (source-code pkg)))
     (html-view :title "Source code" :priority 8
       (html (:pre (:code (esc code)))))))
@@ -127,7 +127,7 @@
 ;; The package's files
 ;;
 
-(defview files (pkg package)
+(defview 👀files (pkg package)
   (multiple-value-bind (pathname offset)
       (source-code-location pkg)
     (declare (ignore offset))
@@ -136,5 +136,5 @@
            uiop:ensure-pathname
            pathname-directory
            (make-pathname :directory <>)
-           items
+           👀items
            (rename-view :title "Files" :priority 9)))))

@@ -8,7 +8,7 @@
 ;; The slots of any object
 ;;
 
-(defview slots (object t)
+(defview 👀slots (object t)
   (when-let (values (slot-values object))
     (-> (key-value-table-view (thunk values)
                               :title "Slots"
@@ -28,14 +28,14 @@
        (mapcar #'c2mop:slot-definition-name)))
 
 ;; Suppress the view for GUI classes
-(defview slots (object gui-class)
+(defview 👀slots (object gui-class)
   nil)
 
 ;;
 ;; The printed representation of an object
 ;;
 
-(defview print-string (object t)
+(defview 👀print-string (object t)
   (lazy-html-view :title "Print" :priority 90
     (html
      (:div :class "inspector-text"
@@ -49,7 +49,7 @@
 ;; Methods directly runnable on an object
 ;;
 
-(defview operations (object t)
+(defview 👀operations (object t)
   (lazy-html-view :title "Operations" :priority 95
     (let ((m-groups (-<> object
                          find-applicable-methods

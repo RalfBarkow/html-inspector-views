@@ -18,7 +18,7 @@
 ;; Source code view
 ;;
 
-(defview source (object function)
+(defview 👀source (object function)
   (when-let ((code (source-code object)))
     (html-view :title "Source code" :priority 1
       (html (:pre (:code (esc code)))))))
@@ -36,7 +36,7 @@
 
 ;; Methods of a generic function
 
-(defview methods (fn generic-function)
+(defview 👀methods (fn generic-function)
   (list-view (c2mop:generic-function-methods fn)
              :title "Methods"
              :priority 3))
@@ -45,7 +45,7 @@
 ;; Callers
 ;;
 
-(defview callers (fn function)
+(defview 👀callers (fn function)
   (when-let (callers (find-callers fn))
     (-> callers
         (sort #'string< :key #'text-representation)
@@ -85,7 +85,7 @@
 
 ;; The generic function and its specializers
 
-(defview generic (method method)
+(defview 👀generic (method method)
   (lazy-html-view :title "Generic" :priority 2
     (html
      (:h4 (esc "Generic function"))
@@ -103,7 +103,7 @@
 
 ;; Source code
 
-(defview source (object method)
+(defview 👀source (object method)
   (when-let ((code (source-code object)))
     (html-view :title "Source code" :priority 1
       (html (:pre (:code (esc code)))))))
@@ -112,5 +112,5 @@
 ;; Thunks
 ;;
 
-(defview source (object thunk)
-  (source (html-inspector-views::fn object)))
+(defview 👀source (object thunk)
+  (👀source (html-inspector-views::fn object)))

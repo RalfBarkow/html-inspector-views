@@ -4,7 +4,7 @@
 
 (in-package #:html-inspector-views/standard)
 
-(defview representations (n integer)
+(defview 👀representations (n integer)
   (-> (key-value-table-view
        (thunk `(("Decimal" . ,(princ-to-string n))
                 ("Hex" . ,(format nil "#x~x" n))
@@ -14,7 +14,7 @@
                 ("Unix time" . ,(format nil "~a" (local-time:unix-to-timestamp n)))))
        :title "Representations" :priority 1)))
 
-(defview representations (q rational)
+(defview 👀representations (q rational)
   (-> (key-value-table-view
        (thunk `(("Fraction" . ,(princ-to-string q))
                 ("Float" . ,(format nil "~10$" q))))

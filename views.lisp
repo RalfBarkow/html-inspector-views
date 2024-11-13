@@ -117,19 +117,19 @@
 ;;
 
 ;; Items of a list, vector, or hash table
-(defview items (object t)
+(defview 👀items (object t)
   nil)
 
 ;; Description of a hash table
-(defview description (object t)
+(defview 👀description (object t)
   nil)
 
 ;; Representations of a number
-(defview representations (object t)
+(defview 👀representations (object t)
   nil)
 
 ;; Content of a pathname
-(defview content (object t)
+(defview 👀content (object t)
   nil)
 
 ;; Generic function for configuring the operations view

@@ -13,7 +13,7 @@
 (defvar *quicklisp* (make-instance 'quicklisp :pane-title "Quicklisp"))
 
 ;; Available releases, installed ones show a checkmark
-(defview releases (object (eql *quicklisp*))
+(defview 👀releases (object (eql *quicklisp*))
   (-> t
       ql-dist:provided-releases
       thunk
@@ -27,7 +27,7 @@
                       (alexandria:compose #'ql-dist:name #'ql-dist:dist)))))
 
 ;; Available systems, installed ones show a checkmark
-(defview systems (object (eql *quicklisp*))
+(defview 👀systems (object (eql *quicklisp*))
   (-> t
       ql-dist:provided-systems
       thunk
@@ -41,7 +41,7 @@
                       (alexandria:compose #'ql-dist:name #'ql-dist:dist)))))
 
 ;; Available distributions with their preference values
-(defview distributions (object (eql *quicklisp*))
+(defview 👀distributions (object (eql *quicklisp*))
   (-> (ql-dist:all-dists)
       thunk
       (multi-column-list-view
@@ -52,7 +52,7 @@
                       #'ql-dist:preference))))
 
 ;; Available updates
-(defview updates (object (eql *quicklisp*))
+(defview 👀updates (object (eql *quicklisp*))
   (when-let (updates
              (-<> (ql-dist:all-dists)
                   (mapcar #'available-update <>)
@@ -70,7 +70,7 @@
                     #'ql-dist:version))))
 
 ;; Local projects
-(defview local-projects (object (eql *quicklisp*))
+(defview 👀local-projects (object (eql *quicklisp*))
   (when-let (local (ql:list-local-projects))
     (-> local
         (sort #'string< :key #'pathname-name)
@@ -127,7 +127,7 @@
                               t)))))
 
 ;; Releases, in alphabetical order
-(defview releases (dist ql-dist:dist)
+(defview 👀releases (dist ql-dist:dist)
   (-> dist
       ql-dist:provided-releases
       copy-list
@@ -142,7 +142,7 @@
                       #'identity))))
 
 ;; Systems, in alphabetical order
-(defview systems (dist ql-dist:dist)
+(defview 👀systems (dist ql-dist:dist)
   (-> dist
       ql-dist:provided-systems
       copy-list
@@ -157,7 +157,7 @@
                       #'identity))))
 
 ;; The versions that are available locally
-(defview versions (dist ql-dist:dist)
+(defview 👀versions (dist ql-dist:dist)
   (when-let ((versions (available-versions dist)))
     (lazy-html-view :title "Versions" :priority 3
      (html
@@ -174,14 +174,14 @@
     (error (c) (declare (ignore c)) nil)))
 
 ;; Local files defining a distribution
-(defview files (dist ql-dist:dist)
+(defview 👀files (dist ql-dist:dist)
   (-> dist
       ql-dist:base-directory
       items
       (rename-view :title "Files" :priority 5)))
 
 ;; Update view if an update is available
-(defview update (dist ql-dist:dist)
+(defview 👀update (dist ql-dist:dist)
   (when (is-update? dist)
     (let ((current (current-version dist)))
       (multiple-value-bind (new updated removed)
@@ -245,7 +245,7 @@
                             t))))
 
 ;; The systems defined in the release
-(defview systems (release ql-dist:release)
+(defview 👀systems (release ql-dist:release)
   (-> release
       ql-dist:provided-systems
       thunk
@@ -254,7 +254,7 @@
 ;; System (.asd) files. For installed releases, make the list point
 ;; to the actual pathnames for easy browsing. And if there is only one
 ;; system file, show it immediately.
-(defview system-files (release ql-dist:release)
+(defview 👀system-files (release ql-dist:release)
   (when-let (sysfiles (ql-dist:system-files release))
     (if (ql-dist:installedp release)
         (if (= 1 (length sysfiles))
@@ -265,7 +265,7 @@
 (defun system-file-view (sysfile basedir)
   (-> sysfile
       (merge-pathnames basedir)
-      content
+      👀content
       (rename-view :title "System file" :priority 3)))
 
 (defun system-file-list-view (sysfiles basedir)
@@ -282,15 +282,15 @@
        (list-view :title "System files" :priority 3)))
 
 ;; For installed releases, show the top-level directory
-(defview files (release ql-dist:release)
+(defview 👀files (release ql-dist:release)
   (when (ql-dist:installedp release)
     (-> release
         ql-dist:base-directory
-        items
+        👀items
         (rename-view :title "Files" :priority 5))))
 
 ;; Other releases with the same name
-(defview homonyms (release ql-dist:release)
+(defview 👀homonyms (release ql-dist:release)
   (let ((releases (ql-dist::find-releases-named (ql-dist:name release))))
     (if (> (length releases) 1)
         (multi-column-list-view (thunk releases)
@@ -327,7 +327,7 @@
                             t))))
 
 ;; Dependency system as they are resolved by Quicklisp
-(defview dependencies (system ql-dist:system)
+(defview 👀dependencies (system ql-dist:system)
   (when-let (deps (ql-dist:required-systems system))
     (-<> deps
          (mapcar #'ql-dist:find-system <>)
@@ -335,7 +335,7 @@
          (list-view :title "Dependencies" :priority 1))))
 
 ;; Other systems with the same name
-(defview homonyms (system ql-dist:system)
+(defview 👀homonyms (system ql-dist:system)
   (let ((systems (ql-dist::find-systems-named (ql-dist:name system))))
     (if (> (length systems) 1)
         (multi-column-list-view (thunk systems)

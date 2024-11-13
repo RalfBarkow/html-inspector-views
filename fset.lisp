@@ -8,7 +8,7 @@
   (format nil "fset:bag :size ~a"
           (fset:size object)))
 
-(defview items (object fset:bag)
+(defview 👀items (object fset:bag)
   (unless (fset:empty? object)
     (list-view (thunk (fset:convert 'list object)) :title "Items" :priority 5)))
 
@@ -17,7 +17,7 @@
           (fset:size object)
           (fset:map-default object)))
 
-(defview items (object fset:map)
+(defview 👀items (object fset:map)
   (unless (fset:empty? object)
     (lazy-html-view :title "Items" :priority 5
       (html
@@ -35,14 +35,16 @@
   (format nil "fset:set :size ~a"
           (fset:size object)))
 
-(defview items (object fset:seq)
+(defview 👀items (object fset:seq)
   (unless (fset:empty? object)
-    (enumerated-list-view (thunk (fset:convert 'vector object)) :title "Items" :priority 5)))
+    (enumerated-list-view
+     (thunk (fset:convert 'vector object))
+     :title "Items" :priority 5)))
 
 (defmethod text-representation ((object fset:seq))
   (format nil "fset:seq :size ~a"
           (fset:size object)))
 
-(defview items (object fset:set)
+(defview 👀items (object fset:set)
   (unless (fset:empty? object)
     (list-view (thunk (fset:convert 'list object)) :title "Items" :priority 5)))

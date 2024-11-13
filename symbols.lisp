@@ -10,7 +10,7 @@
       (str:concat ":" (symbol-name symbol))
       (symbol-name symbol)))
 
-(defview components (object symbol)
+(defview 👀components (object symbol)
   (-> (key-value-table-view (thunk (symbol-components object))
                             :title "Components"
                             :priority 1)))

@@ -9,14 +9,14 @@
   (:import-from :arrows
    :-> :-<> :->> :-<>> :some-> :some->>)
   (:import-from :cl-who :esc :fmt :htm :str)
-  (:export #:print-string
-           #:representations
-           #:slots #:slot-names
-           #:error-message
-           #:source
-           #:symbols
-           #:use-list
-           #:content
+  (:export #:👀print-string
+           #:👀representations
+           #:👀slots #:slot-names
+           #:👀error-message
+           #:👀source
+           #:👀symbols
+           #:👀use-list
+           #:👀content
            #:file-content
            #:mime-type
            #:*image*

@@ -19,7 +19,7 @@
 ;; Source code view
 ;;
 
-(defview source (object class)
+(defview 👀source (object class)
   (when-let ((code (source-code object)))
     (html-view :title "Source code" :priority 1
       (html (:pre (:code (esc code)))))))
@@ -28,7 +28,7 @@
 ;; Slot view
 ;;
 
-(defview slots (class class)
+(defview 👀slots (class class)
   (when (and (c2mop:class-finalized-p class)
              (c2mop:class-slots class))
     (-> class
@@ -41,7 +41,7 @@
 ;; Superclasses and subclasses
 ;;
 
-(defview superclasses (class class)
+(defview 👀superclasses (class class)
   (when (c2mop:class-direct-superclasses class)
     (-<> class
          superclass-tree
@@ -56,7 +56,7 @@
   (cons class
         (mapcar #'superclass-tree (c2mop:class-direct-superclasses class))))
 
-(defview subclasses (class class)
+(defview 👀subclasses (class class)
   (when (c2mop:class-direct-subclasses class)
     (-<> class
          subclass-tree
@@ -82,7 +82,7 @@
 ;; Specializers
 ;;
 
-(defview specializing-methods (class class)
+(defview 👀specializing-methods (class class)
   (when-let (specializers (find-specializers class))
     (-> specializers
         (sort #'string< :key #'text-representation)
