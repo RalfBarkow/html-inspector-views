@@ -178,7 +178,7 @@
   (-> dist
       ql-dist:base-directory
       items
-      (rename-view :title "Files" :priority 5)))
+      (rename :title "Files" :priority 5)))
 
 ;; Update view if an update is available
 (defview 👀update (dist ql-dist:dist)
@@ -266,7 +266,7 @@
   (-> sysfile
       (merge-pathnames basedir)
       👀content
-      (rename-view :title "System file" :priority 3)))
+      (rename :title "System file" :priority 3)))
 
 (defun system-file-list-view (sysfiles basedir)
   (-<> sysfiles
@@ -287,7 +287,7 @@
     (-> release
         ql-dist:base-directory
         👀items
-        (rename-view :title "Files" :priority 5))))
+        (rename :title "Files" :priority 5))))
 
 ;; Other releases with the same name
 (defview 👀homonyms (release ql-dist:release)

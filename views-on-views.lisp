@@ -12,7 +12,7 @@
   (-> object
       view-method
       👀source
-      (rename-view :title "Source code" :priority 1)))
+      (rename :title "Source code" :priority 1)))
 
 ;;
 ;; The view itself
@@ -24,7 +24,7 @@
   ;; by an :around method.
   (-> (funcall (c2mop:method-generic-function (view-method object))
                (view-object object))
-      (rename-view :title "View" :priority 2)))
+      (rename :title "View" :priority 2)))
 
 ;;
 ;; HTML code

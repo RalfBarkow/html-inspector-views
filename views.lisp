@@ -65,7 +65,7 @@
 ;; Change the name and priority of a view
 ;;
 
-(defun rename-view (view &key title priority)
+(defun rename (view &key title priority)
   (when view
     (when title (setf (view-title view) title))
     (when priority (setf (view-priority view) priority))

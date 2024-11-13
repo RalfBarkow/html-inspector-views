@@ -49,8 +49,8 @@
          (cons nil <>)
          thunk
          tree-view
-         (rename-view :title "Superclasses"
-                      :priority 5))))
+         (rename :title "Superclasses"
+                 :priority 5))))
 
 (defun superclass-tree (class)
   (cons class
@@ -64,8 +64,8 @@
          (cons nil <>)
          thunk
          tree-view
-         (rename-view :title "Subclasses"
-                      :priority 6))))
+         (rename :title "Subclasses"
+                 :priority 6))))
 
 (defun subclass-tree (class)
   (cons class

@@ -23,8 +23,8 @@
          (cons nil <>)
          thunk
          tree-view
-         (rename-view :title "Dependencies"
-                      :priority 5))))
+         (rename :title "Dependencies"
+                 :priority 5))))
 
 (defview 👀dependency-graph (system asdf/system:system)
   (when (system-dependencies system)
@@ -125,8 +125,8 @@
          (cons nil <>)
          thunk
          tree-view
-         (rename-view :title "Dependees"
-                      :priority 7))))
+         (rename :title "Dependees"
+                 :priority 7))))
 
 (defview 👀dependee-graph (system asdf/system:system)
   (graphviz-view (thunk (dot-graph-from-edges (dependee-pairs system)))
@@ -156,8 +156,8 @@
   (-> system
       asdf:system-source-file
       👀content 
-      (rename-view :title "Source"
-                   :priority 1)))
+      (rename :title "Source"
+              :priority 1)))
 
 ;;
 ;; Files view (directory containing the ASD file)
@@ -169,8 +169,8 @@
          pathname-directory
          (make-pathname :directory <>)
          👀items
-         (rename-view :title "Files"
-                      :priority 2))))
+         (rename :title "Files"
+                 :priority 2))))
 
 ;;
 ;; Plan view
@@ -186,7 +186,7 @@
        :inspect-items :by-column)))
 
 (defview 👀plan (system asdf/system:system)
-  (rename-view
+  (rename
    (handler-case (-<> system
                    (asdf:make-plan nil 'asdf:load-op <>)
                    actions)
@@ -212,5 +212,5 @@
   (when-let (pathname (slot-value file 'asdf::absolute-pathname))
     (-> pathname
         👀content
-        (rename-view :title "Source"
-                     :priority 1))))
+        (rename :title "Source"
+                :priority 1))))

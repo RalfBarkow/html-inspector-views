@@ -17,8 +17,8 @@
                                                     (not (macro-function (car s)))))
                                  package))
     (-> (symbol-value-view function-symbols #'symbol-function)
-        (rename-view :title "Functions"
-                     :priority 1))))
+        (rename :title "Functions"
+                :priority 1))))
 
 (defview 👀macros (package package)
   (when-let (macro-symbols
@@ -27,8 +27,8 @@
                                  package))
     (when macro-symbols
       (-> (symbol-value-view macro-symbols #'symbol-function)
-          (rename-view :title "Macros"
-                       :priority 2)))))
+          (rename :title "Macros"
+                  :priority 2)))))
 
 (defview 👀classes (package package)
   (when-let (class-symbols
@@ -36,24 +36,24 @@
                                  package))
     (-> (symbol-value-view class-symbols
                            #'(lambda (s) (find-class s nil)))
-        (rename-view :title "Classes"
-                     :priority 3))))
+        (rename :title "Classes"
+                :priority 3))))
 
 (defview 👀values (package package)
   (when-let (value-symbols
              (symbols-satisfying #'(lambda (s) (boundp (car s)))
                                  package))
     (-> (symbol-value-view value-symbols #'symbol-value)
-        (rename-view :title "Values"
-                     :priority 4))))
+        (rename :title "Values"
+                :priority 4))))
 
 (defview 👀plists (package package)
   (when-let (plist-symbols
              (symbols-satisfying #'(lambda (s) (symbol-plist (car s)))
                                  package))
     (-> (symbol-value-view plist-symbols #'symbol-plist)
-        (rename-view :title "Plists"
-                     :priority 5))))
+        (rename :title "Plists"
+                :priority 5))))
 
 (defun symbols-satisfying (predicate package)
   (remove-if-not predicate
@@ -100,8 +100,8 @@
                                  package))
     (-> (symbol-value-view unbound-symbols
                            #'(lambda (_) (declare (ignore _)) ""))
-        (rename-view :title "Unbound"
-                     :priority 6))))
+        (rename :title "Unbound"
+                :priority 6))))
 
 ;;
 ;; The package's use-list
@@ -137,4 +137,4 @@
            pathname-directory
            (make-pathname :directory <>)
            👀items
-           (rename-view :title "Files" :priority 9)))))
+           (rename :title "Files" :priority 9)))))
