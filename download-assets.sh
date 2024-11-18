@@ -11,6 +11,8 @@ wget https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-html.min
 # https://highlightjs.org / https://github.com/highlightjs/highlight.js
 wget https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js \
      -O ./assets/html-inspector-views/js/highlight.min.js
+wget https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/lisp.min.js \
+     -O ./assets/html-inspector-views/js/highlight-lisp.min.js
 wget https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/default.min.css  \
      -O ./assets/html-inspector-views/css/hljs-default.min.css
 

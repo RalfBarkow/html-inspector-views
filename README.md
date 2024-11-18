@@ -35,6 +35,7 @@ are from the [js-beautify](https://github.com/beautifier/js-beautify) project an
 
 The files
  - `assets/html-inspector-views/js/highlight.min.js`
+ - `assets/html-inspector-views/js/highlight-lisp.min.js`
  - `assets/html-inspector-views/css/hljs-default.min.css`
 are from the [highlight.js](https://github.com/highlightjs/highlight.js) project and covered by a [BSD 3-clause license](https://github.com/highlightjs/highlight.js/blob/main/LICENSE).
 
