@@ -113,6 +113,21 @@
       (:html-code (esc (eval-thunk html-string-or-thunk))))))
 
 ;;
+;; Lisp code views
+;;
+
+(defun lisp-code-view (lisp-string-or-thunk &key title priority)
+  (lazy-html-view :title title :priority priority
+    (include-js "/html-inspector-views/js/highlight.min.js")
+    (include-js "/html-inspector-views/js/highlight-lisp.min.js")
+    (include-css "/html-inspector-views/css/hljs-default.min.css")
+    (include-js "/html-inspector-views/js/highlight-code-elements.js")
+    (include-script "highlightLispCodeElements(window.currentInspectorView)")
+    ;; (include-script "hljs.highlightAll();")
+    (html
+      (:pre (:code :class "language-lisp" (esc (eval-thunk lisp-string-or-thunk)))))))
+
+;;
 ;; Graphviz views
 ;;
 
