@@ -104,29 +104,39 @@
 
 (defun html-code-view (html-string-or-thunk &key title priority)
   (lazy-html-view :title title :priority priority
-    (include-js "/html-inspector-views/js/beautify-html.min.js")
-    (include-js "/html-inspector-views/js/beautify-html-code-elements.js")
-    (include-js "/html-inspector-views/js/highlight.min.js")
-    (include-css "/html-inspector-views/css/hljs-default.min.css")
-    (include-script "processHtmlCodeElements(window.currentInspectorView)")
-    (html
-      (:html-code (esc (eval-thunk html-string-or-thunk))))))
+    (include-html-beautify-assets)
+    (html-snippet html-string-or-thunk)))
+
+(defun include-html-beautify-assets ()
+  (include-js "/html-inspector-views/js/beautify-html.min.js")
+  (include-js "/html-inspector-views/js/beautify-html-code-elements.js")
+  (include-js "/html-inspector-views/js/highlight.min.js")
+  (include-css "/html-inspector-views/css/hljs.css")
+  (include-script "processHtmlCodeElements(window.currentInspectorView)"))
+
+(defun html-snippet (string-or-thunk)
+  (html
+    (:html-code (esc (eval-thunk string-or-thunk)))))
 
 ;;
 ;; Lisp code views
 ;;
 
-(defun lisp-code-view (lisp-string-or-thunk &key title priority)
+(defun lisp-code-view (string-or-thunk &key title priority)
   (lazy-html-view :title title :priority priority
-    (include-js "/html-inspector-views/js/highlight.min.js")
-    (include-js "/html-inspector-views/js/highlight-lisp.min.js")
-    (include-css "/html-inspector-views/css/hljs-default.min.css")
-    (include-js "/html-inspector-views/js/highlight-code-elements.js")
-    (include-script "highlightLispCodeElements(window.currentInspectorView)")
-    ;; (include-script "hljs.highlightAll();")
-    (html
-      (:pre (:code :class "language-lisp" (esc (eval-thunk lisp-string-or-thunk)))))))
+    (include-lisp-highlight-assets)
+    (lisp-snippet string-or-thunk)))
 
+(defun include-lisp-highlight-assets ()
+  (include-js "/html-inspector-views/js/highlight.min.js")
+  (include-js "/html-inspector-views/js/highlight-lisp.min.js")
+  (include-css "/html-inspector-views/css/hljs.css")
+  (include-js "/html-inspector-views/js/highlight-code-elements.js")
+  (include-script "highlightLispCodeElements(window.currentInspectorView)"))
+
+(defun lisp-snippet (string-or-thunk)
+  (html
+    (:pre (:code :class "language-lisp" (esc (eval-thunk string-or-thunk))))))
 ;;
 ;; Graphviz views
 ;;

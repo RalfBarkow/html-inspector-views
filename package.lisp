@@ -35,5 +35,7 @@
            #:enumerated-list-view
            #:multi-column-list-view
            #:key-value-table-view
-           #:html-code-view #:lisp-code-view
+           #:lisp-code-view #:html-code-view
+           #:include-lisp-highlight-assets #:include-html-beautify-assets
+           #:lisp-snippet #:html-snippet
            #:graphviz-view #:dot-string))
