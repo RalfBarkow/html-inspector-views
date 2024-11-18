@@ -111,14 +111,23 @@ becomes the HTML element's id.")
   (funcall *get-input-fn* html-id))
 
 ;;
+;; Add an asset unless it's already in place
+;;
+
+(defun add-asset (asset)
+  (unless (member asset (accumulator-assets *view-accumulator*)
+                  :test #'equal)
+    (push asset (accumulator-assets *view-accumulator*))))
+
+;;
 ;; Add JavaScript and CSS assets, to be loaded before the view is rendered
 ;;
 
 (defun include-js (url)
-  (push (cons :js url) (accumulator-assets *view-accumulator*)))
+  (add-asset (cons :js url)))
 
 (defun include-css (url)
-  (push (cons :css url) (accumulator-assets *view-accumulator*)))
+  (add-asset (cons :css url)))
 
 ;;
 ;; Add a script asset, which will be run each time a view is
@@ -128,4 +137,4 @@ becomes the HTML element's id.")
 ;;
 
 (defun include-script (js-code)
-  (push (cons :script js-code) (accumulator-assets *view-accumulator*)))
+  (add-asset (cons :script js-code)))
