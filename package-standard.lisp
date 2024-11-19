@@ -17,7 +17,7 @@
            #:👀symbols
            #:👀use-list
            #:👀content
-           #:file-content
+           #:file-content-view
            #:mime-type
            #:*image*
            #+quicklisp #:*quicklisp*))

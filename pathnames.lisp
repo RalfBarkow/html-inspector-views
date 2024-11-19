@@ -111,7 +111,7 @@
 (defview 👀content (object pathname)
   (when (and (pathname-name object)        ; test for file
              (uiop:file-exists-p object))  ; test for existence
-    (file-content (-> object
+    (file-content-view (-> object
                       pathname-type
                       str:upcase
                       alexandria:make-keyword)
@@ -119,24 +119,24 @@
 
 ;; Dispatch by pathname-type
 
-(defgeneric file-content (type pathname))
+(defgeneric file-content-view (type pathname))
 
-(defmethod file-content ((type t) pathname)
+(defmethod file-content-view ((type t) pathname)
   nil)
 
-(defmethod file-content ((type (eql :nil)) pathname)
+(defmethod file-content-view ((type (eql :nil)) pathname)
   nil)
 
-(defmethod file-content ((type (eql :jpg)) pathname)
+(defmethod file-content-view ((type (eql :jpg)) pathname)
   (image-view pathname))
 
-(defmethod file-content ((type (eql :jpeg)) pathname)
+(defmethod file-content-view ((type (eql :jpeg)) pathname)
   (image-view pathname))
 
-(defmethod file-content ((type (eql :png)) pathname)
+(defmethod file-content-view ((type (eql :png)) pathname)
   (image-view pathname))
 
-(defmethod file-content ((type (eql :gif)) pathname)
+(defmethod file-content-view ((type (eql :gif)) pathname)
   (image-view pathname))
 
 ;; Images are rendered directly by the browser
