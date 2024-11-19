@@ -177,7 +177,7 @@
 (defview 👀files (dist ql-dist:dist)
   (-> dist
       ql-dist:base-directory
-      items
+      👀items
       (rename :title "Files" :priority 5)))
 
 ;; Update view if an update is available

@@ -190,7 +190,7 @@
    (handler-case (-<> system
                    (asdf:make-plan nil 'asdf:load-op <>)
                    👀actions)
-     (asdf:system-definition-error (e) (error-message e)))
+     (asdf:system-definition-error (e) (👀error-message e)))
    :title "Plan" :priority 5))
 
 
