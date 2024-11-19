@@ -137,6 +137,7 @@
 (defun lisp-snippet (string-or-thunk)
   (html
     (:pre (:code :class "language-lisp" (esc (eval-thunk string-or-thunk))))))
+
 ;;
 ;; Graphviz views
 ;;
@@ -153,3 +154,15 @@
 (defgeneric dot-string (object)
   (:method ((object string))
     object))
+
+;;
+;; Encode/decode in base32 (used in inspect- references)
+;;
+
+(defun encode-base32 (plain-string)
+  (cl-base32:bytes-to-base32
+   (flexi-streams:string-to-octets plain-string :external-format :utf-8)))
+
+(defun decode-base32 (base32-string)
+  (flexi-streams:octets-to-string (base32:base32-to-bytes base32-string)
+                                  :external-format :utf-8))

@@ -38,4 +38,5 @@
            #:lisp-code-view #:html-code-view
            #:include-lisp-highlight-assets #:include-html-beautify-assets
            #:lisp-snippet #:html-snippet
-           #:graphviz-view #:dot-string))
+           #:graphviz-view #:dot-string
+           #:encode-base32 #:decode-base32))

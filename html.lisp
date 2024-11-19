@@ -60,13 +60,16 @@ becomes the HTML element's id.")
 ;; Generate object references and embedding HTML
 ;;
 
-(defun html-id (prefix object)
-  (let ((html-id (symbol-name (gensym prefix))))
+(defun html-id (prefix object &key (select nil))
+  (let* ((base-html-id (symbol-name (gensym prefix)))
+         (html-id (if select
+                      (concatenate 'string base-html-id "-" (encode-base32 select))
+                      base-html-id)))
     (push (cons html-id object) (accumulator-references *view-accumulator*))
     html-id))
 
-(defun inspect-id (object)
-  (html-id "inspect-" object))
+(defun inspect-id (object &key (select nil))
+  (html-id "inspect-" object :select select))
 
 (defun action-id (thunk)
   (html-id "action-" thunk))
@@ -77,8 +80,8 @@ becomes the HTML element's id.")
 (defun input-id ()
   (symbol-name (gensym "input-")))
 
-(defun object-ref (object &key (display nil display?) (highlight nil))
-  (let ((html-id (inspect-id object)))
+(defun object-ref (object &key (display nil display?) (highlight nil) (select nil))
+  (let ((html-id (inspect-id object :select select)))
     (html
       (:span :class (if highlight
                         "inspector-inspect inspector-highlight"

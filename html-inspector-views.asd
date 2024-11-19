@@ -9,7 +9,9 @@
   :version "0.0.1"
   :homepage "https://codeberg.org/html-inspector-views/"
   :serial t
-  :depends-on (#:cl-who)
+  :depends-on (#:cl-who
+               #:cl-base32
+               #:flexi-streams)
   :components ((:file "package")
                (:file "thunks")
                (:file "html")
