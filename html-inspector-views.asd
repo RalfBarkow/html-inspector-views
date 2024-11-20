@@ -35,6 +35,7 @@
                #:fset
                #:local-time
                #:s-graphviz
+               #:eclector-concrete-syntax-tree
                #:str
                #:swank
                #:trivial-clipboard

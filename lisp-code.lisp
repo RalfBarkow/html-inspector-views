@@ -1,0 +1,223 @@
+;;;; Views for Lisp source code
+;;
+;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
+
+(in-package #:html-inspector-views/standard)
+
+;;
+;; Eclector interface
+;;
+;; The concrete-syntax-tree variant of Eclector does most of what we need.
+;; We extend the client with a slot that stores the current package,
+;; which is updated with every "in-package" form found at the top level.
+;; This is a decent heuristic for assigning packages to symbols, but
+;; it is not perfect. Lisp code can change *package* in many ways that are
+;; not detectable by static code analysis.
+;;
+
+(defclass client (eclector.concrete-syntax-tree::cst-client)
+  ((current-package :initform (find-package "CL-USER") :accessor current-package)))
+
+(defmethod eclector.reader:state-value ((client client) (aspect (eql '*package*)))
+  (current-package client))
+
+(defmethod eclector.parse-result:make-expression-result
+    ((client client) expression children source)
+  (when (and (consp expression)
+             (consp (cdr expression))
+             (null (cddr expression))
+             (eq (car expression) 'cl:in-package))
+    (let ((package-name (cadr expression)))
+      (setf (current-package client) (find-package package-name))))
+  (call-next-method))
+
+;; A view on concrete syntax trees for use in development.
+
+(defview 👀items (cst cst:cons-cst)
+  (-> (loop for item = cst then (cst:rest item)
+            while (cst:consp item)
+            collect (cst:first item))
+    (multi-column-list-view :title "Items" :priority 1
+                            :columns '("Source" "Raw")
+                            :display (list #'cst:source #'cst:raw))))
+
+;;
+;; Class holding the source code and the concrete syntax tree
+;;
+
+(defclass lisp-code ()
+  ((source :reader source :initarg :source)
+   (concrete-syntax-tree :reader concrete-syntax-tree :initform nil)))
+
+(defgeneric parse-lisp-code (input))
+
+(defmethod parse-lisp-code ((input pathname))
+  (parse-lisp-code (alexandria:read-file-into-string input)))
+
+(defmethod parse-lisp-code ((input string))
+  (let* ((client (make-instance 'client))
+         (code (make-instance 'lisp-code
+                              :source input))
+         (eclector.reader:*client* client))
+    (with-input-from-string (input (source code))
+      (setf (slot-value code 'concrete-syntax-tree)
+            (loop for top-level-form = (restart-case (eclector.parse-result:read
+                                                      client input nil '#1=#.(make-symbol "EOF"))
+                                         (continue ()
+                                           :report "Skip the top-level form"
+                                           nil))
+                  until (eq top-level-form '#1#)
+                  collect top-level-form))
+      code)))
+
+(defview 👀source (code lisp-code)
+  (-> code
+    source
+    (lisp-code-view :title "Source" :priority 1)))
+
+(defview 👀read (code lisp-code)
+  (-> code
+    concrete-syntax-tree
+    👀items
+    (rename :title "CST" :priority 3)))
+
+(defview 👀render (code lisp-code)
+  (lazy-html-view :title "Rendered" :priority 5
+    (render-as-html code)))
+
+;;
+;; Render code as HTML with syntax highlighting and embedded links
+;;
+
+(defun render-as-html (code &optional highlight-offset)
+  (with-slots (source concrete-syntax-tree) code
+    (html
+      (:pre
+       (:code
+        (let ((position 0))
+          (dolist (toplevel-cst concrete-syntax-tree)
+            (destructuring-bind (start . end) (cst:source toplevel-cst)
+              (esc (str:substring position start source))
+              (let ((highlight? (and highlight-offset
+                                     (>= highlight-offset start)
+                                     (< highlight-offset end)
+                                     t)))
+                (html
+                  (:lisp-toplevel :higlight highlight?)
+                  (setf position (render-cst toplevel-cst source start))))
+              (assert (eql position end))))
+          (esc (str:substring position nil source))))))))
+
+;; render-cst takes the source position up to which the code has
+;; already been rendered, and returns the position up to which it
+;; has progressed. Before rendering any part of the cst, the
+;; text up to its start is rendered without annotations. That takes
+;; care of whitespace and comments, but also source elements without
+;; a source reference, such as quotes.
+
+(defgeneric render-cst (cst source position))
+
+(defmethod render-cst ((cst cst:cst) source position)
+  (error "Unhandled CST subclass: ~a" cst))
+
+(defmethod render-cst ((cst cst:cons-cst) source position)
+  (destructuring-bind (start . end) (cst:source cst)
+    (html (esc (str:substring position start source)))
+    (let ((position start))
+      (loop for item = cst then (cst:rest item)
+            while (cst:consp item)
+            do (setf position
+                     (render-cst (cst:first item) source position)))
+      (html (esc (str:substring position end source))))
+    end))
+
+(defmethod render-cst ((cst cst:atom-cst) source position)
+  (if (cst:source cst)
+    (destructuring-bind (start . end) (cst:source cst)
+      (when position
+        (html (esc (str:substring position start source))))
+      (let ((raw (cst:raw cst))
+            (text (str:substring start end source)))
+        (render-atom raw text))
+      end)
+    ;; An atom-cst without source reference occurs e.g. for a a
+    ;; quoting apostrophe. We ignore it and return the current
+    ;; position, to ensure that the next render-cst call outputs the
+    ;; missing text.
+    position))
+
+(defgeneric render-atom (atom text))
+
+(defmethod render-atom ((atom t) text)
+  (html (esc text)))
+
+(defmethod render-atom ((atom symbol) text)
+  (let ((package (symbol-package atom)))
+    (cond
+      ((null package)
+       (html
+         (:lisp-uninterned-symbol :name (symbol-name atom) (esc text))))
+      ((eq package (find-package "KEYWORD"))
+       (html
+         (:lisp-keyword :name (symbol-name atom) (esc text))))
+      (t 
+       (html
+         (:lisp-symbol :package (package-name package) :name (symbol-name atom)
+                       (esc text)))))))
+
+(defmethod render-atom ((atom number) text)
+  (html
+    (:lisp-number (esc text))))
+
+(defmethod render-atom ((atom string) text)
+  (html
+    (:lisp-string (esc text))))
+
+(defmethod render-atom ((atom array) text)
+  (html
+    (:lisp-array (esc text))))
+
+(defmethod render-atom ((atom character) text)
+  (html
+    (:lisp-character (esc text))))
+
+(defmethod render-atom ((atom pathname) text)
+  (html
+    (:lisp-pathname (esc text))))
+
+;;
+;; Future source view
+;;
+
+(defview 👀source-next (object function)
+  (source-next object))
+
+(defview 👀source-next (object method)
+  (source-next object))
+
+(defview 👀source-next (object class)
+  (source-next object))
+
+;; (defview 👀source-next (object package)
+;;   (source-next object))
+
+(defun source-next (object)
+  (multiple-value-bind (pathname offset)
+      (source-code-location object)
+    (when pathname
+      (lazy-html-view :title "Source code+" :priority 2
+        (-> pathname
+          parse-lisp-code
+          (render-as-html offset))))))
+
+;;
+;; Playground
+;;
+
+;; (kh:inspect (parse-lisp-code #P"~/common-lisp/kh-devenv/kh-devenv.lisp"))
+
+;; (kh:inspect (parse-lisp-code (source-code-location #'fset:empty-set)))
+
+;; (kh:inspect (parse-lisp-code "(process #2a((1 2 3) (4 5 6)) #(1 2 3))"))
+
+
