@@ -160,7 +160,12 @@
       ((eq package (find-package "KEYWORD"))
        (html
          (:lisp-keyword :name (symbol-name atom) (esc text))))
-      (t 
+      ((eq package (find-package "COMMON-LISP"))
+       (let ((url (str:concat "http://l1sp.org/cl/" (str:downcase (symbol-name atom)))))
+         (html
+           (:lisp-symbol :package "CL" :name (symbol-name atom)
+                         (:a :target "_blank" :href url (esc text))))))
+      (t
        (html
          (:lisp-symbol :package (package-name package) :name (symbol-name atom)
                        (esc text)))))))
