@@ -102,9 +102,11 @@
                                      (>= highlight-offset start)
                                      (< highlight-offset end)
                                      t)))
+                (when highlight? (format t "Highlight attr: ~A~%" highlight?))
                 (html
-                  (:lisp-toplevel :higlight highlight?)
-                  (setf position (render-cst toplevel-cst source start))))
+                  (:lisp-toplevel :highlight highlight?
+                                  (setf position
+                                        (render-cst toplevel-cst source start)))))
               (assert (eql position end))))
           (esc (str:substring position nil source))))))))
 
