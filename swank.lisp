@@ -18,9 +18,9 @@
 (defun source-code-location (object)
   (let ((location
           (-> object
-              swank-backend:find-source-location)))
+            swank-backend:find-source-location)))
     (cond ((equal (car location) :location)
-           (values (->> location cdr (assoc :file) cadr)
+           (values (->> location cdr (assoc :file) cadr uiop/pathname:ensure-pathname)
                    (->> location cdr (assoc :position) cadr)))
           (t (values nil nil)))))
 
