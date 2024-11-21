@@ -102,7 +102,6 @@
                                      (>= highlight-offset start)
                                      (< highlight-offset end)
                                      t)))
-                (when highlight? (format t "Highlight attr: ~A~%" highlight?))
                 (html
                   (:lisp-toplevel :highlight highlight?
                                   (setf position
@@ -169,7 +168,9 @@
                          (:a :target "_blank" :href url (esc text))))))
       (t
        (html
-         (:lisp-symbol :package (package-name package) :name (symbol-name atom)
+         (:lisp-symbol :package (package-name package)
+                       :name (symbol-name atom)
+                       :id (eval-id (thunk (symbol-refs atom)))
                        (esc text)))))))
 
 (defmethod render-atom ((atom number) text)
@@ -191,6 +192,69 @@
 (defmethod render-atom ((atom pathname) text)
   (html
     (:lisp-pathname (esc text))))
+
+;;
+;; Get the object that a symbol refers to. If there are several such
+;; objects, return a reference object that groups them together.
+;;
+
+(defclass symbol-refs ()
+  ((symbol :initarg :symbol)
+   (refs :initarg :refs)))
+
+(defun symbol-refs (symbol)
+  (let ((refs '()))
+    (when (fboundp symbol)
+      (push (cons :function (symbol-function symbol)) refs))
+    (when (boundp symbol)
+      (push (cons :value (symbol-value symbol)) refs))
+    (when-let (class (find-class symbol nil))
+      (push (cons :class class) refs))
+    (when-let (plist (symbol-plist symbol))
+      (push (cons :plist plist) refs))
+    (if (eql 1 (length refs))
+        (cdar refs)
+        (make-instance 'symbol-refs :symbol symbol :refs (reverse refs)))))
+
+(defmethod text-representation ((refs symbol-refs))
+  (-> refs
+    (slot-value 'symbol)
+    symbol-name
+    str:downcase))
+
+(defview 👀references (refs symbol-refs)
+  (with-slots (refs) refs
+    (multi-column-list-view refs
+                            :title "References" :priority 1
+                            :columns '("Type" "Object")
+                            :display (list #'(lambda (r) (symbol-name (car r))) #'cdr)
+                            :inspect-items :by-column)))
+
+(defview 👀function (refs symbol-refs)
+  (with-slots (refs) refs
+    (when-let (pair (assoc :function refs))
+      (-> pair
+        cdr
+        👀source
+        (rename :title "Function" :priority 5)))))
+
+(defview 👀class (refs symbol-refs)
+  (with-slots (refs) refs
+    (when-let (pair (assoc :class refs))
+      (-> pair
+        cdr
+        👀source
+        (rename :title "Class" :priority 6)))))
+
+(defview 👀plist (refs symbol-refs)
+  (with-slots (refs) refs
+    (when-let (pair (assoc :plist refs))
+      (-<> pair
+        cdr
+        (loop for (p v) on <> by #'cddr collect (cons p v))
+        (multi-column-list-view :title "Plist" :priority 7
+                                :columns '("Property" "Value")
+                                :display (list #'car #'cdr))))))
 
 ;;
 ;; Future source view
