@@ -213,18 +213,8 @@
       (source-code-location object)
     (when pathname
       (lazy-html-view :title "Source code+" :priority 2
+        (include-js "/html-inspector-views/js/scroll-into-view.js")
+        (include-script "scrollHighlightIntoView(window.currentInspectorView)")
         (-> pathname
           parse-lisp-code
           (render-as-html offset))))))
-
-;;
-;; Playground
-;;
-
-;; (kh:inspect (parse-lisp-code #P"~/common-lisp/kh-devenv/kh-devenv.lisp"))
-
-;; (kh:inspect (parse-lisp-code (source-code-location #'fset:empty-set)))
-
-;; (kh:inspect (parse-lisp-code "(process #2a((1 2 3) (4 5 6)) #(1 2 3))"))
-
-
