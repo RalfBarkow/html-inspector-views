@@ -13,7 +13,7 @@
            #:view-object #:view-method #:view-title #:view-priority
            #:view-html #:view-references #:view-assets #:view-create-html
            #:all-views
-           #:rename
+           #:rename #:priority
            #:defview
            #:👀items
            #:👀description

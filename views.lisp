@@ -71,6 +71,11 @@
     (when priority (setf (view-priority view) priority))
     view))
 
+(defun priority (view priority)
+  (when view
+    (setf (view-priority view) priority)
+    view))
+
 ;;
 ;; List of registered view functions
 ;;
