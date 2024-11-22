@@ -8,6 +8,7 @@
 ;; Eclector interface
 ;;
 ;; The concrete-syntax-tree variant of Eclector does most of what we need.
+;;
 ;; We extend the client with a slot that stores the current package,
 ;; which is updated with every "in-package" form found at the top level.
 ;; This is a decent heuristic for assigning packages to symbols, but
@@ -30,6 +31,37 @@
     (let ((package-name (cadr expression)))
       (setf (current-package client) (find-package package-name))))
   (call-next-method))
+
+;; The standard client interns symbols as it encounters them. This is undesirable
+;; in general because a code view shouldn't modify packages. But it also fails
+;; for packages that are locked. We thus replace the symbol generation code
+;; in such a way that non-existing symbols are replaced by a symbol-proxy
+;; object that stores symbol name and package name.
+
+(defclass symbol-proxy ()
+  ((name :initarg :name)
+   (package-name :initarg :package-name)))
+
+(defmethod eclector.reader:interpret-symbol
+    ((client client) input-stream (package-indicator t) symbol-name internp)
+  (let* ((package (case package-indicator
+                    (:current (current-package client))
+                    (:keyword (find-package "KEYWORD"))
+                    (t        (find-package package-indicator)))))
+    (multiple-value-bind (symbol status)
+        (find-symbol symbol-name package)
+      (if status
+          symbol
+          (make-instance 'symbol-proxy
+                         :name symbol-name
+                         :package-name (package-name package))))))
+
+;; A nil value for package-indicator stands for uninterned symbols.
+
+(defmethod eclector.reader:interpret-symbol
+    ((client client) input-stream (package-indicator null) symbol-name internp)
+  (declare (ignore client input-stream internp))
+  (make-symbol symbol-name))
 
 ;; A view on concrete syntax trees for use in development.
 
@@ -172,6 +204,13 @@
                        :name (symbol-name atom)
                        :id (eval-id (thunk (symbol-refs atom)))
                        (esc text)))))))
+
+(defmethod render-atom ((atom symbol-proxy) text)
+  (with-slots (name package-name) atom
+    (html
+      (:lisp-symbol :package package-name
+                    :name name
+                    (esc text)))))
 
 (defmethod render-atom ((atom number) text)
   (html
