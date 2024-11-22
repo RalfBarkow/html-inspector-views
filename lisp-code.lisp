@@ -93,15 +93,17 @@
          (eof-value (make-symbol "EOF")))
     (with-input-from-string (input (source code))
       (setf (slot-value code 'concrete-syntax-tree)
-            (loop for top-level-form = (restart-case (eclector.parse-result:read
-                                                      client input
-                                                      nil eof-value)
-                                         (continue ()
-                                           :report "Skip the top-level form"
-                                           nil))
-                  until (eq top-level-form eof-value)
-                  when top-level-form collect it))
+            (loop for toplevel-form = (read-with-recovery client input eof-value)
+                  until (eq toplevel-form eof-value)
+                  collect toplevel-form))
       code)))
+
+(defun read-with-recovery (client input eof-value)
+  (handler-bind
+      ((reader-error #'(lambda (c)
+                         (declare (ignore c))
+                         (invoke-restart 'eclector.reader:recover))))
+    (eclector.parse-result:read client input nil eof-value)))
 
 (defview 👀source (code lisp-code)
   (-> code
@@ -133,8 +135,8 @@
       (:pre
        (:code
         (let ((position 0))
-          (dolist (top-level-cst concrete-syntax-tree)
-            (destructuring-bind (start . end) (cst:source top-level-cst)
+          (dolist (toplevel-cst concrete-syntax-tree)
+            (destructuring-bind (start . end) (cst:source toplevel-cst)
               (esc (str:substring position start source))
               (let ((highlight? (and highlight-at-offset
                                      (>= highlight-at-offset start)
@@ -143,13 +145,13 @@
                 (html
                   (:lisp-toplevel :highlight highlight?
                                   (setf position
-                                        (render-top-level-cst top-level-cst source start)))))
+                                        (render-toplevel-cst toplevel-cst source start)))))
               (assert (eql position end))))
           (esc (str:substring position nil source))))))))
 
 ;; Handle (in-package ...) as a special case, linking the package
 ;; name to the package.
-(defun render-top-level-cst (cst source position)
+(defun render-toplevel-cst (cst source position)
   (if (eq (-> cst cst:first cst:raw) 'in-package)
       (destructuring-bind (start . end) (cst:source cst)
         (html (esc (str:substring position start source)))
