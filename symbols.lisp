@@ -5,10 +5,12 @@
 (in-package #:html-inspector-views/standard)
 
 (defmethod text-representation ((symbol symbol))
-  (if (string= (-> symbol symbol-package package-name)
-               "KEYWORD")
-      (str:concat ":" (symbol-name symbol))
-      (symbol-name symbol)))
+  (if-let (package (-> symbol symbol-package))
+    (if (string= (-> package package-name)
+                 "KEYWORD")
+        (str:concat ":" (symbol-name symbol))
+        (symbol-name symbol))
+    (str:concat "#:" (symbol-name symbol))))
 
 (defview 👀components (object symbol)
   (-> (key-value-table-view (thunk (symbol-components object))
