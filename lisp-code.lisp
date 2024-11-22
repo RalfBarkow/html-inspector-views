@@ -88,18 +88,19 @@
 
 (defmethod parse-lisp-code ((input string))
   (let* ((client (make-instance 'client))
-         (code (make-instance 'lisp-code
-                              :source input))
-         (eclector.reader:*client* client))
+         (code (make-instance 'lisp-code :source input))
+         (eclector.reader:*client* client)
+         (eof-value (make-symbol "EOF")))
     (with-input-from-string (input (source code))
       (setf (slot-value code 'concrete-syntax-tree)
             (loop for top-level-form = (restart-case (eclector.parse-result:read
-                                                      client input nil '#1=#.(make-symbol "EOF"))
+                                                      client input
+                                                      nil eof-value)
                                          (continue ()
                                            :report "Skip the top-level form"
                                            nil))
-                  until (eq top-level-form '#1#)
-                  collect top-level-form))
+                  until (eq top-level-form eof-value)
+                  when top-level-form collect it))
       code)))
 
 (defview 👀source (code lisp-code)
@@ -121,25 +122,46 @@
 ;; Render code as HTML with syntax highlighting and embedded links
 ;;
 
-(defun render-as-html (code &optional highlight-offset)
+(defun render-as-html (code &key highlight-at-offset debug)
   (with-slots (source concrete-syntax-tree) code
+    (when debug
+      (html
+        (object-ref concrete-syntax-tree
+                    :display #'(lambda (_) (declare (ignore _)) "Concrete syntax tree"))
+        (:hr)))
     (html
       (:pre
        (:code
         (let ((position 0))
-          (dolist (toplevel-cst concrete-syntax-tree)
-            (destructuring-bind (start . end) (cst:source toplevel-cst)
+          (dolist (top-level-cst concrete-syntax-tree)
+            (destructuring-bind (start . end) (cst:source top-level-cst)
               (esc (str:substring position start source))
-              (let ((highlight? (and highlight-offset
-                                     (>= highlight-offset start)
-                                     (< highlight-offset end)
+              (let ((highlight? (and highlight-at-offset
+                                     (>= highlight-at-offset start)
+                                     (< highlight-at-offset end)
                                      t)))
                 (html
                   (:lisp-toplevel :highlight highlight?
                                   (setf position
-                                        (render-cst toplevel-cst source start)))))
+                                        (render-top-level-cst top-level-cst source start)))))
               (assert (eql position end))))
           (esc (str:substring position nil source))))))))
+
+;; Handle (in-package ...) as a special case, linking the package
+;; name to the package.
+(defun render-top-level-cst (cst source position)
+  (if (eq (-> cst cst:first cst:raw) 'in-package)
+      (destructuring-bind (start . end) (cst:source cst)
+        (html (esc (str:substring position start source)))
+        (let ((position (render-cst (cst:first cst) source start))
+              (package-name (-> cst cst:second cst:raw)))
+          (html
+            (:span :id (inspect-id (find-package package-name))
+                   :class "inspector-inspect"
+                   (setf position (render-cst (cst:second cst) source position))))
+          (html (esc (str:substring position end source)))
+          end))
+      (render-cst cst source position)))
 
 ;; render-cst takes the source position up to which the code has
 ;; already been rendered, and returns the position up to which it
@@ -326,4 +348,4 @@
         (include-script "scrollHighlightIntoView(window.currentInspectorView)")
         (-> pathname
           parse-lisp-code
-          (render-as-html offset))))))
+          (render-as-html :highlight-at-offset offset))))))
