@@ -21,39 +21,9 @@
 (defview 👀source (object function)
   (source-view object))
 
-(defun source-view (object)
-  (multiple-value-bind (source before after)
-      (source-code object)
-    (when source
-      (lazy-html-view :title "Source code" :priority 1
-        (include-lisp-highlight-assets)
-        (html
-          (:div :style "padding: 0px 2px;"
-           (lisp-snippet before))
-          (:div :style "border: 3px solid #ccc; padding: 0px 1px;"
-           (lisp-snippet source))
-          (:div :style "padding: 0px 1px;"
-           (lisp-snippet after)))))))
-
-(defun source-code (object)
-  (multiple-value-bind (pathname offset)
-      (source-code-location object)
-    (when (and pathname offset)
-      (with-open-file (input pathname
-                             :direction :input
-                             :if-does-not-exist nil)
-        (when input
-          (let* ((before (make-string (- offset 1)))
-                 (_ (read-sequence before input))
-                 (source (princ-to-string (read input)))
-                 (after (with-output-to-string (s)
-                          (loop for char = (read-char input nil)
-                                while char
-                                do (write-char char s)))))
-            (declare (ignore _))
-            (values source before after)))))))
-
+;;
 ;; Methods of a generic function
+;;
 
 (defview 👀methods (fn generic-function)
   (list-view (c2mop:generic-function-methods fn)

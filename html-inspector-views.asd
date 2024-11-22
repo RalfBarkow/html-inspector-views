@@ -52,6 +52,7 @@
                (:file "lists")
                (:file "hash-tables")
                (:file "swank")
+               (:file "lisp-code")
                (:file "functions")
                (:file "classes")
                (:file "packages")

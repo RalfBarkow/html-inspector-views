@@ -118,10 +118,8 @@
 ;; The package's source code
 ;;
 
-(defview 👀source (pkg package)
-  (when-let ((code (source-code pkg)))
-    (html-view :title "Source code" :priority 8
-      (html (:pre (:code (esc code)))))))
+(defview 👀source (object package)
+  (source-view object))
 
 ;;
 ;; The package's files

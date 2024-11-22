@@ -20,9 +20,7 @@
 ;;
 
 (defview 👀source (object class)
-  (when-let ((code (source-code object)))
-    (html-view :title "Source code" :priority 1
-      (html (:pre (:code (esc code)))))))
+  (source-view object))
 
 ;;
 ;; Slot view

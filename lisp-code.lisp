@@ -326,26 +326,14 @@
                                 :display (list #'car #'cdr))))))
 
 ;;
-;; Future source view
+;; Source code view
 ;;
 
-(defview 👀source-next (object function)
-  (source-next object))
-
-(defview 👀source-next (object method)
-  (source-next object))
-
-(defview 👀source-next (object class)
-  (source-next object))
-
-;; (defview 👀source-next (object package)
-;;   (source-next object))
-
-(defun source-next (object)
+(defun source-view (object)
   (multiple-value-bind (pathname offset)
       (source-code-location object)
     (when pathname
-      (lazy-html-view :title "Source code+" :priority 2
+      (lazy-html-view :title "Source code" :priority 1
         (include-js "/html-inspector-views/js/scroll-into-view.js")
         (include-script "scrollHighlightIntoView(window.currentInspectorView)")
         (-> pathname
