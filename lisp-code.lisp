@@ -199,11 +199,16 @@
            (:lisp-symbol :package "CL" :name (symbol-name atom)
                          (:a :target "_blank" :href url (esc text))))))
       (t
-       (html
-         (:lisp-symbol :package (package-name package)
-                       :name (symbol-name atom)
-                       :id (eval-id (thunk (symbol-refs atom)))
-                       (esc text)))))))
+       (if-let (refs (symbol-refs atom))
+         (html
+           (:lisp-symbol :package (package-name package)
+                         :name (symbol-name atom)
+                         :id (eval-id refs)
+                         (esc text)))
+         (html
+           (:lisp-symbol :package (package-name package)
+                         :name (symbol-name atom)
+                         (esc text))))))))
 
 (defmethod render-atom ((atom symbol-proxy) text)
   (with-slots (name package-name) atom
@@ -251,9 +256,10 @@
       (push (cons :class class) refs))
     (when-let (plist (symbol-plist symbol))
       (push (cons :plist plist) refs))
-    (if (eql 1 (length refs))
-        (cdar refs)
-        (make-instance 'symbol-refs :symbol symbol :refs (reverse refs)))))
+    (cond
+      ((null refs) nil)
+      ((eql 1 (length refs)) (cdar refs) )
+      (t (make-instance 'symbol-refs :symbol symbol :refs (reverse refs))))))
 
 (defmethod text-representation ((refs symbol-refs))
   (-> refs
