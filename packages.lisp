@@ -17,8 +17,7 @@
                                                     (not (macro-function (car s)))))
                                  package))
     (-> (symbol-value-view function-symbols #'symbol-function)
-        (rename :title "Functions"
-                :priority 1))))
+        (rename :title "Functions" :priority 2))))
 
 (defview 👀macros (package package)
   (when-let (macro-symbols
@@ -27,8 +26,7 @@
                                  package))
     (when macro-symbols
       (-> (symbol-value-view macro-symbols #'symbol-function)
-          (rename :title "Macros"
-                  :priority 2)))))
+          (rename :title "Macros" :priority 3)))))
 
 (defview 👀classes (package package)
   (when-let (class-symbols
@@ -36,24 +34,21 @@
                                  package))
     (-> (symbol-value-view class-symbols
                            #'(lambda (s) (find-class s nil)))
-        (rename :title "Classes"
-                :priority 3))))
+        (rename :title "Classes" :priority 4))))
 
 (defview 👀values (package package)
   (when-let (value-symbols
              (symbols-satisfying #'(lambda (s) (boundp (car s)))
                                  package))
     (-> (symbol-value-view value-symbols #'symbol-value)
-        (rename :title "Values"
-                :priority 4))))
+        (rename :title "Values" :priority 5))))
 
 (defview 👀plists (package package)
   (when-let (plist-symbols
              (symbols-satisfying #'(lambda (s) (symbol-plist (car s)))
                                  package))
     (-> (symbol-value-view plist-symbols #'symbol-plist)
-        (rename :title "Plists"
-                :priority 5))))
+        (rename :title "Plists" :priority 6))))
 
 (defun symbols-satisfying (predicate package)
   (remove-if-not predicate
