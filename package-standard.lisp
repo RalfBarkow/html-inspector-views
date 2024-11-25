@@ -20,4 +20,5 @@
            #:file-content-view
            #:mime-type
            #:*image*
+           #:source-as-html
            #+quicklisp #:*quicklisp*))

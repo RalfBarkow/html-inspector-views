@@ -371,3 +371,27 @@
         (-> pathname
           parse-lisp-code
           (render-as-html :highlight-at-offset offset)))))
+
+;;
+;; Source code for a single toplevel form rendered as HTML
+;;
+
+(defun source-as-html (object)
+  (multiple-value-bind (pathname offset)
+      (source-code-location object)
+    (when pathname
+      (-> pathname
+          parse-lisp-code
+          (render-one-form-as-html offset)))))
+
+(defun render-one-form-as-html (code offset)
+  (with-slots (source concrete-syntax-tree) code
+    (html
+      (:pre
+       (:code
+        (dolist (toplevel-cst concrete-syntax-tree)
+          (destructuring-bind (start . end) (cst:source toplevel-cst)
+            (when (and (>= offset start)
+                       (< offset end))
+              (html
+                (:lisp-toplevel (render-toplevel-cst toplevel-cst source start)))))))))))
