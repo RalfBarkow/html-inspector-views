@@ -47,7 +47,8 @@
   (let* ((package (case package-indicator
                     (:current (current-package client))
                     (:keyword (find-package "KEYWORD"))
-                    (t        (find-package package-indicator)))))
+                    (t        (let ((*package* (current-package client)))
+                                (find-package package-indicator))))))
     (multiple-value-bind (symbol status)
         (find-symbol symbol-name package)
       (if status
