@@ -19,7 +19,7 @@
 ;;
 
 (defview 👀source (object function)
-  (source-view object))
+  (source-code-view object))
 
 ;;
 ;; Methods of a generic function
@@ -93,7 +93,7 @@
 ;; Source code
 
 (defview 👀source (object method)
-  (source-view object))
+  (source-code-view object))
 
 ;;
 ;; Thunks

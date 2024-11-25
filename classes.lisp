@@ -20,7 +20,7 @@
 ;;
 
 (defview 👀source (object class)
-  (source-view object))
+  (source-code-view object))
 
 ;;
 ;; Slot view

@@ -270,12 +270,22 @@
   ((symbol :initarg :symbol)
    (refs :initarg :refs)))
 
+(defclass var-definition-location ()
+  ((symbol :initarg :symbol)
+   (pathname :initarg :pathname)
+   (offset :initarg :offset)))
+
 (defun symbol-refs (symbol)
-  (let ((refs '()))
+  (let ((refs '())
+        (var-loc (multiple-value-list (var-definition-location symbol))))
+    (when (first var-loc)
+      (push (cons :var (make-instance 'var-definition-location
+                                      :symbol symbol
+                                      :pathname (first var-loc)
+                                      :offset (second var-loc)))
+            refs))
     (when (fboundp symbol)
       (push (cons :function (symbol-function symbol)) refs))
-    (when (boundp symbol)
-      (push (cons :value (symbol-value symbol)) refs))
     (when-let (class (find-class symbol nil))
       (push (cons :class class) refs))
     (when-let (plist (symbol-plist symbol))
@@ -298,6 +308,14 @@
                             :columns '("Type" "Object")
                             :display (list #'(lambda (r) (symbol-name (car r))) #'cdr)
                             :inspect-items :by-column)))
+
+(defview 👀var (refs symbol-refs)
+  (with-slots (refs) refs
+    (when-let (pair (assoc :var refs))
+      (-> pair
+        cdr
+        👀source
+        (rename :title "Var" :priority 4)))))
 
 (defview 👀function (refs symbol-refs)
   (with-slots (refs) refs
@@ -325,17 +343,30 @@
                                 :columns '("Property" "Value")
                                 :display (list #'car #'cdr))))))
 
+(defmethod text-representation ((var-loc var-definition-location))
+  (-> var-loc
+    (slot-value 'symbol)
+    symbol-name
+    str:downcase))
+
+(defview 👀source (var-loc var-definition-location)
+  (with-slots (pathname offset) var-loc
+      (source-view pathname offset)))
+
 ;;
 ;; Source code view
 ;;
 
-(defun source-view (object)
+(defun source-code-view (object)
   (multiple-value-bind (pathname offset)
       (source-code-location object)
-    (when pathname
+    (source-view pathname offset)))
+
+(defun source-view (pathname offset)
+  (when pathname
       (lazy-html-view :title "Source code" :priority 1
         (include-js "/html-inspector-views/js/scroll-into-view.js")
         (include-script "scrollHighlightIntoView(window.currentInspectorView)")
         (-> pathname
           parse-lisp-code
-          (render-as-html :highlight-at-offset offset))))))
+          (render-as-html :highlight-at-offset offset)))))

@@ -119,7 +119,7 @@
 ;;
 
 (defview 👀source (object package)
-  (source-view object))
+  (source-code-view object))
 
 ;;
 ;; The package's files

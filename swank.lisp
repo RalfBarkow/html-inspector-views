@@ -25,6 +25,22 @@
           (t (values nil nil)))))
 
 ;;
+;; Definition location for vars
+;;
+
+(defun var-definition-location (symbol)
+  (let ((location
+          (-<> symbol
+            swank-backend:find-definitions
+            (remove-if-not #'(lambda (def) (eq (caar def) 'defvar)) <>)
+            first
+            second)))
+    (cond ((equal (car location) :location)
+           (values (->> location cdr (assoc :file) cadr uiop/pathname:ensure-pathname)
+                   (->> location cdr (assoc :position) cadr)))
+          (t (values nil nil)))))
+
+;;
 ;; Callers
 ;;
 
