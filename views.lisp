@@ -137,5 +137,9 @@
 (defview 👀content (object t)
   nil)
 
+;; Source (code) of a function, method, package, ...
+(defview 👀source (object t)
+  nil)
+
 ;; Generic function for configuring the operations view
 (defgeneric open-package-operations? (object package-name))

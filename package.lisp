@@ -19,6 +19,7 @@
            #:👀description
            #:👀representations
            #:👀content
+           #:👀source
            #:open-package-operations?
            #:text-representation
            #:html-representation

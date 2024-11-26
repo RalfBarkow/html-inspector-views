@@ -13,7 +13,6 @@
            #:👀representations
            #:👀slots #:slot-names
            #:👀error-message
-           #:👀source
            #:👀symbols
            #:👀use-list
            #:👀content
