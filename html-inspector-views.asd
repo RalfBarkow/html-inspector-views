@@ -20,6 +20,30 @@
                (:file "view-support")
                (:file "gui-class")))
 
+(asdf:defsystem #:html-inspector-views/templates
+  :description "HTML templates for inspector views"
+  :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
+  :license  "BSD"
+  :version "0.0.1"
+  :serial t
+  :depends-on (#:html-inspector-views
+               #:eco)
+  :components ((:file "package-templates")
+               (:file "templates")))
+
+(asdf:defsystem #:html-inspector-views/code
+  :description "HTML templates for inspector views"
+  :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
+  :license  "BSD"
+  :version "0.0.1"
+  :serial t
+  :depends-on (#:html-inspector-views
+               #:eclector-concrete-syntax-tree
+               #:arrows
+               #:str)
+  :components ((:file "package-code")
+               (:file "lisp-code")))
+
 (asdf:defsystem #:html-inspector-views/standard
   :description "HTML inspector views for standard Common Lisp objects"
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
@@ -27,6 +51,7 @@
   :version "0.0.1"
   :serial t
   :depends-on (#:html-inspector-views
+               #:html-inspector-views/code
                #:alexandria
                #:arrows
                #:cl-base64
@@ -35,7 +60,6 @@
                #:fset
                #:local-time
                #:s-graphviz
-               #:eclector-concrete-syntax-tree
                #:str
                #:swank
                #:trivial-clipboard
@@ -52,7 +76,6 @@
                (:file "lists")
                (:file "hash-tables")
                (:file "swank")
-               (:file "lisp-code")
                (:file "functions")
                (:file "classes")
                (:file "packages")
@@ -64,13 +87,3 @@
                (:file "s-graphviz")
                (:file "fset")))
 
-(asdf:defsystem #:html-inspector-views/templates
-  :description "HTML templates for inspector views"
-  :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
-  :license  "BSD"
-  :version "0.0.1"
-  :serial t
-  :depends-on (#:html-inspector-views
-               #:eco)
-  :components ((:file "package-templates")
-               (:file "templates")))

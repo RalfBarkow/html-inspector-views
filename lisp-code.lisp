@@ -2,7 +2,7 @@
 ;;
 ;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:html-inspector-views/standard)
+(in-package #:html-inspector-views/code)
 
 ;;
 ;; Eclector interface
@@ -16,14 +16,14 @@
 ;; not detectable by static code analysis.
 ;;
 
-(defclass client (eclector.concrete-syntax-tree::cst-client)
+(defclass code-view-client (eclector.concrete-syntax-tree::cst-client)
   ((current-package :initform (find-package "CL-USER") :accessor current-package)))
 
-(defmethod eclector.reader:state-value ((client client) (aspect (eql '*package*)))
+(defmethod eclector.reader:state-value ((client code-view-client) (aspect (eql '*package*)))
   (current-package client))
 
 (defmethod eclector.parse-result:make-expression-result
-    ((client client) expression children source)
+    ((client code-view-client) expression children source)
   (when (and (consp expression)
              (consp (cdr expression))
              (null (cddr expression))
@@ -43,7 +43,7 @@
    (package-name :initarg :package-name)))
 
 (defmethod eclector.reader:interpret-symbol
-    ((client client) input-stream (package-indicator t) symbol-name internp)
+    ((client code-view-client) input-stream (package-indicator t) symbol-name internp)
   (let* ((package (case package-indicator
                     (:current (current-package client))
                     (:keyword (find-package "KEYWORD"))
@@ -60,7 +60,7 @@
 ;; A nil value for package-indicator stands for uninterned symbols.
 
 (defmethod eclector.reader:interpret-symbol
-    ((client client) input-stream (package-indicator null) symbol-name internp)
+    ((client code-view-client) input-stream (package-indicator null) symbol-name internp)
   (declare (ignore client input-stream internp))
   (make-symbol symbol-name))
 
@@ -88,7 +88,7 @@
   (parse-lisp-code (alexandria:read-file-into-string input)))
 
 (defmethod parse-lisp-code ((input string))
-  (let* ((client (make-instance 'client))
+  (let* ((client (make-instance 'code-view-client))
          (code (make-instance 'lisp-code :source input))
          (eclector.reader:*client* client)
          (eof-value (make-symbol "EOF")))
@@ -122,8 +122,24 @@
     (render-as-html code)))
 
 ;;
+;; A view showing a source code file with the toplevel form
+;; at "offset" highlighted.
+;;
+
+(defun source-view (pathname offset)
+  (when pathname
+      (lazy-html-view :title "Source code" :priority 1
+        (include-js "/html-inspector-views/js/scroll-into-view.js")
+        (include-script "scrollHighlightIntoView(window.currentInspectorView)")
+        (-> pathname
+          parse-lisp-code
+          (render-as-html :highlight-at-offset offset)))))
+
+;;
 ;; Render code as HTML with syntax highlighting and embedded links
 ;;
+
+;; Render the whole source code file, with one toplevel form at OFFSET highlighted
 
 (defun render-as-html (code &key highlight-at-offset debug)
   (with-slots (source concrete-syntax-tree) code
@@ -150,8 +166,23 @@
               (assert (eql position end))))
           (esc (str:substring position nil source))))))))
 
+;; Render just one toplevel form at OFFSET
+
+(defun render-one-form-as-html (code offset)
+  (with-slots (source concrete-syntax-tree) code
+    (html
+      (:pre
+       (:code
+        (dolist (toplevel-cst concrete-syntax-tree)
+          (destructuring-bind (start . end) (cst:source toplevel-cst)
+            (when (and (>= offset start)
+                       (< offset end))
+              (html
+                (:lisp-toplevel (render-toplevel-cst toplevel-cst source start)))))))))))
+
 ;; Handle (in-package ...) as a special case, linking the package
 ;; name to the package.
+
 (defun render-toplevel-cst (cst source position)
   (if (eq (-> cst cst:first cst:raw) 'in-package)
       (destructuring-bind (start . end) (cst:source cst)
@@ -296,6 +327,15 @@
       ((eql 1 (length refs)) (cdar refs) )
       (t (make-instance 'symbol-refs :symbol symbol :refs (reverse refs))))))
 
+(defun var-definition-location (symbol)
+  ;; Var locations are not the most important feature, and their
+  ;; resolution implies a lot of dependencies, so do it only
+  ;; when html-inspector-views/standard is loaded as well.
+  (when-let (fn-symbol (and (find-package "HTML-INSPECTOR-VIEWS/STANDARD")
+                            (find-symbol "VAR-DEFINITION-LOCATION"
+                                         "HTML-INSPECTOR-VIEWS/STANDARD")))
+    (funcall (symbol-function fn-symbol) symbol)))
+
 (defmethod text-representation ((refs symbol-refs))
   (-> refs
     (slot-value 'symbol)
@@ -353,45 +393,3 @@
 (defview 👀source (var-loc var-definition-location)
   (with-slots (pathname offset) var-loc
       (source-view pathname offset)))
-
-;;
-;; Source code view
-;;
-
-(defun source-code-view (object)
-  (multiple-value-bind (pathname offset)
-      (source-code-location object)
-    (source-view pathname offset)))
-
-(defun source-view (pathname offset)
-  (when pathname
-      (lazy-html-view :title "Source code" :priority 1
-        (include-js "/html-inspector-views/js/scroll-into-view.js")
-        (include-script "scrollHighlightIntoView(window.currentInspectorView)")
-        (-> pathname
-          parse-lisp-code
-          (render-as-html :highlight-at-offset offset)))))
-
-;;
-;; Source code for a single toplevel form rendered as HTML
-;;
-
-(defun source-as-html (object)
-  (multiple-value-bind (pathname offset)
-      (source-code-location object)
-    (when pathname
-      (-> pathname
-          parse-lisp-code
-          (render-one-form-as-html offset)))))
-
-(defun render-one-form-as-html (code offset)
-  (with-slots (source concrete-syntax-tree) code
-    (html
-      (:pre
-       (:code
-        (dolist (toplevel-cst concrete-syntax-tree)
-          (destructuring-bind (start . end) (cst:source toplevel-cst)
-            (when (and (>= offset start)
-                       (< offset end))
-              (html
-                (:lisp-toplevel (render-toplevel-cst toplevel-cst source start)))))))))))

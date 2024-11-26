@@ -3,7 +3,7 @@
 ;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (defpackage :html-inspector-views/standard
-  (:use :cl :html-inspector-views)
+  (:use :cl :html-inspector-views :html-inspector-views/code)
   (:import-from :alexandria
    :if-let :when-let :compose)
   (:import-from :arrows
