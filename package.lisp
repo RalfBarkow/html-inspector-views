@@ -7,10 +7,7 @@
   (:import-from :cl-who :esc :fmt :htm :str)
   (:export :esc :fmt :htm :str
            #:view
-           ;; #:html-view
-           #:lazy-html-view
-           ;; #:make-html-view
-           #:make-lazy-html-view
+           #:html-view #:make-html-view
            #:html #:html-and-references
            #:view-object #:view-method #:view-title #:view-priority
            #:view-html #:view-references #:view-assets #:view-create-html

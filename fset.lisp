@@ -19,7 +19,7 @@
 
 (defview 👀items (object fset:map)
   (unless (fset:empty? object)
-    (lazy-html-view :title "Items" :priority 5
+    (html-view :title "Items" :priority 5
       (html
         (:small :class "inspector-index"
                 (fmt "~a items" (fset:size object)))

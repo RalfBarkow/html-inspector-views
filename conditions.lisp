@@ -19,5 +19,5 @@
 ;;
 
 (defview 👀error-message (object condition)
-  (lazy-html-view :title "Error" :priority 1
+  (html-view :title "Error" :priority 1
     (html (str (html-representation object)))))

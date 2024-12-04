@@ -32,7 +32,7 @@
 
 (defview 👀assets (object view)
   (when-let (assets (view-assets object))
-    (lazy-html-view :title "Assets" :priority 4
+    (html-view :title "Assets" :priority 4
       (html
         (:small :class "inspector-index"
                 (fmt "~a item(s)" (length assets)))

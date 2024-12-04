@@ -58,7 +58,7 @@
                                              package)))))
 
 (defun symbol-value-view (symbols object-fn)
-  (lazy-html-view
+  (html-view
    (let* ((sorted (sort symbols #'string< :key #'first))
           (external (loop for (s kind) in sorted
                           when (equal kind :external)

@@ -69,7 +69,7 @@
                         (length (uiop:directory-files object)))))
     (let ((directories (uiop:subdirectories object))
           (files (uiop:directory-files object)))
-      (lazy-html-view :title "Items" :priority 1
+      (html-view :title "Items" :priority 1
         (html
           (:details :open t
                     (:summary (fmt "~a directories" (length directories)))
@@ -156,7 +156,7 @@
   "image/gif")
 
 (defun image-view (pathname)
-  (make-lazy-html-view
+  (make-html-view
    (thunk (let* ((bytes (alexandria:read-file-into-byte-vector pathname))
                  (encoded (base64:usb8-array-to-base64-string bytes))
                  (mime (mime-type (-> pathname pathname-type str:upcase alexandria:make-keyword)))

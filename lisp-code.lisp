@@ -118,7 +118,7 @@
     (rename :title "CST" :priority 3)))
 
 (defview 👀render (code lisp-code)
-  (lazy-html-view :title "Rendered" :priority 5
+  (html-view :title "Rendered" :priority 5
     (render-as-html code)))
 
 ;;
@@ -128,7 +128,7 @@
 
 (defun source-view (pathname offset)
   (when pathname
-      (lazy-html-view :title "Source code" :priority 1
+      (html-view :title "Source code" :priority 1
         (include-js "/html-inspector-views/js/scroll-into-view.js")
         (include-script "scrollHighlightIntoView(window.currentInspectorView)")
         (-> pathname

@@ -36,7 +36,7 @@
 ;;
 
 (defview 👀print-string (object t)
-  (lazy-html-view :title "Print" :priority 90
+  (html-view :title "Print" :priority 90
     (html
      (:div :class "inspector-text"
            (esc (princ-to-string object))))))
@@ -50,7 +50,7 @@
 ;;
 
 (defview 👀operations (object t)
-  (lazy-html-view :title "Operations" :priority 95
+  (html-view :title "Operations" :priority 95
     (let ((m-groups (-<> object
                          find-applicable-methods
                          (remove-if-not #'callable-with-one-arg? <>)

@@ -92,7 +92,7 @@
 ;; The generic function and its specializers
 
 (defview 👀generic (method method)
-  (lazy-html-view :title "Generic" :priority 2
+  (html-view :title "Generic" :priority 2
     (html
      (:h4 (esc "Generic function"))
      (:div (object-ref (c2mop:method-generic-function method)))

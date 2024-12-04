@@ -19,7 +19,7 @@
 
 (defview 👀items (ht hash-table)
   (unless (zerop (hash-table-count ht))
-    (lazy-html-view :title "Items" :priority 1
+    (html-view :title "Items" :priority 1
      (html
       (:table :class "inspector-table"
               (loop for key being the hash-keys in ht

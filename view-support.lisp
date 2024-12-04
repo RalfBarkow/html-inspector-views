@@ -14,10 +14,10 @@
                    (push keyword kwargs)))
         (values kwargs body))))
 
-(defmacro lazy-html-view (&rest args-and-body)
+(defmacro html-view (&rest args-and-body)
   (multiple-value-bind (kwargs body)
       (kwargs-then-body args-and-body)
-    `(make-lazy-html-view (thunk (html-and-references ,@body))
+    `(make-html-view (thunk (html-and-references ,@body))
                           ,@kwargs)))
 
 ;;
@@ -52,7 +52,7 @@
 ;;
 
 (defun list-view (items-or-thunk &key title priority (display #'identity))
-  (lazy-html-view :title title :priority priority
+  (html-view :title title :priority priority
     (let ((items (eval-thunk items-or-thunk)))
       (html
        (:small :class "inspector-index"
@@ -60,7 +60,7 @@
        (html-table items :display (list display))))))
 
 (defun enumerated-list-view (items-or-thunk &key title priority (display #'identity))
-  (lazy-html-view :title title :priority priority
+  (html-view :title title :priority priority
     (let ((items (coerce (eval-thunk items-or-thunk) 'vector)))
       (html
        (:small :class "inspector-index"
@@ -77,13 +77,13 @@
                                    (funcall display item)))))))))))
 
 (defun multi-column-list-view (items-or-thunk &key title priority columns display (inspect-items :row))
-  (lazy-html-view :title title :priority priority
+  (html-view :title title :priority priority
     (let ((items (eval-thunk items-or-thunk)))
       (html-table items :columns columns :display display :inspect-items inspect-items))))
 
 (defun key-value-table-view (kv-pairs-or-thunk
                              &key title priority (display #'identity))
-  (lazy-html-view :title title :priority priority
+  (html-view :title title :priority priority
    (html
     (:table :class "inspector-table"
             (loop for (key . value) in (eval-thunk kv-pairs-or-thunk)
@@ -96,7 +96,7 @@
 ;;
 
 (defun html-code-view (html-string-or-thunk &key title priority)
-  (lazy-html-view :title title :priority priority
+  (html-view :title title :priority priority
     (include-html-beautify-assets)
     (html-snippet html-string-or-thunk)))
 
@@ -116,7 +116,7 @@
 ;;
 
 (defun lisp-code-view (string-or-thunk &key title priority)
-  (lazy-html-view :title title :priority priority
+  (html-view :title title :priority priority
     (include-lisp-highlight-assets)
     (lisp-snippet string-or-thunk)))
 
@@ -136,7 +136,7 @@
 ;;
 
 (defun graphviz-view (dot-source-or-thunk &key title priority (engine "dot"))
-  (lazy-html-view :title title :priority priority
+  (html-view :title title :priority priority
     (include-js "/html-inspector-views/js/viz-standalone.js")
     (include-js "/html-inspector-views/js/process-graphviz-elements.js")
     (include-script "processGraphvizElements(window.currentInspectorView)")

@@ -9,7 +9,7 @@
 ;;
 
 (defun tree-view (cons-tree-or-thunk)
-  (lazy-html-view (tree (eval-thunk cons-tree-or-thunk) t)))
+  (html-view (tree (eval-thunk cons-tree-or-thunk) t)))
 
 (defun tree (cons-tree root?)
   (if (consp cons-tree)

@@ -159,7 +159,7 @@
 ;; The versions that are available locally
 (defview 👀versions (dist ql-dist:dist)
   (when-let ((versions (available-versions dist)))
-    (lazy-html-view :title "Versions" :priority 3
+    (html-view :title "Versions" :priority 3
      (html
         (:small :class "inspector-index"
                 (fmt "~a items" (length versions)))
@@ -186,7 +186,7 @@
     (let ((current (current-version dist)))
       (multiple-value-bind (new updated removed)
           (ql-dist:update-release-differences current dist)
-        (lazy-html-view :title "Update" :priority 0
+        (html-view :title "Update" :priority 0
           (html
             (:span
              (action-button (format nil "Install update to ~a" (ql-dist:version dist))

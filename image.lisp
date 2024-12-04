@@ -112,7 +112,7 @@
 ;;
 
 (defview 👀version (object image)
-  (lazy-html-view :title "Versions" :priority 4
+  (html-view :title "Versions" :priority 4
     (html
       (:div
        (:h4 "Machine and supporting software")
