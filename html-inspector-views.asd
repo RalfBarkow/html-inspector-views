@@ -39,7 +39,7 @@
   :serial t
   :depends-on (#:html-inspector-views
                #:eclector-concrete-syntax-tree
-               #:arrows
+               #:arrow-macros
                #:str)
   :components ((:file "package-code")
                (:file "lisp-code")))
@@ -53,7 +53,7 @@
   :depends-on (#:html-inspector-views
                #:html-inspector-views/code
                #:alexandria
-               #:arrows
+               #:arrow-macros
                #:cl-base64
                #:cl-who
                #:closer-mop

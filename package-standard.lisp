@@ -6,8 +6,8 @@
   (:use :cl :html-inspector-views :html-inspector-views/code)
   (:import-from :alexandria
    :if-let :when-let :compose)
-  (:import-from :arrows
-   :-> :-<> :->> :-<>> :some-> :some->>)
+  (:import-from :arrow-macros
+   :-> :-<> :->> :-<>> :<> :some-> :some->>)
   (:import-from :cl-who :esc :fmt :htm :str)
   (:export #:👀print-string
            #:👀representations
