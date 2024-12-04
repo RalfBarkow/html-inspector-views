@@ -14,13 +14,6 @@
                    (push keyword kwargs)))
         (values kwargs body))))
 
-(defmacro html-view (&rest args-and-body)
-  (multiple-value-bind (kwargs body)
-      (kwargs-then-body args-and-body)
-    `(multiple-value-bind (html refs assets)
-         (html-and-references ,@body)
-       (make-html-view html refs assets ,@kwargs))))
-
 (defmacro lazy-html-view (&rest args-and-body)
   (multiple-value-bind (kwargs body)
       (kwargs-then-body args-and-body)

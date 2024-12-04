@@ -30,10 +30,6 @@
 ;; HTML code
 ;;
 
-(defview 👀html (object html-view)
-  (html-code-view (thunk (view-html object))
-                  :title "HTML" :priority 3))
-
 (defview 👀assets (object view)
   (when-let (assets (view-assets object))
     (lazy-html-view :title "Assets" :priority 4

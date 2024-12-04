@@ -26,18 +26,16 @@ title bar of an inspector pane. Defaults to html-representation.")
              (title-bar-representation object))))
 
 (defmethod title-bar :around ((object t))
-  (multiple-value-bind (html refs assets)
-      (html-and-references
-        (call-next-method))
-    (let ((view (make-html-view html refs assets :priority 0 :title "Title bar")))
-      (setf (view-object view)
-            object)
-      (setf (view-method view)
-            (first
-             (remove-if #'method-qualifiers
-                        (compute-applicable-methods
-                         #'title-bar (list object)))))
-      view)))
+  (let ((view (make-lazy-html-view (thunk (html-and-references (call-next-method)))
+                                   :priority 0 :title "Title bar")))
+    (setf (view-object view)
+          object)
+    (setf (view-method view)
+          (first
+           (remove-if #'method-qualifiers
+                      (compute-applicable-methods
+                       #'title-bar (list object)))))
+    view))
 
 (defgeneric title-bar-action-buttons (object)
   (:documentation "Generate HTML inline elements for action buttons in
@@ -45,15 +43,13 @@ an object's title bar. Defaults to no action buttons.")
   (:method ((object t))))
 
 (defmethod title-bar-action-buttons :around ((object t))
-  (multiple-value-bind (html refs assets)
-      (html-and-references
-        (call-next-method))
-    (let ((view (make-html-view html refs assets :priority 0 :title "Action buttons")))
-      (setf (view-object view)
-            object)
-      (setf (view-method view)
-            (first
-             (remove-if #'method-qualifiers
-                        (compute-applicable-methods
-                         #'title-bar-action-buttons (list object)))))
-      view)))
+  (let ((view (make-lazy-html-view (thunk (html-and-references (call-next-method)))
+                                   :priority 0 :title "Action buttons")))
+    (setf (view-object view)
+          object)
+    (setf (view-method view)
+          (first
+           (remove-if #'method-qualifiers
+                      (compute-applicable-methods
+                       #'title-bar (list object)))))
+    view))

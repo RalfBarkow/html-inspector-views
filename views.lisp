@@ -18,20 +18,10 @@
 (defmethod text-representation ((object view))
   (view-title object))
 
-(defclass html-view (view)
+(defclass lazy-html-view (view)
   ((html :accessor view-html :initarg :html)
-   (references :accessor view-references :initarg :references)))
-
-(defun make-html-view (html references assets &key (title "View") (priority 99))
-  (make-instance 'html-view
-                 :html html
-                 :references references
-                 :assets assets
-                 :title title
-                 :priority priority))
-
-(defclass lazy-html-view (html-view)
-  ((create-html :reader view-create-html :initarg :create-html)))
+   (references :accessor view-references :initarg :references)
+   (create-html :reader view-create-html :initarg :create-html)))
 
 (defun make-lazy-html-view (fn &key (title "View") (priority 99))
   (make-instance 'lazy-html-view
