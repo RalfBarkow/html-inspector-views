@@ -129,6 +129,10 @@
 (defun source-view (pathname offset)
   (when pathname
       (html-view :title "Source code" :priority 1
+        (add-asset-path "/html-inspector-views/"
+                        (asdf:system-relative-pathname
+                         :html-inspector-views
+                         "assets/html-inspector-views"))
         (include-js "/html-inspector-views/js/scroll-into-view.js")
         (include-script "scrollHighlightIntoView(window.currentInspectorView)")
         (-> pathname

@@ -126,6 +126,9 @@ becomes the HTML element's id.")
 ;; Add JavaScript and CSS assets, to be loaded before the view is rendered
 ;;
 
+(defun add-asset-path (url-prefix pathname)
+  (add-asset (list :path url-prefix pathname)))
+
 (defun include-js (url)
   (add-asset (cons :js url)))
 
