@@ -92,13 +92,45 @@
                             (:td (object-ref (funcall display value))))))))))
 
 ;;
+;; Tree views
+;;
+
+(defun tree-view (cons-tree-or-thunk)
+  (html-view (tree (eval-thunk cons-tree-or-thunk) t)))
+
+(defun tree (cons-tree root?)
+  (if (consp cons-tree)
+      (let ((head (and cons-tree (car cons-tree))))
+        (cond
+          ((null (cdr cons-tree)) (object-ref head))
+          (t (let* ((ul-classes (if root? "inspector-tree" "")))
+               (if head
+                   (html
+                    (:details :open t
+                              (:summary (object-ref head))
+                              (:ul :class ul-classes
+                                   (loop for item in (cdr cons-tree)
+                                         do (html
+                                              (:li (tree item nil)))))))
+                   (html
+                    (:ul :class ul-classes
+                         (loop for item in (cdr cons-tree)
+                               do (html
+                                    (:li (tree item nil)))))))))))
+      (object-ref cons-tree)))
+
+;;
 ;; HTML code views
 ;;
 
 (defun html-code-view (html-string-or-thunk &key title priority)
   (html-view :title title :priority priority
-    (include-html-beautify-assets)
     (html-snippet html-string-or-thunk)))
+
+(defun html-snippet (string-or-thunk)
+  (include-html-beautify-assets)
+  (html
+    (:html-code (esc (eval-thunk string-or-thunk)))))
 
 (defun include-html-beautify-assets ()
   (add-asset-path "/html-inspector-views/"
@@ -111,18 +143,18 @@
   (include-css "/html-inspector-views/css/hljs.css")
   (include-script "processHtmlCodeElements(window.currentInspectorView)"))
 
-(defun html-snippet (string-or-thunk)
-  (html
-    (:html-code (esc (eval-thunk string-or-thunk)))))
-
 ;;
 ;; Lisp code views
 ;;
 
 (defun lisp-code-view (string-or-thunk &key title priority)
   (html-view :title title :priority priority
-    (include-lisp-highlight-assets)
     (lisp-snippet string-or-thunk)))
+
+(defun lisp-snippet (string-or-thunk)
+  (include-lisp-highlight-assets)
+  (html
+    (:pre (:code :class "language-lisp" (esc (eval-thunk string-or-thunk))))))
 
 (defun include-lisp-highlight-assets ()
   (add-asset-path "/html-inspector-views/"
@@ -134,10 +166,6 @@
   (include-css "/html-inspector-views/css/hljs.css")
   (include-js "/html-inspector-views/js/highlight-code-elements.js")
   (include-script "highlightLispCodeElements(window.currentInspectorView)"))
-
-(defun lisp-snippet (string-or-thunk)
-  (html
-    (:pre (:code :class "language-lisp" (esc (eval-thunk string-or-thunk))))))
 
 ;;
 ;; Graphviz views

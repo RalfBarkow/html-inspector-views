@@ -65,7 +65,6 @@
                #:trivial-clipboard
                #:asdf #:uiop)
   :components ((:file "package-standard")
-               (:file "utils")
                (:file "svg")
                (:file "basic")
                (:file "pathnames")
