@@ -81,14 +81,16 @@ becomes the HTML element's id.")
   (symbol-name (gensym "input-")))
 
 (defun object-ref (object &key (display nil display?) (highlight nil) (select nil))
-  (let ((html-id (inspect-id object :select select)))
+  (let ((html-id (inspect-id object :select select))
+        (label (typecase display
+                 (null object)
+                 (function (funcall display object))
+                 (t display))))
     (html
       (:span :class (if highlight
                         "inspector-inspect inspector-highlight"
                         "inspector-inspect")
-             (html-representation
-              (if display? (funcall display object) object)
-              html-id)))))
+             (html-representation label html-id)))))
 
 (defun action-button (label thunk)
   (html
