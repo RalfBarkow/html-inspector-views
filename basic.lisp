@@ -42,7 +42,7 @@
            (esc (princ-to-string object))))))
 
 ;; Suppress the view for GUI classes
-(defmethod print-string ((object gui-class))
+(defmethod 👀print-string ((object gui-class))
   nil)
 
 ;;
@@ -107,5 +107,5 @@
     (string= package-name class-package-name)))
 
 ;; Suppress the view for GUI classes
-(defmethod operations ((object gui-class))
+(defmethod 👀operations ((object gui-class))
   nil)
