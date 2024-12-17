@@ -188,7 +188,8 @@
 ;; name to the package.
 
 (defun render-toplevel-cst (cst source position)
-  (if (eq (-> cst cst:first cst:raw) 'in-package)
+  (if (and (cst:consp cst)
+           (eq (-> cst cst:first cst:raw) 'in-package))
       (destructuring-bind (start . end) (cst:source cst)
         (html (esc (str:substring position start source)))
         (let ((position (render-cst (cst:first cst) source start))
@@ -214,15 +215,17 @@
   (error "Unhandled CST subclass: ~a" cst))
 
 (defmethod render-cst ((cst cst:cons-cst) source position)
-  (destructuring-bind (start . end) (cst:source cst)
-    (html (esc (str:substring position start source)))
-    (let ((position start))
-      (loop for item = cst then (cst:rest item)
-            while (cst:consp item)
-            do (setf position
-                     (render-cst (cst:first item) source position)))
-      (html (esc (str:substring position end source))))
-    end))
+  (if-let (cst-source (cst:source cst))
+    (destructuring-bind (start . end) cst-source
+      (html (esc (str:substring position start source)))
+      (let ((position start))
+        (loop for item = cst then (cst:rest item)
+              while (cst:consp item)
+              do (setf position
+                       (render-cst (cst:first item) source position)))
+        (html (esc (str:substring position end source))))
+      end)
+    position))
 
 (defmethod render-cst ((cst cst:atom-cst) source position)
   (if (cst:source cst)
