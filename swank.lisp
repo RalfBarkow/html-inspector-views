@@ -12,13 +12,42 @@
   (swank-backend:function-name fn))
 
 ;;
-;; Source code location for functions (including generic)
+;; Source code location for functions (including generic) and packages
 ;;
 
 (defun source-code-location (object)
+  (if (macro? object)
+      (macro-source-code-location object)
+      (non-macro-source-code-location object)))
+
+(defun non-macro-source-code-location (object)
   (let ((location
           (-> object
             swank-backend:find-source-location)))
+    (cond ((equal (car location) :location)
+           (values (->> location cdr (assoc :file) cadr uiop/pathname:ensure-pathname)
+                   (->> location cdr (assoc :position) cadr)))
+          (t (values nil nil)))))
+
+;; This function may be specific to SBCL, in which the name of a macro
+;; function is (:macro name).
+(defun macro? (object)
+  (and (typep object 'function)
+       (let ((fn-name (function-name object)))
+         (and (consp fn-name)
+              (eql :macro (car fn-name))))))
+
+;; This function may be specific to SBCL, in which the name of a macro
+;; function is (:macro name).
+(defun macro-source-code-location (object)
+  (let ((location
+          (-<> object
+            function-name
+            cadr
+            swank-backend:find-definitions
+            (remove-if-not #'(lambda (def) (eq (caar def) 'defmacro)) <>)
+            first
+            second)))
     (cond ((equal (car location) :location)
            (values (->> location cdr (assoc :file) cadr uiop/pathname:ensure-pathname)
                    (->> location cdr (assoc :position) cadr)))
