@@ -254,10 +254,11 @@
        (html
          (:lisp-keyword :name (symbol-name atom) (esc text))))
       ((eq package (find-package "COMMON-LISP"))
-       (let ((url (str:concat "http://l1sp.org/cl/" (str:downcase (symbol-name atom)))))
-         (html
-           (:lisp-symbol :package "CL" :name (symbol-name atom)
-                         (:a :target "_blank" :href url (esc text))))))
+       (html
+         (:lisp-symbol :package "CL"
+                       :name (symbol-name atom)
+                       :id (inspect-id (make-hyperspec-page atom))
+                       (esc text))))
       (t
        (if-let (refs (symbol-refs atom))
          (html

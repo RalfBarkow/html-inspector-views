@@ -32,7 +32,7 @@
                (:file "templates")))
 
 (asdf:defsystem #:html-inspector-views/code
-  :description "HTML templates for inspector views"
+  :description "HTML code rendering for inspector views"
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
   :license  "BSD"
   :version "0.0.1"
@@ -42,6 +42,7 @@
                #:arrow-macros
                #:str)
   :components ((:file "package-code")
+               (:file "hyperspec")
                (:file "lisp-code")))
 
 (asdf:defsystem #:html-inspector-views/standard
