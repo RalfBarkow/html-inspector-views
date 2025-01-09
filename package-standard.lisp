@@ -20,4 +20,5 @@
            #:mime-type
            #:*image*
            #:source-as-html
+           #:asJSON
            #+quicklisp #:*quicklisp*))

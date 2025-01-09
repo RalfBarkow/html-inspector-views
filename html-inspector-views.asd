@@ -85,5 +85,5 @@
                (:file "views-on-views")
                #+quicklisp (:file "quicklisp")
                (:file "s-graphviz")
-               (:file "fset")))
-
+               (:file "fset")
+               (:file "json")))
