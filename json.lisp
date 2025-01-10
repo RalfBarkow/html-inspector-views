@@ -13,8 +13,12 @@
 (defclass json-data ()
   ((data :accessor data :initarg :data)))
 
-(defun asJSON (data)
-  (make-instance 'json-data :data data))
+(defun json-wrap (item)
+  (make-instance 'json-data :data item))
+
+(defun json-unwrap (item)
+  (assert (typep item 'json-data))
+  (slot-value item 'data))
 
 (defgeneric json-text-representation (data)
   (:method ((data t))
@@ -46,7 +50,7 @@
   (format nil "\"~a\"" data))
 
 (defmethod text-representation ((data json-data))
-  (json-text-representation (slot-value data 'data)))
+  (json-text-representation (json-unwrap data)))
 
 (defgeneric json-view (data)
   (:method ((data t))
@@ -56,7 +60,7 @@
 
 (defmethod json-view ((data cons))
   (-<> data
-    (mapcar #'asJSON <>)
+    (mapcar #'json-wrap <>)
     👀items
     (rename :title "JSON" :priority 1)))
 
@@ -69,9 +73,9 @@
 
 (defmethod json-view ((data hash-table))
   (-> data
-    (alexandria:copy-hash-table :key #'asJSON)
+    (alexandria:copy-hash-table :key #'json-wrap)
     👀items
     (rename :title "JSON" :priority 1)))
 
 (defview 👀json (data json-data)
-  (json-view (slot-value data 'data)))
+  (json-view (json-unwrap data)))
