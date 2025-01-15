@@ -35,17 +35,22 @@
                         (:tr :id (inspect-id item)
                              :class "inspector-inspect"
                              (loop for fn in display
-                                   do (html
-                                        (:td (html-representation
-                                              (funcall fn item))))))))
+                                   do (html-table-entry (funcall fn item))))))
                 (:by-column (html
                               (:tr (loop for fn in display do
-                                     (let ((c-value (funcall fn item)))
-                                       (html
-                                         (:td :id (inspect-id c-value)
-                                              :class "inspector-inspect"
-                                              (html-representation
-                                                      c-value)))))))))))))
+                                     (html-table-entry (funcall fn item) t))))))))))
+
+(defun html-table-entry (value &optional (inspect? nil))
+  (let ((align (if (typep value 'integer) "right" "left")))
+    (if inspect?
+        (html
+          (:td :id (inspect-id value)
+               :class "inspector-inspect"
+               :align align
+               (html-representation value)))
+        (html
+          (:td :align align
+               (html-representation value))))))
 
 ;;
 ;; Table views
