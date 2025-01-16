@@ -24,20 +24,22 @@
 ;; Reusable HTML snippets
 ;;
 
-(defun html-table (items &key (columns nil) (display (list #'identity)) (inspect-items :row))
+(defun html-table (items
+                   &key (columns nil) (display (list #'identity)) (inspect-items :row))
   (html
     (:table :class "inspector-table"
             (when columns
-              (html (:tr (loop for label in columns do (html (:th (str label)))))))
-            (loop for item in items do
+              (html (:tr (loop for label in (coerce columns 'list)
+                               do (html (:th (str label)))))))
+            (loop for item in (coerce items 'list) do
               (case inspect-items
                 (:row (html
                         (:tr :id (inspect-id item)
                              :class "inspector-inspect"
-                             (loop for fn in display
+                             (loop for fn in (coerce display 'list)
                                    do (html-table-entry (funcall fn item))))))
                 (:by-column (html
-                              (:tr (loop for fn in display do
+                              (:tr (loop for fn in (coerce display 'list) do
                                      (html-table-entry (funcall fn item) t))))))))))
 
 (defun html-table-entry (value &optional (inspect? nil))
@@ -81,7 +83,8 @@
                              (:td (html-representation
                                    (funcall display item)))))))))))
 
-(defun multi-column-list-view (items-or-thunk &key title priority columns display (inspect-items :row))
+(defun multi-column-list-view (items-or-thunk
+                               &key title priority columns display (inspect-items :row))
   (html-view :title title :priority priority
     (let ((items (eval-thunk items-or-thunk)))
       (html-table items :columns columns :display display :inspect-items inspect-items))))
