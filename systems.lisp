@@ -1,12 +1,15 @@
-;;;; Views for ASDF systems
+;;;; Views for ASDF systems and their components
 ;;
 ;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (in-package #:html-inspector-views/standard)
 
 ;;
-;; Text representation: just the system name
+;; Text representations
 ;;
+
+(defmethod text-representation ((object asdf/component:component))
+  (str:join "/" (asdf:component-find-path object)))
 
 (defmethod text-representation ((object asdf/system:system))
   (asdf:component-name object))
@@ -160,17 +163,28 @@
               :priority 1)))
 
 ;;
-;; Files view (directory containing the ASD file)
+;; Children view (directory containing the ASD file)
 ;;
 
-(defview 👀files (system asdf/system:system)
+(defview 👀children (c asdf/component:parent-component)
+  (when-let (children (asdf:component-children c))
+    (-> children
+        👀items
+        (rename :title "Children"
+                 :priority 2))))
+
+;;
+;; Directory view (directory containing the ASD file)
+;;
+
+(defview 👀directory (system asdf/system:system)
   (when-let (source-file (asdf:system-source-file system))
     (-<> source-file
          pathname-directory
          (make-pathname :directory <>)
          👀items
          (rename :title "Files"
-                 :priority 2))))
+                 :priority 3))))
 
 ;;
 ;; Plan view
@@ -205,12 +219,9 @@
 ;; Source code view for source files
 ;;
 
-(defmethod text-representation ((file asdf:source-file))
-  (format nil "source file: ~a" (slot-value file 'asdf::name)))
-
 (defview 👀source (file asdf:source-file)
   (when-let (pathname (slot-value file 'asdf::absolute-pathname))
     (-> pathname
-        👀content
+        source-view
         (rename :title "Source"
                 :priority 1))))

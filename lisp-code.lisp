@@ -126,7 +126,7 @@
 ;; at "offset" highlighted.
 ;;
 
-(defun source-view (pathname offset)
+(defun source-view (pathname &optional offset)
   (when pathname
       (html-view :title "Source code" :priority 1
         (add-asset-path "/html-inspector-views/"
