@@ -163,7 +163,7 @@
               :priority 1)))
 
 ;;
-;; Children view (directory containing the ASD file)
+;; Children view
 ;;
 
 (defview 👀children (c asdf/component:parent-component)
@@ -174,17 +174,26 @@
                  :priority 2))))
 
 ;;
-;; Directory view (directory containing the ASD file)
+;; Directory view of component-pathname
 ;;
 
-(defview 👀directory (system asdf/system:system)
-  (when-let (source-file (asdf:system-source-file system))
-    (-<> source-file
-         pathname-directory
-         (make-pathname :directory <>)
-         👀items
-         (rename :title "Files"
-                 :priority 3))))
+(defview 👀directory (component asdf/component:parent-component)
+  (-<> component
+    asdf:component-pathname
+    👀items
+    (rename :title "Files"
+            :priority 3)))
+
+;;
+;; Source code view for source files
+;;
+
+(defview 👀source (file asdf:source-file)
+  (when-let (pathname (asdf:component-pathname file))
+    (-> pathname
+        source-view
+        (rename :title "Source"
+                :priority 1))))
 
 ;;
 ;; Plan view
@@ -215,13 +224,3 @@
       symbol-name
       str:downcase))
 
-;;
-;; Source code view for source files
-;;
-
-(defview 👀source (file asdf:source-file)
-  (when-let (pathname (slot-value file 'asdf::absolute-pathname))
-    (-> pathname
-        source-view
-        (rename :title "Source"
-                :priority 1))))

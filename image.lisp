@@ -11,7 +11,8 @@
 
 (defclass image (gui-class)
   ((system-layer :reader image-system-layer :initform nil)
-   (system-dependees :reader image-system-dependees :initform nil)))
+   (system-dependees :reader image-system-dependees :initform nil)
+   (source-file-map :reader image-source-file-map :initform nil)))
 
 (defmethod image-system-layer :before ((image image))
   (unless (slot-value image 'system-layer)
@@ -21,20 +22,27 @@
   (unless (slot-value image 'system-dependees)
     (precompute-dependency-data image)))
 
+(defmethod image-source-file-map :before ((image image))
+  (unless (slot-value image 'source-file-map)
+    (precompute-dependency-data image)))
+
 (defvar *image* (make-instance 'image :pane-title "Image"))
 
 (defmethod text-representation ((image image))
   "Image")
 
 ;;
-;; Precompute dependency information on all systems, to speed up view
-;; generation.
+;; Precompute dependency and pathname information on all systems, to
+;; speed up view generation.
 ;;
 
 (defun precompute-dependency-data (image)
   (setf (slot-value image 'system-layer) (precompute-layers))
   (setf (slot-value image 'system-dependees) (precompute-dependees))
-  ;; Recompute every time a system is loaded.
+  (setf (slot-value image 'source-file-map) (precompute-source-file-map))
+  ;; Recompute every time a system is loaded. This may only be done after
+  ;; a first computation, which is why the method is define here rather
+  ;; than at the top level.
   (defmethod asdf:perform :after ((op asdf:load-op) component)
     (declare (ignore op) (ignore component))
     (precompute-dependency-data *image*)))
@@ -67,6 +75,40 @@
                     (values key (fset:sort seq #'string<
                                            :key #'asdf:component-name)))
                 dependees)))
+
+(defun precompute-source-file-map ()
+  (-> (loaded-systems)
+      asdf-source-file-map))
+
+(defgeneric asdf-source-file-map (component/s))
+
+(defmethod asdf-source-file-map ((components cons))
+  (let ((map (fset:empty-map)))
+    (dolist (c components)
+      (fset:map-unionf map (asdf-source-file-map c)))
+    map))
+
+(defmethod asdf-source-file-map ((component asdf/component:component))
+    (fset:empty-map))
+
+(defmethod asdf-source-file-map ((component asdf/component:parent-component))
+  (asdf-source-file-map (asdf:component-children component)))
+
+(defmethod asdf-source-file-map ((component asdf/component:parent-component))
+  (let ((map (fset:empty-map)))
+    (dolist (c (asdf:component-children component))
+      (fset:map-unionf map (asdf-source-file-map c)))
+    map))
+
+(defmethod asdf-source-file-map ((source-file asdf/component:source-file))
+  (fset:with (fset:empty-map) (asdf:component-pathname source-file) source-file))
+
+;;
+;; Look up the system containing a given source file
+;;
+
+(defun find-component (source-file-pathname)
+  (fset:@ (image-source-file-map *image*) source-file-pathname))
 
 ;;
 ;; A view for all packages

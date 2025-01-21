@@ -135,9 +135,18 @@
                          "assets/html-inspector-views"))
         (include-js "/html-inspector-views/js/scroll-into-view.js")
         (include-script "scrollHighlightIntoView(window.currentInspectorView)")
-        (-> pathname
-          parse-lisp-code
-          (render-as-html :highlight-at-offset offset)))))
+        (when-let (c (find-component pathname))
+          (html
+            (:small
+             (object-ref c :highlight t)
+             (:i (esc " from system "))
+             (object-ref (asdf:component-system c) :highlight t))
+            (:hr :style "color:gray;background-color:gray;height:1px;border-width:0;")))
+        (html
+          (:div
+           (-> pathname
+               parse-lisp-code
+               (render-as-html :highlight-at-offset offset)))))))
 
 ;;
 ;; Render code as HTML with syntax highlighting and embedded links
