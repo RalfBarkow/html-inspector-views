@@ -2,7 +2,7 @@
 ;;
 ;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:html-inspector-views/code)
+(in-package #:html-inspector-views/standard)
 
 (defclass hyperspec-page (gui-class)
   ((symbol :initarg :symbol)

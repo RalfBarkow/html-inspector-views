@@ -31,20 +31,6 @@
   :components ((:file "package-templates")
                (:file "templates")))
 
-(asdf:defsystem #:html-inspector-views/code
-  :description "HTML code rendering for inspector views"
-  :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
-  :license  "BSD"
-  :version "0.0.1"
-  :serial t
-  :depends-on (#:html-inspector-views
-               #:eclector-concrete-syntax-tree
-               #:arrow-macros
-               #:str)
-  :components ((:file "package-code")
-               (:file "hyperspec")
-               (:file "lisp-code")))
-
 (asdf:defsystem #:html-inspector-views/standard
   :description "HTML inspector views for standard Common Lisp objects"
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
@@ -52,12 +38,12 @@
   :version "0.0.1"
   :serial t
   :depends-on (#:html-inspector-views
-               #:html-inspector-views/code
                #:alexandria
                #:arrow-macros
                #:cl-base64
                #:cl-who
                #:closer-mop
+               #:eclector-concrete-syntax-tree
                #:fset
                #:local-time
                #:s-graphviz
@@ -86,4 +72,6 @@
                #+quicklisp (:file "quicklisp")
                (:file "s-graphviz")
                (:file "fset")
+               (:file "hyperspec")
+               (:file "lisp-code")
                (:file "json")))

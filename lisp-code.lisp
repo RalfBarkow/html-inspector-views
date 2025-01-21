@@ -2,7 +2,7 @@
 ;;
 ;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:html-inspector-views/code)
+(in-package #:html-inspector-views/standard)
 
 ;;
 ;; Eclector interface
@@ -334,15 +334,6 @@
       ((null refs) nil)
       ((eql 1 (length refs)) (cdar refs) )
       (t (make-instance 'symbol-refs :symbol symbol :refs (reverse refs))))))
-
-(defun var-definition-location (symbol)
-  ;; Var locations are not the most important feature, and their
-  ;; resolution implies a lot of dependencies, so do it only
-  ;; when html-inspector-views/standard is loaded as well.
-  (when-let (fn-symbol (and (find-package "HTML-INSPECTOR-VIEWS/STANDARD")
-                            (find-symbol "VAR-DEFINITION-LOCATION"
-                                         "HTML-INSPECTOR-VIEWS/STANDARD")))
-    (funcall (symbol-function fn-symbol) symbol)))
 
 (defmethod text-representation ((refs symbol-refs))
   (-> refs
