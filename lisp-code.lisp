@@ -137,11 +137,10 @@
         (include-script "scrollHighlightIntoView(window.currentInspectorView)")
         (when-let (c (find-component pathname))
           (html
-            (:small
-             (object-ref c :highlight t)
-             (:i (esc " from system "))
-             (object-ref (asdf:component-system c) :highlight t))
-            (:hr :style "color:gray;background-color:gray;height:1px;border-width:0;")))
+            (:div :class "inspector-index" :style "text-align:right;padding-right:10px"
+                  (:small 
+                   (:i (esc "system ")) (object-ref (asdf:component-system c))
+                   (:i (esc ", component ")) (object-ref c)))))
         (html
           (:div
            (-> pathname
