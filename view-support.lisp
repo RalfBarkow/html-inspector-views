@@ -201,9 +201,11 @@
 ;;
 
 (defun encode-base32 (plain-string)
-  (cl-base32:bytes-to-base32
-   (flexi-streams:string-to-octets plain-string :external-format :utf-8)))
+  (str:replace-all "=" "0"
+                   (cl-base32:bytes-to-base32
+                    (flexi-streams:string-to-octets plain-string :external-format :utf-8))))
 
 (defun decode-base32 (base32-string)
-  (flexi-streams:octets-to-string (base32:base32-to-bytes base32-string)
-                                  :external-format :utf-8))
+  (flexi-streams:octets-to-string
+   (base32:base32-to-bytes (str:replace-all "0" "=" base32-string))
+   :external-format :utf-8))
