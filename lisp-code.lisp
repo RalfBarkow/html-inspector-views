@@ -318,20 +318,24 @@
   ((symbol :initarg :symbol)
    (refs :initarg :refs)))
 
-(defclass var-definition-location ()
+(defclass var-definition ()
   ((symbol :initarg :symbol)
    (pathname :initarg :pathname)
    (offset :initarg :offset)))
 
+(defun var-definition (symbol)
+  (let ((var-loc (multiple-value-list (var-definition-location symbol))))
+    (when (first var-loc)
+      (make-instance 'var-definition
+                     :symbol symbol
+                     :pathname (first var-loc)
+                     :offset (second var-loc)))))
+
 (defun symbol-refs (symbol)
   (let ((refs '())
-        (var-loc (multiple-value-list (var-definition-location symbol))))
-    (when (first var-loc)
-      (push (cons :var (make-instance 'var-definition-location
-                                      :symbol symbol
-                                      :pathname (first var-loc)
-                                      :offset (second var-loc)))
-            refs))
+        (var-def-loc (var-definition symbol)))
+    (when var-def-loc
+      (push (cons :var var-def-loc) refs))
     (when (fboundp symbol)
       (push (cons :function (symbol-function symbol)) refs))
     (when-let (class (find-class symbol nil))
@@ -391,12 +395,12 @@
                                 :columns '("Property" "Value")
                                 :display (list #'car #'cdr))))))
 
-(defmethod text-representation ((var-loc var-definition-location))
-  (-> var-loc
+(defmethod text-representation ((var-def var-definition))
+  (-> var-def
     (slot-value 'symbol)
     symbol-name
     str:downcase))
 
-(defview 👀source (var-loc var-definition-location)
-  (with-slots (pathname offset) var-loc
+(defview 👀source (var-def var-definition)
+  (with-slots (pathname offset) var-def
       (source-view pathname offset)))
