@@ -54,7 +54,7 @@
                  (if (= layer 0)
                      (progn
                        (setf layer (compute-layer system))
-                       (fset:adjoinf layers system layer)))
+                       (fset:includef layers system layer)))
                  layer))
              (compute-layer (system)
                (+ 1
