@@ -42,7 +42,7 @@
                   (html
                     (:tr
                      (:td (esc (-> type symbol-name str:downcase)))
-                     (:td (:a :href url :target "_blank" (esc url)))))))))))
+                     (:td (:a :href url :target "_blank" (esc (text-representation url))))))))))))
 
 ;;
 ;; References and actions
