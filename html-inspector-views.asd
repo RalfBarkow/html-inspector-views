@@ -11,7 +11,8 @@
   :serial t
   :depends-on (#:cl-who
                #:cl-base32
-               #:flexi-streams)
+               #:flexi-streams
+               #:str)
   :components ((:file "package")
                (:file "thunks")
                (:file "html")
