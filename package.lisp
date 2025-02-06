@@ -1,6 +1,6 @@
 ;;;; Package definition
 ;;
-;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
+;;;; Copyright (c) 2024-2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (defpackage :html-inspector-views
   (:use :cl)
@@ -30,6 +30,7 @@
            #:object-ref #:action-button #:eval-button
            #:get-input #:*get-input-fn*
            #:add-asset-path #:include-js #:include-css #:include-script
+           #:transclude
            #:html-table
            #:list-view
            #:enumerated-list-view

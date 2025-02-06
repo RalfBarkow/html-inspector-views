@@ -1,6 +1,6 @@
 ;;;; Generation of HTML with object references
 ;;
-;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
+;;;; Copyright (c) 2024-2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (in-package #:html-inspector-views)
 
@@ -80,7 +80,7 @@ becomes the HTML element's id.")
 (defun input-id ()
   (symbol-name (gensym "input-")))
 
-(defun object-ref (object &key (display nil display?) (highlight nil) (select nil))
+(defun object-ref (object &key (display nil) (highlight nil) (select nil))
   (let ((html-id (inspect-id object :select select))
         (label (typecase display
                  (null object)
@@ -146,3 +146,13 @@ becomes the HTML element's id.")
 
 (defun include-script (js-code)
   (add-asset (cons :script js-code)))
+
+;;
+;; Add a transclusion
+;;
+
+(defun transclude (view)
+  (let ((html-id (symbol-name (gensym "transclusion-"))))
+    (html
+      (:div :id html-id))
+    (push (cons html-id view) (accumulator-references *view-accumulator*))))
