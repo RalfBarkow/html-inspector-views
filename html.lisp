@@ -151,7 +151,7 @@ becomes the HTML element's id.")
 ;; Add a transclusion
 ;;
 
-(defun transclude (view)
+(defun transclusion (view)
   (let ((html-id (symbol-name (gensym "transclusion-"))))
     (html
       (:div :id html-id))

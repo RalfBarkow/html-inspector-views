@@ -30,7 +30,7 @@
            #:object-ref #:action-button #:eval-button
            #:get-input #:*get-input-fn*
            #:add-asset-path #:include-js #:include-css #:include-script
-           #:transclude
+           #:transclusion
            #:html-table
            #:list-view
            #:enumerated-list-view
