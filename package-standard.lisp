@@ -19,8 +19,7 @@
            #:file-content-view
            #:mime-type
            #:*image*
-           #:source-as-html
-           #:source-view
+           #:source-view #:source-code-view #:source-as-html
            #:parse-lisp-code
            #:render-as-html
            #:render-one-form-as-html

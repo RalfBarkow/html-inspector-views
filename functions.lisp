@@ -19,24 +19,7 @@
 ;;
 
 (defview 👀source (object function)
-  (source-code-view object))
-
-(defun source-code-view (object)
-  (multiple-value-bind (pathname offset)
-      (source-code-location object)
-    (source-view pathname offset)))
-
-;;
-;; Source code for a single toplevel form rendered as HTML
-;;
-
-(defun source-as-html (object)
-  (multiple-value-bind (pathname offset)
-      (source-code-location object)
-    (when pathname
-      (-> pathname
-          parse-lisp-code
-          (render-one-form-as-html offset)))))
+  (source-code-view object :in-file? t))
 
 ;;
 ;; Methods of a generic function
@@ -110,7 +93,7 @@
 ;; Source code
 
 (defview 👀source (object method)
-  (source-code-view object))
+  (source-code-view object :in-file? t))
 
 ;;
 ;; Thunks

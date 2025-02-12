@@ -114,7 +114,7 @@
 ;;
 
 (defview 👀source (object package)
-  (source-code-view object))
+  (source-code-view object :in-file? t))
 
 ;;
 ;; The package's files

@@ -128,24 +128,48 @@
 
 (defun source-view (pathname &optional offset)
   (when pathname
-      (html-view :title "Source code" :priority 1
-        (add-asset-path "/html-inspector-views/"
-                        (asdf:system-relative-pathname
-                         :html-inspector-views
-                         "assets/html-inspector-views"))
-        (include-js "/html-inspector-views/js/scroll-into-view.js")
-        (include-script "scrollHighlightIntoView(window.currentInspectorView)")
-        (when-let (c (find-component pathname))
-          (html
-            (:div :class "inspector-index" :style "text-align:right;padding-right:10px"
-                  (:small 
-                   (:i (esc "system ")) (object-ref (asdf:component-system c))
-                   (:i (esc ", component ")) (object-ref c)))))
+    (html-view :title "Source code" :priority 1
+      (add-asset-path "/html-inspector-views/"
+                      (asdf:system-relative-pathname
+                       :html-inspector-views
+                       "assets/html-inspector-views"))
+      (include-js "/html-inspector-views/js/scroll-into-view.js")
+      (include-script "scrollHighlightIntoView(window.currentInspectorView)")
+      (when-let (c (find-component pathname))
         (html
-          (:div
-           (-> pathname
-               parse-lisp-code
-               (render-as-html :highlight-at-offset offset)))))))
+          (:div :class "inspector-index" :style "text-align:right;padding-right:10px"
+                (:small 
+                 (:i (esc "system ")) (object-ref (asdf:component-system c))
+                 (:i (esc ", component ")) (object-ref c)))))
+      (html
+        (:div
+         (-> pathname
+             parse-lisp-code
+             (render-as-html :highlight-at-offset offset)))))))
+
+(defun single-form-source-view (pathname offset)
+  (when pathname
+    (html-view :title "Source code" :priority 1
+      (html
+        (:div
+         (-> pathname
+             parse-lisp-code
+             (render-one-form-as-html offset)))))))
+
+(defun source-code-view (object &key in-file?)
+  (multiple-value-bind (pathname offset)
+      (source-code-location object)
+    (if in-file?
+        (source-view pathname offset)
+        (single-form-source-view pathname offset))))
+
+(defun source-as-html (object)
+  (multiple-value-bind (pathname offset)
+      (source-code-location object)
+    (when pathname
+      (-> pathname
+          parse-lisp-code
+          (render-one-form-as-html offset)))))
 
 ;;
 ;; Render code as HTML with syntax highlighting and embedded links
