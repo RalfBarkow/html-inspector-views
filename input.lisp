@@ -90,7 +90,12 @@
       (loop for c across (coerce choices 'vector)
             for index from 0
             do (let ((html-id (input-id (cons view-var index))))
-                 (html
-                   (:div
-                    (:input :type "checkbox" :id html-id)
-                    (:label :for html-id (esc c))))))))))
+                 (if (consp c)
+                     (html
+                       (:div
+                        (:input :type "checkbox" :id html-id :value (cdr c))
+                        (:label :for html-id (esc (car c)))))
+                     (html
+                       (:div
+                        (:input :type "checkbox" :id html-id)
+                        (:label :for html-id (esc c)))))))))))
