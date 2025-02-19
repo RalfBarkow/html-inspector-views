@@ -41,4 +41,8 @@
            #:include-lisp-highlight-assets #:include-html-beautify-assets
            #:lisp-snippet #:html-snippet
            #:graphviz-view #:dot-string
-           #:encode-base32 #:decode-base32))
+           #:encode-base32 #:decode-base32
+           #:select
+           #:parametrized-view #:view-thunk #:view-vars
+           #:get-view-var #:set-view-var
+           #:*get-view-var-fn* #:*set-view-var-fn*))

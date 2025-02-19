@@ -19,6 +19,7 @@
                (:file "title-bar")
                (:file "views")
                (:file "view-support")
+               (:file "input")
                (:file "gui-class")))
 
 (asdf:defsystem #:html-inspector-views/templates

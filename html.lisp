@@ -77,9 +77,6 @@ becomes the HTML element's id.")
 (defun eval-id (thunk)
   (html-id "eval-" thunk))
 
-(defun input-id ()
-  (symbol-name (gensym "input-")))
-
 (defun object-ref (object &key (display nil) (highlight nil) (select nil))
   (let ((html-id (inspect-id object :select select))
         (label (typecase display
@@ -103,17 +100,6 @@ becomes the HTML element's id.")
     (:button :id (eval-id thunk)
              :class "inspector-action"
              (str label))))
-
-;;
-;; Retrieve values from input elements
-;; The actual function must be provided by the inspector,
-;; by binding *get-input-fn*.
-;;
-
-(defvar *get-input-fn*)
-
-(defun get-input (html-id)
-  (funcall *get-input-fn* html-id))
 
 ;;
 ;; Add an asset unless it's already in place

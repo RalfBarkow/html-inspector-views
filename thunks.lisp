@@ -7,7 +7,7 @@
 (defclass thunk ()
   ((fn :reader fn :initarg :fn)))
 
-(defmacro thunk (&rest body)
+(defmacro thunk (&body body)
   `(make-instance 'thunk :fn #'(lambda () ,@body)))
 
 (defgeneric eval-thunk (object)
