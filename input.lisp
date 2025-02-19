@@ -44,23 +44,6 @@
     (funcall *set-view-var-fn* kw value)))
 
 ;;
-;; Input elements
-;;
-
-(defun select (view-var label choices)
-  (let ((html-id (input-id view-var)))
-    (html
-      (:div
-       (:label :for html-id (esc label))
-       (:select :id html-id
-         (loop for c across (coerce choices 'vector)
-               do (if (consp c)
-                      (html
-                        (:option :value (cdr c) (esc (car c))))
-                      (html
-                        (:option (esc c))))))))))
-
-;;
 ;; Refreshable parametrized HTML snippets
 ;;
 
@@ -81,3 +64,33 @@
          (:div :id ,html-id-symbol))
        (push (cons ,html-id-symbol ,snippet-symbol)
              (accumulator-references *view-accumulator*)))))
+
+;;
+;; Input elements
+;;
+
+(defun select (view-var label choices)
+  (let ((html-id (input-id view-var)))
+    (html
+      (:div
+       (:label :for html-id (esc label))
+       (:select :id html-id
+         (loop for c across (coerce choices 'vector)
+               do (if (consp c)
+                      (html
+                        (:option :value (cdr c) (esc (car c))))
+                      (html
+                        (:option (esc c))))))))))
+
+(defun checkboxes (view-var label choices)
+  (html
+    (:div
+     (:fieldset
+      (:legend (esc label))
+      (loop for c across (coerce choices 'vector)
+            for index from 0
+            do (let ((html-id (input-id (cons view-var index))))
+                 (html
+                   (:div
+                    (:input :type "checkbox" :id html-id)
+                    (:label :for html-id (esc c))))))))))
