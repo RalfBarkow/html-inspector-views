@@ -43,6 +43,6 @@
            #:graphviz-view #:dot-string
            #:encode-base32 #:decode-base32
            #:select #:checkboxes
-           #:parametrized-view #:view-thunk #:view-vars
+           #:parametrized-subview #:view-thunk #:view-vars
            #:get-view-var #:set-view-var
            #:*get-view-var-fn* #:*set-view-var-fn*))

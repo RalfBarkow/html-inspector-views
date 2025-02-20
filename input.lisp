@@ -47,16 +47,16 @@
 ;; Refreshable parametrized HTML snippets
 ;;
 
-(defclass parametrized-view ()
+(defclass parametrized-subview ()
   ((view-vars :reader view-vars :initarg :view-vars)
    (thunk :reader view-thunk :initarg :view-thunk)))
 
-(defmacro parametrized-view (view-vars &body body)
+(defmacro parametrized-subview (view-vars &body body)
   (assert (consp view-vars))
   (dolist (v view-vars) (assert (keywordp v)))
   (let ((html-id-symbol (gensym))
         (snippet-symbol (gensym)))
-    `(let* ((,snippet-symbol (make-instance 'parametrized-view
+    `(let* ((,snippet-symbol (make-instance 'parametrized-subview
                                             :view-vars (quote ,view-vars)
                                             :view-thunk (thunk ,@body)))
             (,html-id-symbol (symbol-name (gensym "pview-"))))
@@ -82,7 +82,7 @@
                       (html
                         (:option (esc c))))))))))
 
-(defun checkboxes (view-var label choices)
+(defun checkboxes (view-var label choices &key (checked nil))
   (html
     (:div
      (:fieldset
@@ -93,9 +93,14 @@
                  (if (consp c)
                      (html
                        (:div
-                        (:input :type "checkbox" :id html-id :value (cdr c))
+                        (:input :type "checkbox"
+                                :id html-id
+                                :value (cdr c)
+                                :checked (member (car c) checked :test #'string= ))
                         (:label :for html-id (esc (car c)))))
                      (html
                        (:div
-                        (:input :type "checkbox" :id html-id)
+                        (:input :type "checkbox"
+                                :id html-id
+                                :checked (member (car c) checked :test #'string= ))
                         (:label :for html-id (esc c)))))))))))
