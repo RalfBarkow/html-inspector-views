@@ -62,6 +62,7 @@
                (:file "strings")
                (:file "symbols")
                (:file "lists")
+               (:file "arrays")
                (:file "hash-tables")
                (:file "swank")
                (:file "functions")
