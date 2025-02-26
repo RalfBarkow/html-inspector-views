@@ -9,8 +9,7 @@
   (:import-from :arrow-macros
    :-> :-<> :->> :-<>> :<> :some-> :some->>)
   (:import-from :cl-who :esc :fmt :htm :str)
-  (:export #:👀print-string
-           #:👀representations
+  (:export #:👀representations
            #:👀slots #:slot-names
            #:👀error-message
            #:👀symbols

@@ -133,3 +133,8 @@
 
 ;; Generic function for configuring the operations view
 (defgeneric open-package-operations? (object package-name))
+
+;; Printed representation of an object
+(defview 👀print-string (object t)
+  nil)
+
