@@ -1,6 +1,6 @@
 ;;;; Views for Lisp source code
 ;;
-;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
+;;;; Copyright (c) 2024-2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (in-package #:html-inspector-views/standard)
 
@@ -126,6 +126,8 @@
 ;; at "offset" highlighted.
 ;;
 
+(defvar *current-source-code-file* nil)
+
 (defun source-view (pathname &optional offset)
   (when pathname
     (html-view :title "Source code" :priority 1
@@ -141,20 +143,23 @@
                 (:small 
                  (:i (esc "system ")) (object-ref (asdf:component-system c))
                  (:i (esc ", component ")) (object-ref c)))))
-      (html
-        (:div
-         (-> pathname
+      (let ((*current-source-code-file* pathname))
+        (html
+          (:div
+           (-> pathname
              parse-lisp-code
-             (render-as-html :highlight-at-offset offset)))))))
+             (render-as-html :highlight-at-offset offset))))))))
 
 (defun single-form-source-view (pathname offset)
   (when pathname
     (html-view :title "Source code" :priority 1
-      (html
-        (:div
-         (-> pathname
-             parse-lisp-code
-             (render-one-form-as-html offset)))))))
+      (let ((*current-source-code-file* pathname))
+        (html
+          (:div
+           (let ((*current-source-code-file* pathname))
+             (-> pathname
+               parse-lisp-code
+               (render-one-form-as-html offset)))))))))
 
 (defun source-code-view (object &key in-file?)
   (multiple-value-bind (pathname offset)
@@ -202,7 +207,7 @@
               (assert (eql position end))))
           (esc (str:substring position nil source))))))))
 
-;; Render just one toplevel form at OFFSET
+;; Render a single toplevel form at OFFSET
 
 (defun render-one-form-as-html (code offset)
   (with-slots (source concrete-syntax-tree) code
@@ -216,23 +221,34 @@
               (html
                 (:lisp-toplevel (render-toplevel-cst toplevel-cst source start)))))))))))
 
-;; Handle (in-package ...) as a special case, linking the package
-;; name to the package.
-
+;; For toplevel forms, dispatch on the head symbol
 (defun render-toplevel-cst (cst source position)
-  (if (and (cst:consp cst)
-           (eq (-> cst cst:first cst:raw) 'in-package))
-      (destructuring-bind (start . end) (cst:source cst)
-        (html (esc (str:substring position start source)))
-        (let ((position (render-cst (cst:first cst) source start))
-              (package-name (-> cst cst:second cst:raw)))
-          (html
-            (:span :id (inspect-id (find-package package-name))
-                   :class "inspector-inspect"
-                   (setf position (render-cst (cst:second cst) source position))))
-          (html (esc (str:substring position end source)))
-          end))
+  (if (cst:consp cst)
+      (let* ((head (-> cst cst:first cst:raw))
+             (linked-object (find-linked-object head cst)))
+        (if linked-object
+            (destructuring-bind (start . end) (cst:source cst)
+              (let ((position (render-cst (cst:first cst) source start)))
+                (html
+                  (esc (str:substring position start source))
+                  (:span :id (inspect-id linked-object)
+                         :class "inspector-inspect"
+                         (setf position (render-cst (cst:second cst) source position)))
+                  (esc (str:substring position end source)))
+                end))
+            (render-cst cst source position)))
       (render-cst cst source position)))
+
+(defgeneric find-linked-object (head cst))
+
+;; Default: no linked object
+(defmethod find-linked-object ((head t) cst)
+  nil)
+
+;; (in-package ...): link the package name to the package.
+(defmethod find-linked-object ((head (eql 'in-package)) cst)
+  (let ((package-name (-> cst cst:second cst:raw)))
+    (find-package package-name)))
 
 ;; render-cst takes the source position up to which the code has
 ;; already been rendered, and returns the position up to which it
