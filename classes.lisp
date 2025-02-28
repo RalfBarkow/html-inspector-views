@@ -33,7 +33,7 @@
         c2mop:class-slots
         thunk
         (list-view :title "Slots"
-                   :priority 1))))
+                   :priority 2))))
 
 ;;
 ;; Superclasses and subclasses
