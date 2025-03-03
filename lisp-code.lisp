@@ -203,7 +203,8 @@
                 (html
                   (:lisp-toplevel :highlight highlight?
                                   (setf position
-                                        (render-toplevel-cst toplevel-cst source start)))))
+                                        (render-toplevel-cst nil toplevel-cst
+                                                             source start)))))
               (assert (eql position end))))
           (esc (str:substring position nil source))))))))
 
@@ -219,24 +220,31 @@
             (when (and (>= offset start)
                        (< offset end))
               (html
-                (:lisp-toplevel (render-toplevel-cst toplevel-cst source start)))))))))))
+                (:lisp-toplevel (render-toplevel-cst nil toplevel-cst
+                                                      source start)))))))))))
 
 ;; For toplevel forms, dispatch on the head symbol
-(defun render-toplevel-cst (cst source position)
+
+(defgeneric render-toplevel-cst (head cst source position))
+
+(defmethod render-toplevel-cst ((head t) cst source position)
+  (let ((linked-object (find-linked-object head cst)))
+    (if linked-object
+        (destructuring-bind (start . end) (cst:source cst)
+          (let ((position (render-cst (cst:first cst) source start)))
+            (html
+              (esc (str:substring position start source))
+              (:span :id (inspect-id linked-object)
+                     :class "inspector-inspect"
+                     (setf position (render-cst (cst:second cst) source position)))
+              (esc (str:substring position end source)))
+            end))
+        (render-cst cst source position))))
+
+(defmethod render-toplevel-cst ((head null) cst source position)
   (if (cst:consp cst)
-      (let* ((head (-> cst cst:first cst:raw))
-             (linked-object (find-linked-object head cst)))
-        (if linked-object
-            (destructuring-bind (start . end) (cst:source cst)
-              (let ((position (render-cst (cst:first cst) source start)))
-                (html
-                  (esc (str:substring position start source))
-                  (:span :id (inspect-id linked-object)
-                         :class "inspector-inspect"
-                         (setf position (render-cst (cst:second cst) source position)))
-                  (esc (str:substring position end source)))
-                end))
-            (render-cst cst source position)))
+      (when-let (head (-> cst cst:first cst:raw))
+        (render-toplevel-cst head cst source position))
       (render-cst cst source position)))
 
 (defgeneric find-linked-object (head cst))

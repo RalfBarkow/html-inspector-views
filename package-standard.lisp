@@ -23,6 +23,7 @@
            #:parse-lisp-code
            #:render-as-html
            #:render-one-form-as-html
+           #:render-toplevel-cst
            #:find-linked-object
            #:*current-source-code-file*
            #:json-wrap #:json-unwrap #:json-data
