@@ -15,3 +15,7 @@
                              ("cdr" . ,(cdr object)))
                            :title "Cons pair" :priority 5))))
 
+
+(defmethod text-representation ((object cons))
+  (str:concat "(" (text-representation (car object))
+              " . " (text-representation (cdr object)) ")"))
