@@ -108,13 +108,14 @@
 
 (defun tree (cons-tree root?)
   (if (consp cons-tree)
-      (let ((head (and cons-tree (car cons-tree))))
+      (let ((head (and cons-tree (car cons-tree)))
+            (open-subtrees? (= (length cons-tree) 1)))
         (cond
           ((null (cdr cons-tree)) (object-ref head))
           (t (let* ((ul-classes (if root? "inspector-tree" "")))
                (if head
                    (html
-                    (:details :open t
+                    (:details :open open-subtrees?
                               (:summary (object-ref head))
                               (:ul :class ul-classes
                                    (loop for item in (cdr cons-tree)
