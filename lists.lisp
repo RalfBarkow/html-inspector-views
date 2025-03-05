@@ -17,5 +17,7 @@
 
 
 (defmethod text-representation ((object cons))
-  (str:concat "(" (text-representation (car object))
-              " . " (text-representation (cdr object)) ")"))
+  (if (consp (cdr object))
+      (call-next-method)
+      (str:concat "(" (text-representation (car object))
+                  " . " (text-representation (cdr object)) ")")))
