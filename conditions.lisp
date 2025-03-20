@@ -20,4 +20,6 @@
 
 (defview 👀error-message (object condition)
   (html-view :title "Error" :priority 1
-    (html (str (html-representation object)))))
+    (html (str (html-representation object))
+      (:br) (:br)
+      (transclusion (👀slots object)))))
