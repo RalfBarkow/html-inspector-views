@@ -15,6 +15,7 @@
            #:👀symbols
            #:👀use-list
            #:👀content
+           #:👀repository
            #:file-content-view
            #:mime-type
            #:*image*

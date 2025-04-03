@@ -224,3 +224,17 @@
       symbol-name
       str:downcase))
 
+;;
+;; Source repository view
+;;
+
+(defview 👀repository (system asdf/system:system)
+  (when-let (repo-list (asdf:system-source-control system))
+    (html-view :title "Repository" :priority 4
+               (html (:table :class "inspector-table"
+                       (:tr (:th (esc "VCS")) (:th (esc "URL")))
+                       (loop for (label . url) in (alexandria:plist-alist repo-list)
+                             do (html (:tr (:td (esc (symbol-name label)))
+                                           (:td (:a :href url
+                                                    :target "_blank"
+                                                    (esc url)))))))))))
