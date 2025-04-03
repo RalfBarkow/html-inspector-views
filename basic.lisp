@@ -11,8 +11,11 @@
 (defview 👀slots (object t)
   (when-let (values (slot-values object))
     (-> (key-value-table-view (thunk values)
-                              :title "Slots"
+                              :title (dimmed "Slots")
                               :priority 10))))
+
+(defun dimmed (label)
+  (format nil "<span style=\"color: #666;\">~a</span>" label))
 
 (defun slot-values (object)
   (when-let ((names (slot-names object)))
@@ -36,7 +39,7 @@
 ;;
 
 (defview 👀print-string (object t)
-  (html-view :title "Print" :priority 90
+  (html-view :title (dimmed "Print") :priority 90
     (html
      (:div :class "inspector-text"
            (esc (princ-to-string object))))))
@@ -50,7 +53,7 @@
 ;;
 
 (defview 👀operations (object t)
-  (html-view :title "Operations" :priority 95
+  (html-view :title (dimmed "Operations") :priority 95
     (let ((m-groups (-<> object
                          find-applicable-methods
                          (remove-if-not #'callable-with-one-arg? <>)

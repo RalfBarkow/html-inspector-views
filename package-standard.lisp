@@ -16,6 +16,7 @@
            #:👀use-list
            #:👀content
            #:👀repository
+           #:dimmed
            #:file-content-view
            #:mime-type
            #:*image*
