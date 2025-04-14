@@ -83,7 +83,9 @@
 
 (defun dependency-tree (system)
   (cons system
-        (mapcar #'dependency-tree (system-dependencies system))))
+        (mapcar #'dependency-tree
+                (sort (system-dependencies system)
+                      #'string< :key #'asdf:component-name))))
 
 (defclass missing-component ()
   ((name :reader component-name :initarg :name )))
