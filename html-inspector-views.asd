@@ -8,6 +8,7 @@
   :license  "BSD"
   :version "0.0.1"
   :homepage "https://codeberg.org/html-inspector-views/"
+  :source-control (:git "https://codeberg.org/khinsen/html-inspector-views.git")
   :serial t
   :depends-on (#:cl-who
                #:cl-base32
@@ -27,6 +28,8 @@
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
   :license  "BSD"
   :version "0.0.1"
+  :homepage "https://codeberg.org/html-inspector-views/"
+  :source-control (:git "https://codeberg.org/khinsen/html-inspector-views.git")
   :serial t
   :depends-on (#:html-inspector-views
                #:eco)
@@ -38,6 +41,8 @@
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
   :license  "BSD"
   :version "0.0.1"
+  :homepage "https://codeberg.org/html-inspector-views/"
+  :source-control (:git "https://codeberg.org/khinsen/html-inspector-views.git")
   :serial t
   :depends-on (#:html-inspector-views
                #:alexandria
