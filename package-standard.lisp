@@ -28,5 +28,6 @@
            #:render-toplevel-cst
            #:find-linked-object
            #:*current-source-code-file*
+           #:get-playground-content #:store-playground-content
            #:json-wrap #:json-unwrap #:json-data
            #+quicklisp #:*quicklisp*))

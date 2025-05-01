@@ -47,13 +47,16 @@
   :depends-on (#:html-inspector-views
                #:alexandria
                #:arrow-macros
+               #:babel
                #:cl-base64
+               #:cl-slug
                #:cl-who
                #:closer-mop
                #:eclector-concrete-syntax-tree
                #:fset
                #:local-time
                #:s-graphviz
+               #:sha1
                #:str
                #:swank
                #:trivial-clipboard
@@ -82,4 +85,5 @@
                (:file "fset")
                (:file "hyperspec")
                (:file "lisp-code")
+               (:file "playgrounds")
                (:file "json")))
