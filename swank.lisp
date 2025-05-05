@@ -5,6 +5,15 @@
 (in-package #:html-inspector-views/standard)
 
 ;;
+;; Some swank backends do not implement some lookups. Replace
+;; "not implemented" with an empty result list.
+;;
+
+(defun check-for-not-implemented (result)
+  (unless (eq result :not-implemented)
+    result))
+
+;;
 ;; Function name
 ;;
 
@@ -77,6 +86,7 @@
   (->> fn
        function-name
        swank-backend:who-calls
+       check-for-not-implemented
        (mapcar #'car)
        (mapcar #'find-callable)))
 
@@ -111,6 +121,7 @@
   (->> class
        class-name
        swank-backend:who-specializes
+       check-for-not-implemented
        (mapcar #'(lambda (d) (find-specializer (car d) class)))
        (remove nil)))
 
