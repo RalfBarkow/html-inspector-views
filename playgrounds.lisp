@@ -96,3 +96,59 @@
   (alexandria:write-string-into-file string
                                      (-> object class-of playground-pathname)
                                      :if-exists :supersede))
+
+;;
+;; Evaluate a code selection in a playground
+;;
+
+(defun playground-eval (object position1 position2)
+  (when-let (form (playground-toplevel-or-selection object position1 position2))
+    (let ((package (package-of form)))
+      (-> form
+          s-exp
+          (add-object-bindings object package)
+          eval))))
+
+(defun playground-toplevel-or-selection (object position1 position2)
+  (let* ((content (get-playground-content object))
+         (cst (concrete-syntax-tree-of (parse-lisp-code content))))
+    (dolist (form cst)
+      (when (and (<= (car (cst:source (cst-of form))) position1)
+                 (>= (cdr (cst:source (cst-of form))) position2))
+        (if (= position1 position2)
+            (return form)
+            (return (-> form
+                        (narrow-to-subform position1 position2))))))))
+
+(defgeneric narrow-to-subform (form position1 position2)
+  (:method ((form toplevel-form) position1 position2)
+    (make-instance 'toplevel-form
+                   :cst (narrow-to-subform (cst-of form) position1 position2)
+                   :package (package-of form)))
+  (:method ((form cst:cst) position1 position2)
+    form)
+  (:method ((form cst:cons-cst) position1 position2)
+    (loop for item = form then (cst:rest item)
+          while (cst:consp item)
+          do (let ((subform (cst:first item)))
+               (when (and (<= (car (cst:source subform)) position1)
+                          (>= (cdr (cst:source subform)) position2))
+                 (return subform)))
+          finally (return form))))
+
+(defgeneric s-exp (cst)
+  (:method ((cst cst:cst))
+    (error "Unexpected cst"))
+  (:method ((cst cst:atom-cst))
+    (cst:raw cst))
+  (:method ((cst cst:cons-cst))
+    (cons (s-exp (cst:first cst))
+          (s-exp (cst:rest cst))))
+  (:method ((form toplevel-form))
+    (s-exp (cst-of form))))
+
+(defun add-object-bindings (s-exp object package)
+  (let ((star-symbol (intern "*" package)))
+    `(let ((,star-symbol ,object))
+       ,s-exp)))
+
