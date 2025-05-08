@@ -79,8 +79,12 @@
 ;;
 
 (defclass lisp-code ()
-  ((source :reader source :initarg :source)
-   (concrete-syntax-tree :reader concrete-syntax-tree :initform nil)))
+  ((source :reader source-of :initarg :source)
+   (concrete-syntax-tree :reader concrete-syntax-tree-of :initform nil)))
+
+(defclass toplevel-form ()
+  ((cst :reader cst-of :initarg :cst)
+   (package :reader package-of :initarg :package)))
 
 (defgeneric parse-lisp-code (input))
 
@@ -92,11 +96,14 @@
          (code (make-instance 'lisp-code :source input))
          (eclector.reader:*client* client)
          (eof-value (make-symbol "EOF")))
-    (with-input-from-string (input (source code))
+    (with-input-from-string (input (source-of code))
       (setf (slot-value code 'concrete-syntax-tree)
-            (loop for toplevel-form = (read-with-recovery client input eof-value)
+            (loop for package = (current-package client)
+                  for toplevel-form = (read-with-recovery client input eof-value)
                   until (eq toplevel-form eof-value)
-                  collect toplevel-form))
+                  collect (make-instance 'toplevel-form
+                                         :cst toplevel-form
+                                         :package package)))
       code)))
 
 (defun read-with-recovery (client input eof-value)
@@ -193,8 +200,8 @@
       (:pre
        (:code
         (let ((position 0))
-          (dolist (toplevel-cst concrete-syntax-tree)
-            (destructuring-bind (start . end) (cst:source toplevel-cst)
+          (dolist (toplevel concrete-syntax-tree)
+            (destructuring-bind (start . end) (cst:source (cst-of toplevel))
               (esc (str:substring position start source))
               (let ((highlight? (and highlight-at-offset
                                      (>= highlight-at-offset start)
@@ -203,7 +210,7 @@
                 (html
                   (:lisp-toplevel :highlight highlight?
                                   (setf position
-                                        (render-toplevel-cst nil toplevel-cst
+                                        (render-toplevel-cst nil (cst-of toplevel)
                                                              source start)))))
               (assert (eql position end))))
           (esc (str:substring position nil source))))))))
@@ -215,12 +222,12 @@
     (html
       (:pre
        (:code
-        (dolist (toplevel-cst concrete-syntax-tree)
-          (destructuring-bind (start . end) (cst:source toplevel-cst)
+        (dolist (toplevel concrete-syntax-tree)
+          (destructuring-bind (start . end) (cst:source (cst-of toplevel))
             (when (and (>= offset start)
                        (< offset end))
               (html
-                (:lisp-toplevel (render-toplevel-cst nil toplevel-cst
+                (:lisp-toplevel (render-toplevel-cst nil (cst-of toplevel)
                                                       source start)))))))))))
 
 ;; For toplevel forms, dispatch on the head symbol
