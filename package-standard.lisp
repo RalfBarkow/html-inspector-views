@@ -29,6 +29,7 @@
            #:find-linked-object
            #:*current-source-code-file*
            #:get-playground-content #:store-playground-content
+           #:playground-cache-directory
            #:playground-eval
            #:json-wrap #:json-unwrap #:json-data
            #+quicklisp #:*quicklisp*))
