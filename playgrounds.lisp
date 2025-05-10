@@ -107,7 +107,7 @@
       (-> form
           s-exp
           (add-object-bindings object package)
-          eval))))
+          eval-or-error))))
 
 (defun playground-toplevel-or-selection (object position1 position2)
   (let* ((content (get-playground-content object))
@@ -152,3 +152,6 @@
     `(let ((,star-symbol ,object))
        ,s-exp)))
 
+(defun eval-or-error (form)
+  (handler-case (eval form)
+    (error (c) c)))
