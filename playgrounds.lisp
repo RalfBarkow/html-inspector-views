@@ -137,10 +137,15 @@
           finally (return form))))
 
 (defgeneric s-exp (cst)
+  (:method ((object t))
+    object)
+  (:method ((cst symbol-proxy))
+    (with-slots (name package-name) cst
+        (intern name (find-package package-name))))
   (:method ((cst cst:cst))
     (error "Unexpected cst"))
   (:method ((cst cst:atom-cst))
-    (cst:raw cst))
+    (s-exp (cst:raw cst)))
   (:method ((cst cst:cons-cst))
     (cons (s-exp (cst:first cst))
           (s-exp (cst:rest cst))))
