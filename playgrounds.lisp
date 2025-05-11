@@ -163,13 +163,15 @@
 
 (defclass eval-error ()
   ((condition :initarg :condition)
-   (stack :initarg :stack)))
+   (stack :initarg :stack)
+   (form :initarg :form)))
 
 (defun eval-or-error (form)
   (handler-case (eval form)
     (error (c) (make-instance 'eval-error
                               :condition c
-                              :stack (truncate-stack (dissect:stack) 'eval-or-error)))))
+                              :stack (truncate-stack (dissect:stack) 'eval-or-error)
+                              :form form))))
 
 (defun truncate-stack (stack fn-symbol)
   (loop for item in stack
