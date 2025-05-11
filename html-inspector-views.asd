@@ -52,6 +52,7 @@
                #:cl-slug
                #:cl-who
                #:closer-mop
+               #:dissect
                #:eclector-concrete-syntax-tree
                #:fset
                #:local-time

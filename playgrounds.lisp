@@ -152,6 +152,36 @@
     `(let ((,star-symbol ,object))
        ,s-exp)))
 
+;;
+;; Code evaluation with error and stack trace display
+;;
+
+(defclass eval-error ()
+  ((condition :initarg :condition)
+   (stack :initarg :stack)))
+
 (defun eval-or-error (form)
   (handler-case (eval form)
-    (error (c) c)))
+    (error (c) (make-instance 'eval-error
+                              :condition c
+                              :stack (truncate-stack (dissect:stack) 'eval-or-error)))))
+
+(defun truncate-stack (stack fn-symbol)
+  (loop for item in stack
+        until (eq (dissect:call item) fn-symbol)
+        collect item))
+
+(defmethod html-representation ((object eval-error) &optional id)
+  (let ((error (slot-value object 'condition)))
+    (html (:span :class "inspector-error"
+                 (:i (esc (-> error type-of symbol-name str:downcase))
+                     (esc ": "))))
+    (html-representation error id)))
+
+(defview 👀error (error eval-error)
+  (👀error-message (slot-value error 'condition)))
+
+(defview 👀stack (error eval-error)
+  (-> (slot-value error 'stack)
+      👀items
+      (rename :title "Stack" :priority 3)))
