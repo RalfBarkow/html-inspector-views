@@ -51,8 +51,14 @@
   (let* ((class (class-of object))
          (name (class-name class))
          (package (playground-package object)))
-    (format nil ";; Playground for class ~a~%~%(in-package #:~a)~%~%"
-            (symbol-name name) (package-name package))))
+    (format nil ";; Playground for class ~a~%~%(in-package #:~a)~%~%~
+                 ~@[(with-slots (~{~a~^ ~}) *~%  )~]"
+            (symbol-name name) (package-name package)
+            (let ((*package* package))
+              (->> object
+                slot-names
+                (mapcar #'prin1-to-string)
+                (mapcar #'str:downcase))))))
 
 ;;
 ;; Compute the file name for persistent storage of the playground
