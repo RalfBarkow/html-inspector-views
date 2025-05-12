@@ -52,8 +52,12 @@
          (name (class-name class))
          (package (playground-package object)))
     (format nil ";; Playground for class ~a~%~%(in-package #:~a)~%~%~
-                 ~@[(with-slots (~{~a~^ ~}) *~%  )~]"
+                 ;; Inspect the package~%~
+                 (find-package \"~a\")~%~%~
+                 ;; Work with the slot values~%~
+                 ~@[(with-slots (~{~a~^ ~}) *~%  )~%~]"
             (symbol-name name) (package-name package)
+            (package-name package)
             (let ((*package* package))
               (->> object
                 slot-names
