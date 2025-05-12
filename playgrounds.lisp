@@ -176,12 +176,13 @@
   (handler-case (eval form)
     (error (c) (make-instance 'eval-error
                               :condition c
-                              :stack (truncate-stack (dissect:stack) 'eval-or-error)
+                              :stack (truncate-stack (dissect:stack)
+                                                     '(eval-or-error playground-eval))
                               :form form))))
 
-(defun truncate-stack (stack fn-symbol)
+(defun truncate-stack (stack fn-symbols)
   (loop for item in stack
-        until (eq (dissect:call item) fn-symbol)
+        until (member (dissect:call item) fn-symbols :test #'eq)
         collect item))
 
 (defmethod html-representation ((object eval-error) &optional id)
