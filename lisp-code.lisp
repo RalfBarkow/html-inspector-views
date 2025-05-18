@@ -115,12 +115,12 @@
 
 (defview 👀source (code lisp-code)
   (-> code
-    source
+    source-of
     (lisp-code-view :title "Source" :priority 1)))
 
 (defview 👀read (code lisp-code)
   (-> code
-    concrete-syntax-tree
+    concrete-syntax-tree-of
     👀items
     (rename :title "CST" :priority 3)))
 
