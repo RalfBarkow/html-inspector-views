@@ -160,13 +160,12 @@
 (defun single-form-source-view (pathname offset)
   (when pathname
     (html-view :title "Source code" :priority 1
-      (let ((*current-source-code-file* pathname))
-        (html
-          (:div
-           (let ((*current-source-code-file* pathname))
-             (-> pathname
+      (html
+        (:div
+         (let ((*current-source-code-file* pathname))
+           (-> pathname
                parse-lisp-code
-               (render-one-form-as-html offset)))))))))
+               (render-one-form-as-html offset))))))))
 
 (defun source-code-view (object &key in-file?)
   (multiple-value-bind (pathname offset)

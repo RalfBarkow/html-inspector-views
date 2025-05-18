@@ -59,8 +59,8 @@
                          (remove-if-not #'callable-with-one-arg? <>)
                          (fset:convert 'fset:seq <>)
                          (fset:sort-and-group #'string<
-                                              :key #'method-package-name))))
-      (html
+                                              :key #'method-package-name)))) 
+     (html
         (fset:do-seq (methods m-groups)
           (let* ((package (method-package (fset:first methods)))
                  (package-name (package-name package)))
