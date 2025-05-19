@@ -85,6 +85,7 @@
                (:file "s-graphviz")
                (:file "fset")
                (:file "hyperspec")
+               (:file "lisp-parser")
                (:file "lisp-code")
                (:file "playgrounds")
                (:file "json")))

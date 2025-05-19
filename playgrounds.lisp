@@ -121,8 +121,8 @@
 
 (defun playground-toplevel-or-selection (object position1 position2)
   (let* ((content (get-playground-content object))
-         (cst (concrete-syntax-tree-of (parse-lisp-code content))))
-    (dolist (form cst)
+         (tlfs (top-level-forms-of (parse-lisp-code content))))
+    (dolist (form tlfs)
       (when (and (<= (car (cst:source (cst-of form))) position1)
                  (>= (cdr (cst:source (cst-of form))) position2))
         (if (= position1 position2)
@@ -145,22 +145,6 @@
                           (>= (cdr (cst:source subform)) position2))
                  (return subform)))
           finally (return form))))
-
-(defgeneric s-exp (cst)
-  (:method ((object t))
-    object)
-  (:method ((cst symbol-proxy))
-    (with-slots (name package-name) cst
-        (intern name (find-package package-name))))
-  (:method ((cst cst:cst))
-    (error "Unexpected cst"))
-  (:method ((cst cst:atom-cst))
-    (s-exp (cst:raw cst)))
-  (:method ((cst cst:cons-cst))
-    (cons (s-exp (cst:first cst))
-          (s-exp (cst:rest cst))))
-  (:method ((form toplevel-form))
-    (s-exp (cst-of form))))
 
 (defun add-object-bindings (s-exp object package)
   (let ((star-symbol (intern "*" package)))

@@ -23,13 +23,15 @@
            #:source-view #:source-code-view #:source-as-html
            #:var-definition
            #:parse-lisp-code
+           #:source-of #:top-level-forms-of
+           #:cst-of #:package-of
+           #:s-exp
            #:render-as-html
            #:render-one-form-as-html
            #:render-toplevel-cst
            #:find-linked-object
            #:*current-source-code-file*
            #:get-playground-content #:store-playground-content
-           #:s-exp
            #:playground-cache-directory
            #:playground-eval
            #:json-wrap #:json-unwrap #:json-data

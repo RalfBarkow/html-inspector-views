@@ -5,130 +5,6 @@
 (in-package #:html-inspector-views/standard)
 
 ;;
-;; Eclector interface
-;;
-;; The concrete-syntax-tree variant of Eclector does most of what we need.
-;;
-;; We extend the client with a slot that stores the current package,
-;; which is updated with every "in-package" form found at the top level.
-;; This is a decent heuristic for assigning packages to symbols, but
-;; it is not perfect. Lisp code can change *package* in many ways that are
-;; not detectable by static code analysis.
-;;
-
-(defclass code-view-client (eclector.concrete-syntax-tree::cst-client)
-  ((current-package :initform (find-package "CL-USER") :accessor current-package)))
-
-(defmethod eclector.reader:state-value ((client code-view-client) (aspect (eql '*package*)))
-  (current-package client))
-
-(defmethod eclector.parse-result:make-expression-result
-    ((client code-view-client) expression children source)
-  (when (and (consp expression)
-             (consp (cdr expression))
-             (null (cddr expression))
-             (eq (car expression) 'cl:in-package))
-    (let ((package-name (cadr expression)))
-      (setf (current-package client) (find-package package-name))))
-  (call-next-method))
-
-;; The standard client interns symbols as it encounters them. This is undesirable
-;; in general because a code view shouldn't modify packages. But it also fails
-;; for packages that are locked. We thus replace the symbol generation code
-;; in such a way that non-existing symbols are replaced by a symbol-proxy
-;; object that stores symbol name and package name.
-
-(defclass symbol-proxy ()
-  ((name :initarg :name)
-   (package-name :initarg :package-name)))
-
-(defmethod eclector.reader:interpret-symbol
-    ((client code-view-client) input-stream (package-indicator t) symbol-name internp)
-  (let* ((package (case package-indicator
-                    (:current (current-package client))
-                    (:keyword (find-package "KEYWORD"))
-                    (t        (let ((*package* (current-package client)))
-                                (find-package package-indicator))))))
-    (multiple-value-bind (symbol status)
-        (find-symbol symbol-name package)
-      (if status
-          symbol
-          (make-instance 'symbol-proxy
-                         :name symbol-name
-                         :package-name (package-name package))))))
-
-;; A nil value for package-indicator stands for uninterned symbols.
-
-(defmethod eclector.reader:interpret-symbol
-    ((client code-view-client) input-stream (package-indicator null) symbol-name internp)
-  (declare (ignore client input-stream internp))
-  (make-symbol symbol-name))
-
-;; A view on concrete syntax trees for use in development.
-
-(defview 👀items (cst cst:cons-cst)
-  (-> (loop for item = cst then (cst:rest item)
-            while (cst:consp item)
-            collect (cst:first item))
-    (multi-column-list-view :title "Items" :priority 1
-                            :columns '("Source" "Raw")
-                            :display (list #'cst:source #'cst:raw))))
-
-;;
-;; Class holding the source code and the concrete syntax tree
-;;
-
-(defclass lisp-code ()
-  ((source :reader source-of :initarg :source)
-   (concrete-syntax-tree :reader concrete-syntax-tree-of :initform nil)))
-
-(defclass toplevel-form ()
-  ((cst :reader cst-of :initarg :cst)
-   (package :reader package-of :initarg :package)))
-
-(defgeneric parse-lisp-code (input))
-
-(defmethod parse-lisp-code ((input pathname))
-  (parse-lisp-code (alexandria:read-file-into-string input)))
-
-(defmethod parse-lisp-code ((input string))
-  (let* ((client (make-instance 'code-view-client))
-         (code (make-instance 'lisp-code :source input))
-         (eclector.reader:*client* client)
-         (eof-value (make-symbol "EOF")))
-    (with-input-from-string (input (source-of code))
-      (setf (slot-value code 'concrete-syntax-tree)
-            (loop for package = (current-package client)
-                  for toplevel-form = (read-with-recovery client input eof-value)
-                  until (eq toplevel-form eof-value)
-                  collect (make-instance 'toplevel-form
-                                         :cst toplevel-form
-                                         :package package)))
-      code)))
-
-(defun read-with-recovery (client input eof-value)
-  (handler-bind
-      ((reader-error #'(lambda (c)
-                         (declare (ignore c))
-                         (invoke-restart 'eclector.reader:recover))))
-    (eclector.parse-result:read client input nil eof-value)))
-
-(defview 👀source (code lisp-code)
-  (-> code
-    source-of
-    (lisp-code-view :title "Source" :priority 1)))
-
-(defview 👀read (code lisp-code)
-  (-> code
-    concrete-syntax-tree-of
-    👀items
-    (rename :title "CST" :priority 3)))
-
-(defview 👀render (code lisp-code)
-  (html-view :title "Rendered" :priority 5
-    (render-as-html code)))
-
-;;
 ;; A view showing a source code file with the toplevel form
 ;; at "offset" highlighted.
 ;;
@@ -189,17 +65,17 @@
 ;; Render the whole source code file, with one toplevel form at OFFSET highlighted
 
 (defun render-as-html (code &key highlight-at-offset debug)
-  (with-slots (source concrete-syntax-tree) code
+  (with-slots (source top-level-forms) code
     (when debug
       (html
-        (object-ref concrete-syntax-tree
+        (object-ref top-level-forms
                     :display #'(lambda (_) (declare (ignore _)) "Concrete syntax tree"))
         (:hr)))
     (html
       (:pre
        (:code
         (let ((position 0))
-          (dolist (toplevel concrete-syntax-tree)
+          (dolist (toplevel top-level-forms)
             (destructuring-bind (start . end) (cst:source (cst-of toplevel))
               (esc (str:substring position start source))
               (let ((highlight? (and highlight-at-offset
@@ -217,11 +93,11 @@
 ;; Render a single toplevel form at OFFSET
 
 (defun render-one-form-as-html (code offset)
-  (with-slots (source concrete-syntax-tree) code
+  (with-slots (source top-level-forms) code
     (html
       (:pre
        (:code
-        (dolist (toplevel concrete-syntax-tree)
+        (dolist (toplevel top-level-forms)
           (destructuring-bind (start . end) (cst:source (cst-of toplevel))
             (when (and (>= offset start)
                        (< offset end))
