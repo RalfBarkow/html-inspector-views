@@ -171,6 +171,19 @@
        (:p (esc uiop:*uiop-version*))))))
 
 ;;
+;; A view for loaded foreign libraries
+;;
+
+(defview 👀foreign-libraries (object image)
+  (when-let (libs (cffi:list-foreign-libraries))
+    (multi-column-list-view libs
+                            :title "Foreign libraries" :priority 5
+                            :columns '("Name" "File")
+                            :display (list #'cffi:foreign-library-name
+                                           #'(lambda (l)
+                                               (slot-value l 'pathname))))))
+
+;;
 ;; A view for all registered but not loaded ASDF systems
 ;;
 
@@ -179,4 +192,4 @@
        (sort #'string<)
        (mapcar #'asdf:find-system <>)
        (list-view :title "Registered unloaded systems"
-                  :priority 5)))
+                  :priority 6)))

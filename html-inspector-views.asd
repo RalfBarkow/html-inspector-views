@@ -48,6 +48,7 @@
                #:alexandria
                #:arrow-macros
                #:babel
+               #:cffi
                #:cl-base64
                #:cl-slug
                #:cl-who
