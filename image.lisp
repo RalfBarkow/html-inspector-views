@@ -193,3 +193,15 @@
        (mapcar #'asdf:find-system <>)
        (list-view :title "Registered unloaded systems"
                   :priority 6)))
+
+;;
+;; A view for active threads
+;;
+
+(defview 👀threads (object image)
+  (when (and (member :thread-support *FEATURES*)
+             (find-package "BT"))
+    (-> (bt:all-threads)
+        👀items
+        (rename :title "Threads"
+                :priority 7))))
