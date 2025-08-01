@@ -46,4 +46,6 @@
            #:select #:checkboxes
            #:parametrized-subview #:view-thunk #:view-vars
            #:get-view-var #:set-view-var
-           #:*get-view-var-fn* #:*set-view-var-fn*))
+           #:*get-view-var-fn* #:*set-view-var-fn*
+           ;; For use by html-inspector-views/interactive
+           #:*view-accumulator* #:accumulator-references))

@@ -8,4 +8,5 @@
    :if-let :when-let :compose)
   (:import-from :arrow-macros
    :-> :-<> :->> :-<>> :<> :some-> :some->>)
-  (:import-from :cl-who :esc :fmt :htm :str))
+  (:import-from :cl-who :esc :fmt :htm :str)
+  (:export :subview :subview-thunk :subview-dependencies))
