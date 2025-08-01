@@ -90,3 +90,17 @@
                (:file "lisp-code")
                (:file "playgrounds")
                (:file "json")))
+
+(asdf:defsystem #:html-inspector-views/interactive
+  :description "Interactive inspector views"
+  :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
+  :license  "BSD"
+  :version "0.0.1"
+  :homepage "https://codeberg.org/html-inspector-views/"
+  :source-control (:git "https://codeberg.org/khinsen/html-inspector-views.git")
+  :serial t
+  :depends-on (#:html-inspector-views
+               #:lwcells)
+  :components ((:file "package-interactive")
+               (:file "interactive")
+               (:file "cell-views")))
