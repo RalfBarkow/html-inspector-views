@@ -22,6 +22,10 @@
               (:span :class css-class
                (html-representation value)))))))
 
+;; For observer cells, the value is always nil
+(defview 👀value (cell lwcells::observer-cell)
+  nil)
+
 ;;
 ;; The function for updating the value of the cell (if any)
 ;;
@@ -29,6 +33,17 @@
 (defview 👀function (cell lwcells:cell)
   (when-let (function (lwcells::cell-function cell))
     (html-view :title "Function" :priority 2
+      (html
+        (:div :class "inspector-inspect"
+              :id (inspect-id function)
+              (html-representation function))))))
+
+;; For observer cells, the function is a named closure wrapping the
+;; observer function.
+
+(defview 👀function (cell lwcells::observer-cell)
+  (when-let (function (lwcells::cell-observer-function cell))
+    (html-view :title "Observer function" :priority 2
       (html
         (:div :class "inspector-inspect"
               :id (inspect-id function)
@@ -58,8 +73,11 @@
 ;; A somewhat cleaner text representation
 ;;
 
-(defmethod text-representation ((cell lwcells::cell))
+(defmethod text-representation ((cell lwcells:cell))
   (format nil "Cell with value: ~A" (lwcells::cell-value cell)))
+
+(defmethod text-representation ((cell lwcells::observer-cell))
+  "Observer cell")
 
 ;;
 ;; For lazy cells, a button to force evaluation
