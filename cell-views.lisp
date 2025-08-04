@@ -2,7 +2,7 @@
 ;;
 ;;;; Copyright (c) 2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:html-inspector-views/interactive)
+(in-package #:html-inspector-views/reactive)
 
 ;;
 ;; The current value of the cell. It is shown in red if it requires

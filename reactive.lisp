@@ -2,7 +2,7 @@
 ;;
 ;;;; Copyright (c) 2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
-(in-package #:html-inspector-views/interactive)
+(in-package #:html-inspector-views/reactive)
 
 ;;
 ;; Auto-updating subviews

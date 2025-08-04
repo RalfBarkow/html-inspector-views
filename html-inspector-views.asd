@@ -91,7 +91,7 @@
                (:file "playgrounds")
                (:file "json")))
 
-(asdf:defsystem #:html-inspector-views/interactive
+(asdf:defsystem #:html-inspector-views/reactive
   :description "Interactive inspector views"
   :author "Konrad Hinsen <konrad.hinsen@fastmail.net>"
   :license  "BSD"
@@ -101,6 +101,6 @@
   :serial t
   :depends-on (#:html-inspector-views
                #:lwcells)
-  :components ((:file "package-interactive")
-               (:file "interactive")
+  :components ((:file "package-reactive")
+               (:file "reactive")
                (:file "cell-views")))
