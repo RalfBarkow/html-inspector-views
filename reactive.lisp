@@ -35,6 +35,82 @@
              (accumulator-references *view-accumulator*)))))
 
 ;;
+;; Text input field
+;;
+
+(defun text-input (&key (label nil) (initial-value "") (size "20"))
+  (let* ((cell (lwcells:cell initial-value))
+         (input-html-id (input-id cell)))
+    (html
+      (:div
+       (when label
+         (html
+           (:label :for input-html-id (esc label))))
+       (:input :type "text"
+               :id input-html-id
+               :size size
+               :value initial-value)))
+    cell))
+
+;;
+;; Selection from menu
+;;
+
+(defun select (choices &key (label nil))
+  (let* ((first-choice (elt choices 0))
+         (initial-value (if (consp first-choice) (cdr first-choice) first-choice))
+         (cell (lwcells:cell initial-value))
+         (html-id (input-id cell)))
+    (html
+      (:div
+       (when label
+         (html
+           (:label :for html-id (esc label))))
+       (:select :id html-id
+                (loop for c across (coerce choices 'vector)
+                      do (if (consp c)
+                             (html
+                               (:option :value (cdr c) (esc (car c))))
+                             (html
+                               (:option (esc c))))))))
+    cell))
+
+;;
+;; Checkboxes
+;;
+
+(defun checkboxes (choices &key (label nil) (checked nil))
+  (let* ((choices (coerce choices 'list))
+         (values (loop for c in choices
+                       collect (if (consp c) (cdr c) c)))
+         (labels (loop for c in choices
+                       collect (if (consp c) (car c) c)))
+         (checked (loop for v in values
+                        collect (member v checked :test #'string=)))
+         (cells (loop for c in checked collect (lwcells:cell c))))
+    (html
+      (:div
+       (:fieldset
+        (when label
+          (html
+            (:legend (esc label))))
+        (loop for v in values
+              for l in labels
+              for c in cells
+              do (let ((html-id (input-id c)))
+                   (html
+                     (:div
+                      (:input :type "checkbox"
+                              :id html-id
+                              :value v
+                              :checked (lwcells:cell-ref c))
+                      (:label :for html-id (esc l)))))))))
+    (lwcells:cell (loop for c in cells
+                        for v in values
+                        when (lwcells:cell-ref c)
+                          collect v))))
+
+;;
 ;; A test view
 ;;
 
@@ -42,16 +118,26 @@
 
 (defview 👀test (test view-test)
   (html-view :title "Test" :priority 1
-    (let* ((cell (lwcells:cell "1"))
-           (input-html-id (input-id cell)))
-      ;; (lwcells:add-observer cell #'render-cell-value)
+    (let ((text-input-cell (text-input :label "Input: " :initial-value "1")))
       (html
-        (:div
-         (:label :for input-html-id (esc "Input: "))
-         (:input :type "text" :id input-html-id) :value (lwcells:cell-ref cell))
-        (subview (list cell)
-         (html-view
-          (html-representation (lwcells:cell-ref cell))))
-        (:div :class "inspector-inspect"
-              :id (inspect-id cell)
-              (html-representation cell))))))
+        (subview (list text-input-cell)
+          (html-view
+           (html
+             (esc "The input value is: "))
+           (html-representation (lwcells:cell-ref text-input-cell))))))
+    (html (:hr))
+    (let ((selection-cell (select '("x" "y" "z") :label "Select: ")))
+      (html
+        (subview (list selection-cell)
+          (html-view
+           (html
+             (esc "The selected entry is: "))
+           (html-representation (lwcells:cell-ref selection-cell))))))
+    (html (:hr))
+    (let ((checkbox-cell (checkboxes '("x" "y" "z") :label "Check: ")))
+      (html
+        (subview (list checkbox-cell)
+          (html-view
+           (html
+             (esc "The checked items are: "))
+           (html-representation (lwcells:cell-ref checkbox-cell))))))))
