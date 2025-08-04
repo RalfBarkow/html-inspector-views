@@ -27,9 +27,8 @@
            #:gui-class
            #:pane-title
            #:thunk #:eval-thunk
-           #:inspect-id #:action-id #:eval-id #:input-id
+           #:html-id #:inspect-id #:action-id #:eval-id
            #:object-ref #:action-button #:eval-button
-           #:get-input #:*get-input-fn*
            #:add-asset-path #:include-js #:include-css #:include-script
            #:transclusion
            #:html-table
@@ -43,9 +42,5 @@
            #:lisp-snippet #:html-snippet
            #:graphviz-view #:dot-string
            #:encode-base32 #:decode-base32
-           #:select #:checkboxes
-           #:parametrized-subview #:view-thunk #:view-vars
-           #:get-view-var #:set-view-var
-           #:*get-view-var-fn* #:*set-view-var-fn*
-           ;; For use by html-inspector-views/interactive
+           ;; For use by html-inspector-views/reactive
            #:*view-accumulator* #:accumulator-references))

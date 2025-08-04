@@ -5,6 +5,13 @@
 (in-package #:html-inspector-views/reactive)
 
 ;;
+;; An input-type HTML has a cell argument.
+;;
+
+(defun input-id (cell)
+  (html-id "input-" cell))
+
+;;
 ;; Auto-updating subviews
 ;;
 ;; A subview has a list of cells as dependencies. Whenever one of these
