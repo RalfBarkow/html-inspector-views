@@ -86,8 +86,10 @@
          (labels (loop for c in choices
                        collect (if (consp c) (car c) c)))
          (checked (loop for v in values
-                        collect (member v checked :test #'string=)))
-         (cells (loop for c in checked collect (lwcells:cell c))))
+                        collect (and (member v checked :test #'string=)
+                                     t)))
+         (cells (loop for c in checked
+                      collect (let ((local-c c)) (lwcells:cell local-c)))))
     (html
       (:div
        (:fieldset
@@ -97,13 +99,14 @@
         (loop for v in values
               for l in labels
               for c in cells
+              for ch in checked
               do (let ((html-id (input-id c)))
                    (html
                      (:div
                       (:input :type "checkbox"
                               :id html-id
                               :value v
-                              :checked (lwcells:cell-ref c))
+                              :checked ch)
                       (:label :for html-id (esc l)))))))))
     (lwcells:cell (loop for c in cells
                         for v in values
