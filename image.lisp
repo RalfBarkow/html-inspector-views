@@ -195,6 +195,31 @@
                   :priority 6)))
 
 ;;
+;; A view for environment variables
+;;
+
+(defview 👀environment-variables (object image)
+  (when-let (evs (get-environment-variables))
+    (multi-column-list-view evs
+                            :title "Environment variables"
+                            :priority 7
+                            :columns '("Name" "Value")
+                            :display (list #'first #'second))))
+
+#-sbcl
+(defun get-environment-variables ()
+  nil)
+
+#+sbcl
+(defun get-environment-variables ()
+  (sort 
+   (loop for ev in (sb-ext:posix-environ)
+         collect (str:split "=" ev))
+   #'string<
+   :key #'first))
+
+
+;;
 ;; A view for active threads
 ;;
 
@@ -204,4 +229,4 @@
     (-> (bt:all-threads)
         👀items
         (rename :title "Threads"
-                :priority 7))))
+                :priority 8))))
