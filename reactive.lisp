@@ -122,6 +122,42 @@
                           collect v))))
 
 ;;
+;; Radio buttons
+;;
+
+(defun radio-buttons (choices &key (label nil))
+  (let* ((choices (coerce choices 'list))
+         (values (loop for c in choices
+                       collect (if (consp c) (cdr c) c)))
+         (labels (loop for c in choices
+                       collect (if (consp c) (car c) c)))
+         (cells (loop for v in values
+                      collect (lwcells:cell nil)))
+         (name (symbol-name (gensym)))
+         (output-cell (lwcells:cell nil)))
+    (html
+      (:fieldset
+       (when label
+         (html
+           (:legend (esc label))))
+       (loop for v in values
+             for l in labels
+             for c in cells
+             do (progn
+                  (lwcells:add-observer c #'(lambda (c)
+                                              (setf (lwcells:cell-ref output-cell)
+                                                    (lwcells:cell-ref c))))
+                  (let ((html-id (input-id c)))
+                    (html
+                      (:div
+                       (:input :type "radio"
+                               :id html-id
+                               :name name
+                               :value v)
+                       (:label :for html-id (esc l)))))))))
+    output-cell))
+
+;;
 ;; A test view
 ;;
 
