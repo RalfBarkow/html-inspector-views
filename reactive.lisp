@@ -72,17 +72,16 @@
          (cell (lwcells:cell initial-value))
          (html-id (input-id cell)))
     (html
-      (:div
-       (when label
-         (html
-           (:label :for html-id (esc label))))
-       (:select :id html-id
-                (loop for c across (coerce choices 'vector)
-                      do (if (consp c)
-                             (html
-                               (:option :value (cdr c) (esc (car c))))
-                             (html
-                               (:option (esc c))))))))
+      (when label
+        (html
+          (:label :for html-id (esc label))))
+      (:select :id html-id
+        (loop for c across (coerce choices 'vector)
+              do (if (consp c)
+                     (html
+                       (:option :value (cdr c) (esc (car c))))
+                     (html
+                       (:option (esc c)))))))
     cell))
 
 ;;
@@ -101,23 +100,22 @@
          (cells (loop for c in checked
                       collect (let ((local-c c)) (lwcells:cell local-c)))))
     (html
-      (:div
-       (:fieldset
-        (when label
-          (html
-            (:legend (esc label))))
-        (loop for v in values
-              for l in labels
-              for c in cells
-              for ch in checked
-              do (let ((html-id (input-id c)))
-                   (html
-                     (:div
-                      (:input :type "checkbox"
-                              :id html-id
-                              :value v
-                              :checked ch)
-                      (:label :for html-id (esc l)))))))))
+      (:fieldset
+       (when label
+         (html
+           (:legend (esc label))))
+       (loop for v in values
+             for l in labels
+             for c in cells
+             for ch in checked
+             do (let ((html-id (input-id c)))
+                  (html
+                    (:div
+                     (:input :type "checkbox"
+                             :id html-id
+                             :value v
+                             :checked ch)
+                     (:label :for html-id (esc l))))))))
     (lwcells:cell (loop for c in cells
                         for v in values
                         when (lwcells:cell-ref c)
