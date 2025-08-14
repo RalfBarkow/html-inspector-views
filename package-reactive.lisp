@@ -11,4 +11,4 @@
   (:import-from :cl-who :esc :fmt :htm :str)
   (:export :input-id
            :subview :subview-thunk :subview-dependencies
-           :text-input :checkboxes :select))
+           :input :checkboxes :select))

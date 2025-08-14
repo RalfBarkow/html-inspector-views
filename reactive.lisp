@@ -42,21 +42,24 @@
              (accumulator-references *view-accumulator*)))))
 
 ;;
-;; Text input field
+;; Input fields
 ;;
 
-(defun text-input (&key (label nil) (initial-value "") (size "20"))
+(defun input (&key (label nil) (initial-value "") (size "20") (type :text))
+  (assert (member type
+                  '(:text :search :number :email :password
+                    :date :datetime-local :color)
+                  :test #'eq))
   (let* ((cell (lwcells:cell initial-value))
          (input-html-id (input-id cell)))
     (html
-      (:div
-       (when label
-         (html
-           (:label :for input-html-id (esc label))))
-       (:input :type "text"
-               :id input-html-id
-               :size size
-               :value initial-value)))
+      (when label
+        (html
+          (:label :for input-html-id (esc label))))
+      (:input :type (symbol-name type)
+              :id input-html-id
+              :size size
+              :value initial-value))
     cell))
 
 ;;
@@ -128,7 +131,7 @@
 
 (defview 👀test (test view-test)
   (html-view :title "Test" :priority 1
-    (let ((text-input-cell (text-input :label "Input: " :initial-value "1")))
+    (let ((text-input-cell (input :label "Input: " :initial-value "1")))
       (html
         (subview (list text-input-cell)
           (html-view
