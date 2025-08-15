@@ -45,21 +45,33 @@
 ;; Input fields
 ;;
 
-(defun input (&key (label nil) (initial-value "") (size "20") (type :text))
+(defun input (&key (label nil) (initial-value "") (size "20")
+                (type :text) (min nil) (max nil) (step nil))
   (assert (member type
-                  '(:text :search :number :email :password
+                  '(:text :search :number :range :email :password
                     :date :datetime-local :color)
                   :test #'eq))
+  (when (or min max step)
+    (assert (eq type :range)))
   (let* ((cell (lwcells:cell initial-value))
          (input-html-id (input-id cell)))
-    (html
-      (when label
+    (when label
+      (html
+        (:label :for input-html-id (esc label))))
+    (if (eq type :range)
         (html
-          (:label :for input-html-id (esc label))))
-      (:input :type (symbol-name type)
-              :id input-html-id
-              :size size
-              :value initial-value))
+          (:input :type (symbol-name type)
+                  :id input-html-id
+                  :size size
+                  :value initial-value
+                  :min (or min "0")
+                  :max (or max "100")
+                  :step (or step "1")))
+        (html
+          (:input :type (symbol-name type)
+                  :id input-html-id
+                  :size size
+                  :value initial-value)))
     cell))
 
 ;;
@@ -71,10 +83,10 @@
          (initial-value (if (consp first-choice) (cdr first-choice) first-choice))
          (cell (lwcells:cell initial-value))
          (html-id (input-id cell)))
+    (when label
+      (html
+        (:label :for html-id (esc label))))
     (html
-      (when label
-        (html
-          (:label :for html-id (esc label))))
       (:select :id html-id
         (loop for c across (coerce choices 'vector)
               do (if (consp c)
