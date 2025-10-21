@@ -29,7 +29,7 @@
 ;;
 
 (defclass code-view-client (eclector.concrete-syntax-tree::cst-client)
-  ((current-package :initform (find-package "CL-USER") :accessor current-package)))
+  ((current-package :initarg :current-package :accessor current-package)))
 
 (defmethod eclector.parse-result:make-expression-result
     ((client code-view-client) expression children source)
@@ -96,13 +96,15 @@
 ;; Parse a string or a file
 ;;
 
-(defgeneric parse-lisp-code (input))
+(defgeneric parse-lisp-code (input &optional package))
 
-(defmethod parse-lisp-code ((input pathname))
-  (parse-lisp-code (alexandria:read-file-into-string input)))
+(defmethod parse-lisp-code ((input pathname) &optional package)
+  (parse-lisp-code (alexandria:read-file-into-string input) package))
 
-(defmethod parse-lisp-code ((input string))
-  (let* ((client (make-instance 'code-view-client))
+(defmethod parse-lisp-code ((input string) &optional package)
+  (let* ((client (make-instance 'code-view-client
+                                :current-package (or package
+                                                     (find-package "CL-USER"))))
          (eclector.reader:*client* client)
          (eof-value (make-symbol "EOF")))
     (with-input-from-string (input-stream input)
