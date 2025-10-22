@@ -81,7 +81,8 @@
                                         (thunk
                                          (funcall
                                           (c2mop:method-generic-function method)
-                                          object))))
+                                          object))
+                                        "Evaluate"))
                                   (:td (object-ref method
                                                    :display #'m-in-p)))))))))))))))
 

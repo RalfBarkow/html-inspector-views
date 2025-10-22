@@ -89,17 +89,29 @@ becomes the HTML element's id.")
                         "inspector-inspect")
              (html-representation label html-id)))))
 
-(defun action-button (label thunk)
-  (html
-    (:button :id (action-id thunk)
-             :class "inspector-action"
-             (str label))))
+(defun action-button (label thunk &optional hover-label)
+  (if hover-label
+      (html
+        (:button :id (action-id thunk)
+                 :class "inspector-action"
+                 :title hover-label
+                 (str label)))
+      (html
+        (:button :id (action-id thunk)
+                 :class "inspector-action"
+                 (str label)))))
 
-(defun eval-button (label thunk)
-  (html
-    (:button :id (eval-id thunk)
-             :class "inspector-action"
-             (str label))))
+(defun eval-button (label thunk &optional hover-label)
+  (if hover-label
+      (html
+        (:button :id (eval-id thunk)
+                 :class "inspector-action"
+                 :title hover-label
+                 (str label)))
+      (html
+        (:button :id (eval-id thunk)
+                 :class "inspector-action"
+                 (str label)))))
 
 ;;
 ;; Add an asset unless it's already in place

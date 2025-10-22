@@ -11,4 +11,5 @@
 (defmethod title-bar-action-buttons ((string string))
   (action-button *icon-copy*
                  (thunk (trivial-clipboard:text string)
-                        nil)))
+                        nil)
+                 "Copy to clipboard"))
