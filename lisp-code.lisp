@@ -72,7 +72,7 @@
                     :display #'(lambda (_) (declare (ignore _)) "Concrete syntax tree"))
         (:hr)))
     (html
-      (:pre
+      (:pre :class "code-snippet"
        (:code
         (let ((position 0))
           (dolist (toplevel top-level-forms)
@@ -95,7 +95,7 @@
 (defun render-one-form-as-html (code offset)
   (with-slots (source top-level-forms) code
     (html
-      (:pre
+      (:pre :class "code-snippet"
        (:code
         (dolist (toplevel top-level-forms)
           (destructuring-bind (start . end) (cst:source (cst-of toplevel))
