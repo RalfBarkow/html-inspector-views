@@ -84,6 +84,7 @@
                #+quicklisp (:file "quicklisp")
                (:file "s-graphviz")
                (:file "fset")
+               (:file "web-pages")
                (:file "hyperspec")
                (:file "lisp-parser")
                (:file "lisp-code")

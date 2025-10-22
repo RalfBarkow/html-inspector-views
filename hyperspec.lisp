@@ -4,30 +4,19 @@
 
 (in-package #:html-inspector-views/standard)
 
-(defclass hyperspec-page (gui-class)
-  ((symbol :initarg :symbol)
-   (url :initarg :url)))
+(defclass hyperspec-page (web-page)
+  ((symbol :initarg :symbol)))
 
 (defmethod text-representation ((page hyperspec-page))
   (with-slots (symbol) page
     (str:downcase (symbol-name symbol))))
 
-(defmethod pane-title ((page hyperspec-page))
-  (with-slots (symbol) page
-    (format nil "HyperSpec page for ~A"
-            (text-representation page))))
-
-(defview 👀content (page hyperspec-page)
-  (html-view :title "Content" :priority 1
-    (html
-      (:iframe :src (slot-value page 'url)
-               :title (text-representation page)
-               :style "border:none;width:100%;height:100%" ))))
-
 (defun make-hyperspec-page (symbol)
   (make-instance 'hyperspec-page
                  :symbol symbol
-                 :url (hyperspec-url symbol)))
+                 :url (hyperspec-url symbol)
+                 :pane-title (format nil "HyperSpec page for ~A"
+                                     (str:downcase (symbol-name symbol)))))
 
 (defparameter *hyperspec-url-template*
   "https://www.lispworks.com/documentation/HyperSpec/Body/~A.htm")
