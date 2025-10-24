@@ -21,6 +21,11 @@
                :title (text-representation page)
                :style "border:none;width:100%;height:100%" ))))
 
+(defun make-web-page (url &optional pane-title)
+  (make-instance 'web-page
+                 :url url
+                 :pane-title (or pane-title url)))
+
 ;;
 ;; Wikipedia pages
 ;;
@@ -43,3 +48,11 @@
                   (slot-value page 'language)
                   (str:replace-all " " "_" (slot-value page 'page-title))))
     page))
+
+;;
+;; Graphviz documentation
+;;
+
+(defun make-graphviz-page ()
+  (make-web-page "https://graphviz.org/documentation/"
+                 "Graphviz documentation"))

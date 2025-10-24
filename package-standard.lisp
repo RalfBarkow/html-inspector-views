@@ -20,7 +20,7 @@
            #:file-content-view
            #:mime-type
            #:*image*
-           #:make-wikipedia-page
+           #:make-web-page #:make-wikipedia-page #:make-graphviz-page
            #:source-view #:source-code-view #:source-as-html
            #:var-definition
            #:parse-lisp-code
