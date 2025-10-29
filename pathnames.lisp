@@ -159,7 +159,8 @@
   (make-html-view
    (thunk (let* ((bytes (alexandria:read-file-into-byte-vector pathname))
                  (encoded (base64:usb8-array-to-base64-string bytes))
-                 (mime (mime-type (-> pathname pathname-type str:upcase alexandria:make-keyword)))
+                 (mime (-> pathname pathname-type str:upcase
+                           alexandria:make-keyword mime-type))
                  (data-url (str:concat "data:" mime ";base64," encoded)))
             (values (format nil "<img src=\"~a\" width=\"100%\"/>" data-url)
                     nil)))

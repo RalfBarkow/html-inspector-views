@@ -33,6 +33,8 @@
            #:find-linked-object
            #:*current-source-code-file*
            #:get-playground-content #:store-playground-content
+           #:initial-playground-content
+           #:playground-package
            #:playground-cache-directory
            #:playground-eval
            #:json-wrap #:json-unwrap #:json-data
