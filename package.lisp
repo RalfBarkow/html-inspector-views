@@ -20,6 +20,7 @@
            #:👀content
            #:👀source
            #:👀print-string
+           #:👀playground
            #:open-package-operations?
            #:text-representation
            #:html-representation

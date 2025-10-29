@@ -111,19 +111,19 @@
 ;; custom views.
 ;;
 
-;; Items of a list, vector, or hash table
+;; Items of  e.g. a list, vector, a hash table
 (defview 👀items (object t)
   nil)
 
-;; Description of a hash table
+;; Description of a e.g. hash table
 (defview 👀description (object t)
   nil)
 
-;; Representations of a number
+;; Representations of e.g. a number
 (defview 👀representations (object t)
   nil)
 
-;; Content of a pathname
+;; Content of a e.g. a pathname
 (defview 👀content (object t)
   nil)
 
@@ -138,3 +138,6 @@
 (defview 👀print-string (object t)
   nil)
 
+;; Playground for a class
+(defview 👀playground (object t)
+  nil)
