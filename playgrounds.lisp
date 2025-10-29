@@ -117,7 +117,7 @@
       (-> form
           s-exp
           (add-object-bindings object package)
-          eval-or-error))))
+          (eval-or-error package)))))
 
 (defun playground-toplevel-or-selection (object position1 position2)
   (let* ((content (get-playground-content object))
@@ -160,8 +160,8 @@
    (stack :initarg :stack)
    (form :initarg :form)))
 
-(defun eval-or-error (form)
-  (handler-case (eval form)
+(defun eval-or-error (form package)
+  (handler-case (let ((*package* package)) (eval form))
     (error (c) (make-instance 'eval-error
                               :condition c
                               :stack (truncate-stack (dissect:stack)
