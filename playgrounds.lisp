@@ -112,24 +112,60 @@
 ;;
 
 (defun playground-eval (object position1 position2)
-  (when-let (form (playground-toplevel-or-selection object position1 position2))
-    (let ((package (package-of form)))
-      (-> form
-          s-exp
-          (add-object-bindings object package)
-          (eval-or-error package)
-          (tweak-result (cst-of form))))))
+  (when-let (forms (playground-selection object position1 position2))
+    (let ((results
+            (loop for cst-form in forms
+                  collect (let ((package (package-of cst-form))
+                                (form (s-exp cst-form)))
+                            (-> form
+                                (add-object-bindings object package)
+                                (eval-or-error package)
+                                (tweak-result form))))))
+      (if (null (cdr results))
+          ;; only one result - unwrap
+          (car results)
+          ;; multiple results
+          results))))
 
-(defun playground-toplevel-or-selection (object position1 position2)
+(defun playground-selection (object position1 position2)
   (let* ((content (get-playground-content object))
-         (tlfs (top-level-forms-of (parse-lisp-code content))))
+         (tlfs (top-level-forms-of (parse-lisp-code content)))
+         (mfs? nil) (mfs nil))
     (dolist (form tlfs)
-      (when (and (<= (car (cst:source (cst-of form))) position1)
-                 (>= (cdr (cst:source (cst-of form))) position2))
-        (if (= position1 position2)
-            (return form)
-            (return (-> form
-                        (narrow-to-subform position1 position2))))))))
+      (let* ((source (cst:source (cst-of form)))
+             (start (car source))
+             (end (cdr source)))
+        (cond
+          ((and (<= start position1)
+                (>= end position2))
+           ;; Selection or cursor is entirely within form
+           (if (= position1 position2)
+               ;; No selection -> plain cursor
+               (return (list form))
+               ;; Find subform that includes selection
+               (return (-> form
+                           (narrow-to-subform position1 position2)
+                           list))))
+          ((and (<= start position1)
+                (>= end position1)
+                (<= end position2))
+           ;; Selection starts in form but goes beyond it
+           ;; --> multi-form selection
+           (setf mfs? t)
+           (push form mfs))
+          ((and mfs?
+                (<= start position2)
+                (>= end position2))
+           ;; Last form of a multi-form selection
+           (push form mfs)
+           (return (reverse mfs)))
+          ((and mfs?
+                (>= start position2))
+           ;; First form after a multi-form selection
+           (return (reverse mfs)))
+          (mfs?
+           ;; Inside a multi-form selection
+           (push form mfs)))))))
 
 (defgeneric narrow-to-subform (form position1 position2)
   (:method ((form toplevel-form) position1 position2)
@@ -155,10 +191,10 @@
 ;; For forms such as defvar, return the value for inspection
 ;; rather than the symbol.
 (defun tweak-result (value form)
-  (if (and (cst:consp form)
-           (cst:consp (cst:rest form)))
-      (let ((first (-> form cst:first s-exp))
-            (second (-> form cst:second s-exp)))
+  (if (and (consp form)
+           (consp (rest form)))
+      (let ((first (-> form first))
+            (second (-> form second)))
         (if (and (symbolp second) (eq value second))
             (check-for-def-form value first)
             value))
@@ -166,7 +202,6 @@
       value))
 
 (defun check-for-def-form (value first)
-  (format t "Checking for def-form ~A, ~A~%" value first)
   (case first
     ((defvar defparameter defconstant)
      (symbol-value value))
