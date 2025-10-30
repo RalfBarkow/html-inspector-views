@@ -134,10 +134,9 @@
 (defgeneric s-exp (cst)
   (:method ((object t))
     object)
-  (:method ((cst symbol-proxy))
-    (with-slots (name package-name) cst
-      (let ((*package* (find-package package-name))))
-        (intern name)))
+  (:method ((proxy symbol-proxy))
+    (with-slots (name package-name) proxy
+      (intern name (find-package package-name))))
   (:method ((cst cst:cst))
     (error "Unexpected cst"))
   (:method ((cst cst:atom-cst))
