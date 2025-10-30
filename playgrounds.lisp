@@ -117,7 +117,8 @@
       (-> form
           s-exp
           (add-object-bindings object package)
-          (eval-or-error package)))))
+          (eval-or-error package)
+          (tweak-result (cst-of form))))))
 
 (defun playground-toplevel-or-selection (object position1 position2)
   (let* ((content (get-playground-content object))
@@ -150,6 +151,28 @@
   (let ((star-symbol (intern "*" package)))
     `(let ((,star-symbol ,object))
        ,s-exp)))
+
+;; For forms such as defvar, return the value for inspection
+;; rather than the symbol.
+(defun tweak-result (value form)
+  (if (and (cst:consp form)
+           (cst:consp (cst:rest form)))
+      (let ((first (-> form cst:first s-exp))
+            (second (-> form cst:second s-exp)))
+        (if (and (symbolp second) (eq value second))
+            (check-for-def-form value first)
+            value))
+      ;; Definitely not a def... form
+      value))
+
+(defun check-for-def-form (value first)
+  (format t "Checking for def-form ~A, ~A~%" value first)
+  (case first
+    ((defvar defparameter defconstant)
+     (symbol-value value))
+    ((defun defgeneric defmethod) (symbol-function value))
+    ((defclass) (find-class value))
+    (otherwise value)))
 
 ;;
 ;; Code evaluation with error and stack trace display
