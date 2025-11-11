@@ -27,29 +27,6 @@
                  :pane-title (or pane-title url)))
 
 ;;
-;; Wikipedia pages
-;;
-
-(defclass wikipedia-page (web-page)
-  ((language :initarg :language)
-   (page-title :initarg :page-title)))
-
-(defmethod text-representation ((page wikipedia-page))
-  (str:concat "Wikipedia: " (slot-value page 'page-title)))
-
-(defun make-wikipedia-page (page-title &optional (language "en"))
-  (let ((page (make-instance 'wikipedia-page
-                             :language language
-                             :page-title page-title
-                             :pane-title (str:concat "Wikipedia: " page-title))))
-    (setf (slot-value page 'url)
-          (format nil
-                  "https://~A.m.wikipedia.org/wiki/~A"
-                  (slot-value page 'language)
-                  (str:replace-all " " "_" (slot-value page 'page-title))))
-    page))
-
-;;
 ;; Graphviz documentation
 ;;
 
