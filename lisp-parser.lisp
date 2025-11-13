@@ -28,6 +28,27 @@
 ;; not detectable by static code analysis.
 ;;
 
+;; A package-proxy stands for a package that does not exist.
+
+(defclass package-proxy ()
+  ((name :initarg :name)
+   (symbols :initform nil)))
+
+;; A symbol-proxy stands for a symbol that does not exist.
+
+(defclass symbol-proxy ()
+  ((name :initarg :name)
+   (package-name :initarg :package-name)))
+
+(defgeneric find-symbol* (symbol-name package)
+  (:method (symbol-name (package package))
+    (find-symbol symbol-name package))
+  (:method (symbol-name (package package-proxy))
+    (values (make-instance 'symbol-proxy
+                           :name symbol-name
+                           :package-name (slot-value package 'name))
+            t)))
+
 (defclass code-view-client (eclector.concrete-syntax-tree::cst-client)
   ((current-package :initarg :current-package :accessor current-package)))
 
@@ -38,19 +59,14 @@
              (null (cddr expression))
              (eq (car expression) 'cl:in-package))
     (let ((package-name (cadr expression)))
-      (setf (current-package client) (find-package package-name))))
+      (setf (current-package client) (or (find-package package-name)
+                                         (make-instance 'package-proxy
+                                                        :name package-name)))))
   (call-next-method))
 
 (defmethod eclector.reader:state-value ((client code-view-client)
                                         (aspect (eql '*package*)))
   (current-package client))
-
-;; A symbol-proxy stands for a symbol that would have to be interned for
-;; constructing a standard s-expression parse tree.
-
-(defclass symbol-proxy ()
-  ((name :initarg :name)
-   (package-name :initarg :package-name)))
 
 (defmethod eclector.reader:interpret-symbol
     ((client code-view-client) input-stream (package-indicator t) symbol-name internp)
@@ -61,7 +77,7 @@
                     (t        (let ((*package* (current-package client)))
                                 (find-package package-indicator))))))
     (multiple-value-bind (symbol status)
-        (find-symbol symbol-name package)
+        (find-symbol* symbol-name package)
       (cond
         (status symbol)
         ((eq package kw-package) (intern symbol-name package))
