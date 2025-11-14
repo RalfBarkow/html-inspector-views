@@ -1,6 +1,6 @@
 ;;;; System definitions
 ;;
-;;;; Copyright (c) 2024 Konrad Hinsen <konrad.hinsen@fastmail.net>
+;;;; Copyright (c) 2024-2025 Konrad Hinsen <konrad.hinsen@fastmail.net>
 
 (asdf:defsystem #:html-inspector-views
   :description "Infrastructure for defining views for moldable HTML-based inspectors"
@@ -100,6 +100,9 @@
   :source-control (:git "https://codeberg.org/khinsen/html-inspector-views.git")
   :serial t
   :depends-on (#:html-inspector-views
+               #:alexandria
+               #:arrow-macros
+               #:cl-who
                #:lwcells)
   :components ((:file "package-reactive")
                (:file "reactive")
