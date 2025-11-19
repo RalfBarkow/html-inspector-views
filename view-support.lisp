@@ -25,7 +25,10 @@
 ;;
 
 (defun html-table (items
-                   &key (columns nil) (display (list #'identity)) (inspect-items :row))
+                   &key (columns nil)
+                        (display (list #'identity))
+                        (inspect #'identity)
+                        (inspect-items :row))
   (html
     (:table :class "inspector-table"
             (when columns
@@ -34,7 +37,7 @@
             (loop for item in (coerce items 'list) do
               (case inspect-items
                 (:row (html
-                        (:tr :id (inspect-id item)
+                        (:tr :id (inspect-id (funcall inspect item))
                              :class "inspector-inspect"
                              (loop for fn in (coerce display 'list)
                                    do (html-table-entry (funcall fn item))))))
@@ -84,10 +87,14 @@
                                    (funcall display item)))))))))))
 
 (defun multi-column-list-view (items-or-thunk
-                               &key title priority columns display (inspect-items :row))
+                               &key title priority
+                                    columns display
+                                    (inspect #'identity)
+                                    (inspect-items :row))
   (html-view :title title :priority priority
     (let ((items (eval-thunk items-or-thunk)))
-      (html-table items :columns columns :display display :inspect-items inspect-items))))
+      (html-table items :columns columns :display display
+                        :inspect inspect :inspect-items inspect-items))))
 
 (defun key-value-table-view (kv-pairs-or-thunk
                              &key title priority (display #'identity))
