@@ -12,6 +12,19 @@
         (symbol-name symbol))
     (str:concat "#:" (symbol-name symbol))))
 
+(defmethod html-representation ((symbol symbol) &optional id)
+  (if-let (package (-> symbol symbol-package))
+    (if (string= (-> package package-name)
+                 "KEYWORD")
+        (html (:span :id id
+                     (esc ":") (esc (symbol-name symbol))))
+        (html (:span :id id
+                     (:small (esc (-> package package-name)) (esc ":"))
+                     (esc (symbol-name symbol)))))
+    (html (:span :id id
+                 (esc "#:") (esc (symbol-name symbol))))))
+
+
 (defview 👀components (object symbol)
   (-> (key-value-table-view (thunk (symbol-components object))
                             :title "Components"
