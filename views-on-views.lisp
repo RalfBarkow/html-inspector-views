@@ -32,17 +32,38 @@
 
 (defview 👀assets (object view)
   (when-let (assets (view-assets object))
-    (html-view :title "Assets" :priority 4
-      (html
-        (:small :class "inspector-index"
-                (fmt "~a item(s)" (length assets)))
-        (:table :class "inspector-table"
-                (:tr (:th (esc "Type")) (:th (esc "URL")))
-                (loop for (type . url ) in assets do
-                  (html
-                    (:tr
-                     (:td (esc (-> type symbol-name str:downcase)))
-                     (:td (:a :href url :target "_blank" (esc (text-representation url))))))))))))
+    (let ((js-assets (select-assets assets :js))
+          (css-assets (select-assets assets :css))
+          (path-assets (select-assets assets :path)))
+      (html-view :title "Assets" :priority 4
+        (when js-assets
+          (html
+            (:h4 "JavaScript")
+            (asset-table js-assets)))
+        (when css-assets
+          (html
+            (:h4 "CSS")
+            (asset-table css-assets)))
+        (when path-assets
+          (html
+            (:h4 "Paths")
+            (html-table path-assets
+                        :inspect-items :by-column
+                        :display (list #'first #'second))))))))
+
+(defun select-assets (all-assets type)
+  (mapcar #'rest
+          (remove-if-not #'(lambda (asset)
+                             (eq type (first asset)))
+                         all-assets)))
+
+(defun asset-table (assets)
+  (html
+    (:table :class "inspector-table"
+      (loop for url in assets do
+        (html
+          (:tr
+           (:td (:a :href url :target "_blank" (esc (text-representation url))))))))))
 
 ;;
 ;; References and actions
