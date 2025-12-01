@@ -127,7 +127,13 @@ becomes the HTML element's id.")
 ;;
 
 (defun add-asset-path (url-prefix pathname)
-  (add-asset (list :path url-prefix pathname)))
+  ;; Check that the pathname is a directory name, not a file name.
+  (assert (null (pathname-name pathname)))
+  (let ((namestring (namestring pathname)))
+    ;; Check once more
+    (assert (str:ends-with? "/" namestring))
+    (setf namestring (str:substring 0 -1 namestring))
+    (add-asset (list :path url-prefix namestring))))
 
 (defun include-js (url)
   (add-asset (cons :js url)))

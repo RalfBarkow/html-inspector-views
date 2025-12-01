@@ -152,7 +152,7 @@
   (add-asset-path "/html-inspector-views/"
                   (asdf:system-relative-pathname
                    :html-inspector-views
-                   "assets/html-inspector-views"))
+                   "assets/html-inspector-views/"))
   (include-js "/html-inspector-views/js/beautify-html.min.js")
   (include-js "/html-inspector-views/js/beautify-html-code-elements.js")
   (include-js "/html-inspector-views/js/highlight.min.js")
@@ -176,7 +176,7 @@
   (add-asset-path "/html-inspector-views/"
                   (asdf:system-relative-pathname
                    :html-inspector-views
-                   "assets/html-inspector-views"))
+                   "assets/html-inspector-views/"))
   (include-js "/html-inspector-views/js/highlight.min.js")
   (include-js "/html-inspector-views/js/highlight-lisp.min.js")
   (include-css "/html-inspector-views/css/hljs.css")
@@ -192,7 +192,7 @@
     (add-asset-path "/html-inspector-views/"
                     (asdf:system-relative-pathname
                      :html-inspector-views
-                     "assets/html-inspector-views"))
+                     "assets/html-inspector-views/"))
     (include-js "/html-inspector-views/js/viz-standalone.js")
     (include-js "/html-inspector-views/js/process-graphviz-elements.js")
     (include-script "processGraphvizElements(window.currentInspectorView)")

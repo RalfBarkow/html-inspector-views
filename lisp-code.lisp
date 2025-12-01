@@ -17,7 +17,7 @@
       (add-asset-path "/html-inspector-views/"
                       (asdf:system-relative-pathname
                        :html-inspector-views
-                       "assets/html-inspector-views"))
+                       "assets/html-inspector-views/"))
       (include-js "/html-inspector-views/js/scroll-into-view.js")
       (include-script "scrollHighlightIntoView(window.currentInspectorView)")
       (when-let (c (find-component pathname))
