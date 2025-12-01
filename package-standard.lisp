@@ -18,6 +18,7 @@
            #:👀repository
            #:dimmed
            #:file-content-view
+           #:file-content-action-buttons
            #:mime-type
            #:*image*
            #:make-web-page #:make-graphviz-page

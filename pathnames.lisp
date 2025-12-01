@@ -112,20 +112,18 @@
   (when (and (pathname-name object)        ; test for file
              (uiop:file-exists-p object))  ; test for existence
     (file-content-view (-> object
-                      pathname-type
-                      str:upcase
-                      alexandria:make-keyword)
-                  object)))
+                           pathname-type
+                           str:upcase
+                           alexandria:make-keyword)
+                       object)))
 
 ;; Dispatch by pathname-type
 
-(defgeneric file-content-view (type pathname))
-
-(defmethod file-content-view ((type t) pathname)
-  nil)
-
-(defmethod file-content-view ((type (eql :nil)) pathname)
-  nil)
+(defgeneric file-content-view (type pathname)
+  (:method ((type t) pathname)
+    nil)
+  (:method ((type (eql :nil)) pathname)
+    nil))
 
 (defmethod file-content-view ((type (eql :jpg)) pathname)
   (image-view pathname))
@@ -168,10 +166,21 @@
    :priority 1))
 
 ;;
-;; Action button "copy to clipboard"
+;; Action button "copy to clipboard", plus type-specfic actions
 ;;
 
+(defgeneric file-content-action-buttons (type pathname)
+  (:method ((type t) pathname)
+    nil))
+
 (defmethod title-bar-action-buttons ((pathname pathname))
+  (when (and (pathname-name pathname)        ; test for file
+             (uiop:file-exists-p pathname))  ; test for existence
+    (file-content-action-buttons (-> pathname
+                                     pathname-type
+                                     str:upcase
+                                     alexandria:make-keyword)
+                                 pathname))
   (action-button *icon-copy*
                  (thunk (trivial-clipboard:text (princ-to-string pathname))
                         nil)
