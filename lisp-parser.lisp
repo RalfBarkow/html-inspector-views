@@ -71,19 +71,29 @@
 (defmethod eclector.reader:interpret-symbol
     ((client code-view-client) input-stream (package-indicator t) symbol-name internp)
   (let* ((kw-package (find-package "KEYWORD"))
+         (current-package (if (typep (current-package client) 'package)
+                              (current-package client)
+                              (find-package "CL-USER")))
          (package (case package-indicator
                     (:current (current-package client))
                     (:keyword kw-package)
-                    (t        (let ((*package* (current-package client)))
+                    (t        (let ((*package* current-package))
+                                ;; We bind *package* to the current package,
+                                ;; if there is one, in order to resolve
+                                ;; nicknames correctly.
                                 (find-package package-indicator))))))
-    (multiple-value-bind (symbol status)
-        (find-symbol* symbol-name package)
-      (cond
-        (status symbol)
-        ((eq package kw-package) (intern symbol-name package))
-        (t (make-instance 'symbol-proxy
-                          :name symbol-name
-                          :package-name (package-name package)))))))
+    (if package
+        (multiple-value-bind (symbol status)
+            (find-symbol* symbol-name package)
+          (cond
+            (status symbol)
+            ((eq package kw-package) (intern symbol-name package))
+            (t (make-instance 'symbol-proxy
+                              :name symbol-name
+                              :package-name (package-name package)))))
+        (make-instance 'symbol-proxy
+                       :name symbol-name
+                       :package-name (princ-to-string package-indicator)))))
 
 ;; A nil value for package-indicator stands for uninterned symbols.
 
