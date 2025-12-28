@@ -77,9 +77,11 @@
 ;;
 
 (defun all-views (object)
-  (let* ((views (mapcar #'(lambda (f) (funcall f object)) *view-functions*))
-         (non-nil-views (remove-if-not #'(lambda (x) x) views)))
-    (sort non-nil-views #'< :key #'view-priority)))
+  (sort
+   (loop for fn in *view-functions*
+         for view/s = (funcall fn object)
+         append (alexandria:ensure-list view/s))
+    #'< :key #'view-priority))
 
 ;; Macro for defining (generic) view functions
 ;;
@@ -93,14 +95,14 @@
             (defgeneric ,symbol (object)
               (:method ((object t)) nil)
               (:method :around ((object t))
-                (let ((view (call-next-method)))
-                  (when view
+                (let ((view/s (call-next-method)))
+                  (dolist (view (alexandria:ensure-list view/s))
                     (setf (view-object view)
                           object)
                     (setf (view-method view)
                           (first (compute-applicable-methods
-                                  (function ,symbol) (list object))))
-                    view))))
+                                  (function ,symbol) (list object)))))
+                  view/s)))
             (push (quote ,symbol) *view-functions*))
           (defmethod ,symbol (,arg)
             ,@body)))
