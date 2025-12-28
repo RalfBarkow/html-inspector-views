@@ -11,7 +11,7 @@
            #:html #:html-and-references
            #:view-object #:view-method #:view-title #:view-priority
            #:view-html #:view-references #:view-assets #:view-create-html
-           #:all-views
+           #:all-views #:specific-views
            #:rename #:priority
            #:defview
            #:👀items

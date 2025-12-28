@@ -83,6 +83,16 @@
          append (alexandria:ensure-list view/s))
     #'< :key #'view-priority))
 
+;;
+;; Retrieve only the specific (i.e. non-generic) views
+;;
+
+(defun specific-views (object)
+  (remove-if #'(lambda (view)
+                 (equal (c2cl:method-specializers (view-method view))
+                        (list (find-class 't))))
+             (all-views object)))
+
 ;; Macro for defining (generic) view functions
 ;;
 ;; It defines a default method for class T that returns nil,
