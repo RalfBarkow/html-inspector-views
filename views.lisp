@@ -89,7 +89,7 @@
 
 (defun specific-views (object)
   (remove-if #'(lambda (view)
-                 (equal (c2cl:method-specializers (view-method view))
+                 (equal (closer-mop:method-specializers (view-method view))
                         (list (find-class 't))))
              (all-views object)))
 

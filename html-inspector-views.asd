@@ -13,6 +13,7 @@
   :depends-on (#:cl-who
                #:cl-base32
                #:flexi-streams
+               #:closer-mop
                #:str)
   :components ((:file "package")
                (:file "thunks")
