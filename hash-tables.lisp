@@ -24,7 +24,7 @@
       (:table :class "inspector-table"
               (loop for key being the hash-keys in ht
                       using (hash-value value)
-                    do (htm
+                    do (html
                         (:tr (:td (object-ref key))
                              (:td (object-ref value))))))))))
 
