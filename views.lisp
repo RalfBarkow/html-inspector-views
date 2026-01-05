@@ -80,7 +80,7 @@
   (sort
    (loop for fn in *view-functions*
          for view/s = (funcall fn object)
-         append (alexandria:ensure-list view/s))
+         append (if (listp view/s) view/s (list view/s)))
     #'< :key #'view-priority))
 
 ;;
@@ -106,7 +106,7 @@
               (:method ((object t)) nil)
               (:method :around ((object t))
                 (let ((view/s (call-next-method)))
-                  (dolist (view (alexandria:ensure-list view/s))
+                  (dolist (view (if (listp view/s) view/s (list view/s)))
                     (setf (view-object view)
                           object)
                     (setf (view-method view)
