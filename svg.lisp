@@ -18,3 +18,4 @@
 
 (defvar *icon-copy* (load-svg-icon "icon-copy.svg"))
 (defvar *icon-eval* (load-svg-icon "icon-eval.svg"))
+(defvar *icon-open-external* (load-svg-icon "icon-open-external.svg"))

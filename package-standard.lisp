@@ -39,4 +39,5 @@
            #:playground-cache-directory
            #:playground-eval
            #:json-wrap #:json-unwrap #:json-data
+           #:*icon-copy* #:*icon-eval* #:*icon-open-external*
            #+quicklisp #:*quicklisp*))
