@@ -22,4 +22,9 @@
   (html-view :title "Error" :priority 1
     (html (str (html-representation object))
       (:br) (:br)
-      (transclusion (👀slots object)))))
+      (transclusion (👀slots object))
+      (:br) (:br)
+      (:h4 (esc "Backtrace"))
+          (:pre
+           (esc (with-output-to-string (s)
+                  (uiop:print-backtrace :stream s :condition object)))))))
