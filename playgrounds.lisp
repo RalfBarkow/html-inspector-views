@@ -245,3 +245,9 @@
   (-> (slot-value error 'stack)
       👀items
       (rename :title "Stack" :priority 3)))
+
+(defview 👀restarts (error eval-error)
+  (-> (slot-value error 'condition)
+      dissect:restarts
+      👀items
+      (rename :title "Restarts" :priority 5)))
