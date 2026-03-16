@@ -28,7 +28,7 @@
                  (:i (esc ", component ")) (object-ref c)))))
       (let ((*current-source-code-file* pathname))
         (html
-          (:div
+          (:div :class "lisp-source-code-file"
            (-> pathname
              parse-lisp-code
              (render-as-html :highlight-at-offset offset))))))))
