@@ -1,10 +1,10 @@
 // Insert the text of <unsafe-html> elements in a view,
-// through the browsers's sanitizier API.
+// through the browsers's sanitizer API.
 //
 // Copyright (c) 2026 Konrad Hinsen <konrad.hinsen@fastmail.net>
 //
 sanitizeUnsafeHTML = function(element) {
-    var unsafeHtmlElements = element.getElementsByTagName('unsafe-html');
+    var unsafeHtmlElements = Array.from(element.getElementsByTagName('unsafe-html'));
     for(var i = 0; i < unsafeHtmlElements.length; ++ i)
     {
         var e = unsafeHtmlElements[i];
