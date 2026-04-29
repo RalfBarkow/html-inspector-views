@@ -19,11 +19,13 @@
 ;;
 
 (defview 👀view (object view)
-  ;; The funcall makes a copy of the view. This is necessary
-  ;; because the slot view-method of the view is modified
-  ;; by an :around method.
-  (-> (funcall (c2mop:method-generic-function (view-method object))
-               (view-object object))
+  ;; The funcall makes a copy of the view if it has a registered
+  ;; generating method. This is necessary because the slot view-method
+  ;; of the view is modified by an :around method.
+  (-> (handler-case
+          (funcall (c2mop:method-generic-function (view-method object))
+                   (view-object object))
+        (unbound-slot (c) (declare (ignore c)) object))
       (rename :title "View" :priority 1)))
 
 ;;
