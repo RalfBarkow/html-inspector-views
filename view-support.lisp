@@ -217,3 +217,22 @@
   (flexi-streams:octets-to-string
    (base32:base32-to-bytes (str:replace-all "0" "=" base32-string))
    :external-format :utf-8))
+
+;;
+;; Unsafe HTML, to be inserted into the DOM via the
+;; browser's sanitizer API.
+;;
+
+(defun unsafe-html (string &key (wrapper "div"))
+  (include-sanitizer-assets)
+  (html
+   (:unsafe-html :wrapper wrapper
+                 (esc string))))
+
+(defun include-sanitizer-assets ()
+  (add-asset-path "/html-inspector-views/"
+                  (asdf:system-relative-pathname
+                   :html-inspector-views
+                   "assets/html-inspector-views/"))
+  (include-js "/html-inspector-views/js/html-sanitizer.js")
+  (include-script "sanitizeUnsafeHTML(window.currentInspectorView)"))

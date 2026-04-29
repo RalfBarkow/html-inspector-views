@@ -5,7 +5,7 @@
 (defpackage :html-inspector-views
   (:use :cl)
   (:import-from :cl-who :esc :fmt :htm :str)
-  (:export :esc :fmt :htm :str
+  (:export :esc :fmt :htm :str :unsafe-html
            #:view
            #:html-view #:make-html-view
            #:html #:html-and-references
