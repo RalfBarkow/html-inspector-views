@@ -22,6 +22,9 @@ A view contains four pieces of information:
  
 Any HTML element in the view whose id has an entry in the Alist is associated with a mouse click action that inspects the object referenced in the Alist.
  
+## Local copy of the Common Lisp HyperSpec
+
+Views containing Lisp code contain links to the [Common Lisp HyperSpec](https://www.lispworks.com/documentation/common-lisp.html). For offline use, you can install the package [html-inspector-views-hyperspec](https://codeberg.org/khinsen/html-inspector-views-hyperspec), which will install a local copy of the HyperSpec and instruct the code views to use it.
 
 ## License
 
