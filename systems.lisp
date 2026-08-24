@@ -144,10 +144,37 @@
     (fset:reduce #'fset:union (fset:image #'dependee-pairs deps)
                  :initial-value (fset:image #'(lambda (d) (list d system)) deps))))
 
+(defun registered-system-dependees (system)
+  (let ((target-name (asdf:component-name system)))
+    (loop for name in (asdf:registered-systems)
+          for candidate = (asdf:registered-system name)
+          when (and candidate
+                    (some
+                     (lambda (dependency)
+                       (and
+                        (typep dependency 'asdf/component:component)
+                        (string=
+                         target-name
+                         (asdf:component-name dependency))))
+                     (system-dependencies candidate)))
+            collect candidate)))
+
 (defun system-dependees (system)
-  (->> system
-       (fset:lookup (image-system-dependees *image*))
-       (fset:convert 'list)))
+  (let ((cached
+          (fset:convert
+           'list
+           (fset:lookup
+            (image-system-dependees *image*)
+            system)))
+        (registered
+          (registered-system-dependees system)))
+    (sort
+     (remove-duplicates
+      (append cached registered)
+      :test #'string=
+      :key #'asdf:component-name)
+     #'string<
+     :key #'asdf:component-name)))
 
 (defun dependee-tree (system)
   (cons system

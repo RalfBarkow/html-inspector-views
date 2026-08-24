@@ -108,3 +108,19 @@
   :components ((:file "package-reactive")
                (:file "reactive")
                (:file "cell-views")))
+
+
+(ASDF/PARSE-DEFSYSTEM:DEFSYSTEM #:HTML-INSPECTOR-VIEWS/STANDARD/TESTS
+  :DESCRIPTION
+  "Regression tests for standard HTML inspector views"
+  :DEPENDS-ON
+  (#:HTML-INSPECTOR-VIEWS/STANDARD)
+  :SERIAL
+  T
+  :COMPONENTS
+  ((:FILE "tests/system-dependees"))
+  :PERFORM
+  (ASDF/LISP-ACTION:TEST-OP (OPERATION COMPONENT)
+   (DECLARE (IGNORE OPERATION COMPONENT))
+   (UIOP/PACKAGE:SYMBOL-CALL "HTML-INSPECTOR-VIEWS/STANDARD/TESTS"
+                             "RUN-TESTS")))
