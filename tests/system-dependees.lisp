@@ -194,6 +194,18 @@
                   'cl-user::beta
                   new-code))))
 
+              (ASSERT
+               (HANDLER-CASE
+                (PROGN
+                 (HTML-INSPECTOR-VIEWS/STANDARD:REPLACE-CST-SOURCE-IN-FILE
+                  PATHNAME NEW-CODE
+                  (HTML-INSPECTOR-VIEWS/STANDARD:CST-OF
+                   (FIND-DEFUN 'COMMON-LISP-USER::BETA NEW-CODE))
+                  "(defun beta () 5")
+                 NIL)
+                (ERROR NIL T)))
+              (ASSERT
+               (STRING= PERSISTED (ALEXANDRIA:READ-FILE-INTO-STRING PATHNAME)))
               (with-open-file
                   (stream
                    pathname

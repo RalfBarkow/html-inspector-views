@@ -130,21 +130,26 @@
   (parse-lisp-code (alexandria:read-file-into-string input) package))
 
 (defmethod parse-lisp-code ((input string) &optional package)
-  (let* ((client (make-instance 'code-view-client
-                                :current-package (or package
-                                                     (find-package "CL-USER"))))
-         (eclector.reader:*client* client)
-         (eof-value (make-symbol "EOF")))
-    (with-input-from-string (input-stream input)
-      (let ((tlfs (loop for package = (current-package client)
-                        for form = (read-with-recovery client input-stream eof-value)
-                        until (eq form eof-value)
-                        collect (make-instance 'toplevel-form
-                                               :cst form
-                                               :package package))))
-        (make-instance 'lisp-code
-                       :source input
-                       :top-level-forms tlfs)))))
+  (LET* ((CLIENT
+        (MAKE-INSTANCE 'CODE-VIEW-CLIENT :CURRENT-PACKAGE
+                       (OR PACKAGE (FIND-PACKAGE "CL-USER"))))
+       (ECLECTOR.BASE:*CLIENT* CLIENT)
+       (EOF-VALUE (MAKE-SYMBOL "EOF"))
+       (TOP-LEVEL-FORMS 'NIL)
+       (RECOVERED-P NIL))
+  (WITH-INPUT-FROM-STRING (INPUT-STREAM INPUT)
+    (LOOP
+     (LET ((FORM-PACKAGE (CURRENT-PACKAGE CLIENT)))
+       (MULTIPLE-VALUE-BIND (FORM FORM-RECOVERED-P)
+           (READ-WITH-RECOVERY CLIENT INPUT-STREAM EOF-VALUE)
+         (WHEN FORM-RECOVERED-P (SETF RECOVERED-P T))
+         (WHEN (EQ FORM EOF-VALUE) (RETURN))
+         (PUSH (MAKE-INSTANCE 'TOPLEVEL-FORM :CST FORM :PACKAGE FORM-PACKAGE)
+               TOP-LEVEL-FORMS)))))
+  (VALUES
+   (MAKE-INSTANCE 'LISP-CODE :SOURCE INPUT :TOP-LEVEL-FORMS
+                  (NREVERSE TOP-LEVEL-FORMS))
+   RECOVERED-P)))
 
 (defun replace-source-range
     (source source-range replacement)
@@ -211,64 +216,64 @@
       (error
        "Source file ~A changed since the LISP-CODE object was parsed."
        path))
-    (let* ((new-code
-             (parse-lisp-code
-              new-source
-              package))
-           (directory
-             (uiop:pathname-directory-pathname
-              path))
-           (temporary-pathname
-             (merge-pathnames
-              (make-pathname
-               :name
-               (format
-                nil
-                ".~A.~A"
-                (pathname-name path)
-                (symbol-name
-                 (gensym "SOURCE-EDIT-")))
-               :type
-               (pathname-type path))
-              directory))
-           (temporary-created-p
-             nil))
-      (unwind-protect
-          (progn
-            (with-open-file
-                (stream
-                 temporary-pathname
-                 :direction :output
-                 :if-exists :error
-                 :if-does-not-exist :create)
-              (setf
-               temporary-created-p
-               t)
-              (write-string
-               new-source
-               stream))
-            (uiop/filesystem:rename-file-overwriting-target
-             temporary-pathname
-             path)
-            (setf
-             temporary-created-p
-             nil)
-            new-code)
-        (when
-            (and
-             temporary-created-p
-             (probe-file
-              temporary-pathname))
-          (delete-file
-           temporary-pathname))))))
+    (MULTIPLE-VALUE-BIND (NEW-CODE RECOVERED-P)
+    (PARSE-LISP-CODE NEW-SOURCE PACKAGE)
+  (WHEN RECOVERED-P
+    (ERROR
+     "Refusing to persist Lisp source for ~A because parsing required recovery."
+     PATH))
+  (LET* ((DIRECTORY (UIOP/PATHNAME:PATHNAME-DIRECTORY-PATHNAME PATH))
+         (TEMPORARY-PATHNAME
+          (MERGE-PATHNAMES
+           (MAKE-PATHNAME :NAME
+                          (FORMAT NIL ".~A.~A" (PATHNAME-NAME PATH)
+                                  (SYMBOL-NAME (GENSYM "SOURCE-EDIT-")))
+                          :TYPE (PATHNAME-TYPE PATH))
+           DIRECTORY))
+         (TEMPORARY-CREATED-P NIL))
+    (UNWIND-PROTECT
+        (PROGN
+         (WITH-OPEN-FILE
+             (STREAM TEMPORARY-PATHNAME :DIRECTION :OUTPUT :IF-EXISTS :ERROR
+              :IF-DOES-NOT-EXIST :CREATE)
+           (SETF TEMPORARY-CREATED-P T)
+           (WRITE-STRING NEW-SOURCE STREAM))
+         (UIOP/FILESYSTEM:RENAME-FILE-OVERWRITING-TARGET TEMPORARY-PATHNAME
+                                                         PATH)
+         (SETF TEMPORARY-CREATED-P NIL)
+         NEW-CODE)
+      (WHEN (AND TEMPORARY-CREATED-P (PROBE-FILE TEMPORARY-PATHNAME))
+        (DELETE-FILE TEMPORARY-PATHNAME)))))))
 
+
+(defgeneric WRITE-CST-SOURCE (cst source stream))
+
+(defmethod WRITE-CST-SOURCE :AROUND ((cst cst:cst) source stream) (let ((RANGE (concrete-syntax-tree:source cst))) (if RANGE (write-string source stream :START (car RANGE) :END (cdr RANGE)) (call-next-method))))
+
+(defmethod WRITE-CST-SOURCE ((cst cst:atom-cst) source stream) (declare (ignore source)) (PRIN1 (cst:raw cst) stream))
+
+(defmethod WRITE-CST-SOURCE ((cst cst:cons-cst) source stream) (LABELS ((WRITE-TAIL (CURRENT) (WRITE-CST-SOURCE (cst:first CURRENT) source stream) (let ((REST (cst:rest CURRENT))) (cond ((cst:consp REST) (WRITE-CHAR #\  stream) (WRITE-TAIL REST)) ((null (cst:raw REST))) (t (write-string " . " stream) (WRITE-CST-SOURCE REST source stream)))))) (WRITE-CHAR #\( stream) (WRITE-TAIL cst) (WRITE-CHAR #\) stream)))
+
+(defun REPLACE-CST-EXPRESSION (code cst expression) (let* ((source (source-of code)) (REPLACEMENT-CST (CONCRETE-SYNTAX-TREE:RECONSTRUCT NIL expression cst :DEFAULT-SOURCE NIL)) (REPLACEMENT-SOURCE (WITH-OUTPUT-TO-STRING (stream) (WRITE-CST-SOURCE REPLACEMENT-CST source stream)))) (values (replace-cst-source code cst REPLACEMENT-SOURCE) REPLACEMENT-CST REPLACEMENT-SOURCE)))
+
+(defun REPLACE-CST-EXPRESSION-IN-FILE (pathname code cst expression &optional package) (multiple-value-bind (new-source REPLACEMENT-CST REPLACEMENT-SOURCE) (REPLACE-CST-EXPRESSION code cst expression) (declare (ignore new-source)) (values (replace-cst-source-in-file pathname code cst REPLACEMENT-SOURCE package) REPLACEMENT-CST REPLACEMENT-SOURCE)))
+
+(defun INSERT-TOPLEVEL-EXPRESSION-BEFORE (code TARGET-FORM expression) (let* ((source (source-of code)) (TARGET-CST (cst-of TARGET-FORM)) (CONTEXT-CSTS (mapcar (FUNCTION cst-of) (top-level-forms-of code))) (INSERTION-CST (CONCRETE-SYNTAX-TREE:RECONSTRUCT NIL expression CONTEXT-CSTS :DEFAULT-SOURCE NIL)) (REPLACEMENT-SOURCE (let ((*package* (package-of TARGET-FORM))) (WITH-OUTPUT-TO-STRING (stream) (WRITE-CST-SOURCE INSERTION-CST source stream) (TERPRI stream) (TERPRI stream) (WRITE-CST-SOURCE TARGET-CST source stream)))) (new-source (replace-cst-source code TARGET-CST REPLACEMENT-SOURCE))) (multiple-value-bind (new-code RECOVERED-P) (parse-lisp-code new-source (package-of TARGET-FORM)) (when RECOVERED-P (error "Top-level structural insertion required reader recovery.")) (values new-code INSERTION-CST REPLACEMENT-SOURCE))))
+
+(defun INSERT-TOPLEVEL-EXPRESSION-BEFORE-IN-FILE (pathname code TARGET-FORM expression &optional package) (multiple-value-bind (new-code INSERTION-CST REPLACEMENT-SOURCE) (INSERT-TOPLEVEL-EXPRESSION-BEFORE code TARGET-FORM expression) (declare (ignore new-code)) (values (replace-cst-source-in-file pathname code (cst-of TARGET-FORM) REPLACEMENT-SOURCE (or package (package-of TARGET-FORM))) INSERTION-CST REPLACEMENT-SOURCE)))
+
+(defun WRITE-CST-SOURCE-CANONICALLY (cst stream &optional package) (let ((*package* (or package *package*)) (*PRINT-PRETTY* t) (*PRINT-RIGHT-MARGIN* 80)) (WRITE (cst:raw cst) :STREAM stream :ESCAPE t :PRETTY t) stream))
 
 (defun read-with-recovery (client input-stream eof-value)
-  (handler-bind
-      ((reader-error #'(lambda (c)
-                         (declare (ignore c))
-                         (invoke-restart 'eclector.reader:recover))))
-    (eclector.parse-result:read client input-stream nil eof-value)))
+  (LET ((RECOVERED-P NIL))
+  (VALUES
+   (HANDLER-BIND ((READER-ERROR
+                   (LAMBDA (CONDITION)
+                     (DECLARE (IGNORE CONDITION))
+                     (SETF RECOVERED-P T)
+                     (INVOKE-RESTART 'ECLECTOR.BASE:RECOVER))))
+     (ECLECTOR.PARSE-RESULT:READ CLIENT INPUT-STREAM NIL EOF-VALUE))
+   RECOVERED-P)))
 
 ;;
 ;; Convert a concrete syntax tree into a standard s-expression, as returned
