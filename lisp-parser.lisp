@@ -146,6 +146,123 @@
                        :source input
                        :top-level-forms tlfs)))))
 
+(defun replace-source-range
+    (source source-range replacement)
+  (unless
+      (stringp source)
+    (error
+     "SOURCE must be a string, got ~S."
+     source))
+  (unless
+      (stringp replacement)
+    (error
+     "REPLACEMENT must be a string, got ~S."
+     replacement))
+  (unless
+      (and
+       (consp source-range)
+       (integerp (car source-range))
+       (integerp (cdr source-range))
+       (<=
+        0
+        (car source-range)
+        (cdr source-range)
+        (length source)))
+    (error
+     "Invalid source range ~S for source of length ~D."
+     source-range
+     (length source)))
+  (concatenate
+   'string
+   (subseq
+    source
+    0
+    (car source-range))
+   replacement
+   (subseq
+    source
+    (cdr source-range))))
+
+(defun replace-cst-source
+    (code cst replacement)
+  (replace-source-range
+   (source-of code)
+   (concrete-syntax-tree:source cst)
+   replacement))
+
+(defun replace-cst-source-in-file
+    (pathname code cst replacement &optional package)
+  (let* ((path
+           (truename pathname))
+         (original-source
+           (source-of code))
+         (current-source
+           (alexandria:read-file-into-string
+            path))
+         (new-source
+           (replace-cst-source
+            code
+            cst
+            replacement)))
+    (unless
+        (string=
+         original-source
+         current-source)
+      (error
+       "Source file ~A changed since the LISP-CODE object was parsed."
+       path))
+    (let* ((new-code
+             (parse-lisp-code
+              new-source
+              package))
+           (directory
+             (uiop:pathname-directory-pathname
+              path))
+           (temporary-pathname
+             (merge-pathnames
+              (make-pathname
+               :name
+               (format
+                nil
+                ".~A.~A"
+                (pathname-name path)
+                (symbol-name
+                 (gensym "SOURCE-EDIT-")))
+               :type
+               (pathname-type path))
+              directory))
+           (temporary-created-p
+             nil))
+      (unwind-protect
+          (progn
+            (with-open-file
+                (stream
+                 temporary-pathname
+                 :direction :output
+                 :if-exists :error
+                 :if-does-not-exist :create)
+              (setf
+               temporary-created-p
+               t)
+              (write-string
+               new-source
+               stream))
+            (uiop/filesystem:rename-file-overwriting-target
+             temporary-pathname
+             path)
+            (setf
+             temporary-created-p
+             nil)
+            new-code)
+        (when
+            (and
+             temporary-created-p
+             (probe-file
+              temporary-pathname))
+          (delete-file
+           temporary-pathname))))))
+
+
 (defun read-with-recovery (client input-stream eof-value)
   (handler-bind
       ((reader-error #'(lambda (c)

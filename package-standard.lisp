@@ -40,4 +40,6 @@
            #:playground-eval
            #:json-wrap #:json-unwrap #:json-data
            #:*icon-copy* #:*icon-eval* #:*icon-open-external*
+            #:replace-cst-source
+            #:replace-cst-source-in-file
            #+quicklisp #:*quicklisp*))
