@@ -262,6 +262,16 @@
 
 (defun INSERT-TOPLEVEL-EXPRESSION-BEFORE-IN-FILE (pathname code TARGET-FORM expression &optional package) (multiple-value-bind (new-code INSERTION-CST REPLACEMENT-SOURCE) (INSERT-TOPLEVEL-EXPRESSION-BEFORE code TARGET-FORM expression) (declare (ignore new-code)) (values (replace-cst-source-in-file pathname code (cst-of TARGET-FORM) REPLACEMENT-SOURCE (or package (package-of TARGET-FORM))) INSERTION-CST REPLACEMENT-SOURCE)))
 
+(defun materialize-lisp-source (pathname forms &optional package)
+  (with-open-file
+      (stream pathname :direction :output :if-exists :error :if-does-not-exist
+       :create)
+    (let ((*package* (or package *package*))
+          (*print-pretty* t)
+          (*print-readably* t))
+      (dolist (form forms) (pprint form stream) (terpri stream))))
+  (parse-lisp-code pathname package))
+
 (defun WRITE-CST-SOURCE-CANONICALLY (cst stream &optional package) (let ((*package* (or package *package*)) (*PRINT-PRETTY* t) (*PRINT-RIGHT-MARGIN* 80)) (WRITE (cst:raw cst) :STREAM stream :ESCAPE t :PRETTY t) stream))
 
 (defun read-with-recovery (client input-stream eof-value)

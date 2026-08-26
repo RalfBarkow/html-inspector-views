@@ -52,102 +52,63 @@
   T)
 
 (defun run-source-edit-tests ()
-  (flet ((find-defun
-             (name code)
-           (find
-            name
-            (html-inspector-views/standard:top-level-forms-of
-             code)
-            :key
-            (lambda (candidate)
-              (let ((sexp
-                      (html-inspector-views/standard:s-exp
-                       candidate)))
-                (and
-                 (consp sexp)
-                 (eq 'defun
-                     (first sexp))
-                 (second sexp)))))))
+  (flet ((find-defun (name code)
+           (find name (html-inspector-views/standard:top-level-forms-of code)
+                 :key
+                 (lambda (candidate)
+                   (let ((sexp (html-inspector-views/standard:s-exp candidate)))
+                     (and (consp sexp) (eq 'defun (first sexp))
+                          (second sexp)))))))
     (let* ((source
-             "(in-package #:cl-user)
+            "(in-package #:cl-user)
 
 (defun alpha () 1)
 
 (defun beta () 2)
 ")
-           (code
-             (html-inspector-views/standard:parse-lisp-code
-              source))
-           (form
-             (find-defun
-              'cl-user::beta
-              code))
-           (cst
-             (html-inspector-views/standard:cst-of
-              form))
-           (range
-             (concrete-syntax-tree:source
-              cst))
-           (replacement
-             "(defun beta () 3)")
+           (code (html-inspector-views/standard:parse-lisp-code source))
+           (form (find-defun 'common-lisp-user::beta code))
+           (cst (html-inspector-views/standard:cst-of form))
+           (range (concrete-syntax-tree:source cst))
+           (replacement "(defun beta () 3)")
            (new-source
-             (html-inspector-views/standard:replace-cst-source
-              code
-              cst
-              replacement))
+            (html-inspector-views/standard:replace-cst-source code cst
+                                                              replacement))
            (new-code
-             (html-inspector-views/standard:parse-lisp-code
-              new-source)))
+            (html-inspector-views/standard:parse-lisp-code new-source)))
       (assert
-       (string=
-        (subseq source 0 (car range))
-        (subseq new-source 0 (car range))))
+       (string= (subseq source 0 (car range))
+                (subseq new-source 0 (car range))))
       (assert
-       (string=
-        (subseq source (cdr range))
-        (subseq
-         new-source
-         (+ (car range)
-            (length replacement)))))
+       (string= (subseq source (cdr range))
+                (subseq new-source (+ (car range) (length replacement)))))
       (assert
-       (equal
-        '(defun cl-user::beta () 3)
-        (html-inspector-views/standard:s-exp
-         (find-defun
-          'cl-user::beta
-          new-code))))
+       (equal '(defun common-lisp-user::beta () 3)
+              (html-inspector-views/standard:s-exp
+               (find-defun 'common-lisp-user::beta new-code))))
       (assert
        (handler-case
-           (progn
-             (html-inspector-views/standard::replace-source-range
-              source
-              '(-1 . 0)
-              "")
-             nil)
-         (error ()
-           t))))
-
+        (progn
+         (html-inspector-views/standard::replace-source-range source '(-1 . 0)
+                                                              "")
+         nil)
+        (error nil t))))
     (let* ((pathname
-             (merge-pathnames
-              (make-pathname
-               :name
-               (format
-                nil
-                "hiv-source-edit-~A"
-                (symbol-name
-                 (gensym "TEST-")))
-               :type
-               "lisp")
-              (uiop:temporary-directory)))
+            (merge-pathnames
+             (make-pathname :name
+                            (format nil "hiv-source-edit-~A"
+                                    (symbol-name (gensym "TEST-")))
+                            :type "lisp")
+             (uiop/stream:temporary-directory)))
            (source
-             "(in-package #:cl-user)
+            "(in-package #:cl-user)
 
 (defun alpha () 1)
 
 (defun beta () 2)
 ")
            (changed-source
-             "(in-package #:cl-user)
+            "(in-package #:cl-user)
 
 (defun alpha () 1)
 
@@ -155,90 +116,90 @@
 "))
       (unwind-protect
           (progn
-            (with-open-file
-                (stream
-                 pathname
-                 :direction :output
-                 :if-exists :supersede
-                 :if-does-not-exist :create)
-              (write-string
-               source
-               stream))
-            (let* ((code
-                     (html-inspector-views/standard:parse-lisp-code
-                      pathname))
-                   (form
-                     (find-defun
-                      'cl-user::beta
-                      code))
-                   (new-code
-                     (html-inspector-views/standard:replace-cst-source-in-file
-                      pathname
-                      code
-                      (html-inspector-views/standard:cst-of
-                       form)
-                      "(defun beta () 3)"))
-                   (persisted
-                     (alexandria:read-file-into-string
-                      pathname)))
-              (assert
-               (string=
-                persisted
-                (html-inspector-views/standard:source-of
-                 new-code)))
-              (assert
-               (equal
-                '(defun cl-user::beta () 3)
-                (html-inspector-views/standard:s-exp
-                 (find-defun
-                  'cl-user::beta
-                  new-code))))
-
-              (ASSERT
-               (HANDLER-CASE
-                (PROGN
-                 (HTML-INSPECTOR-VIEWS/STANDARD:REPLACE-CST-SOURCE-IN-FILE
-                  PATHNAME NEW-CODE
-                  (HTML-INSPECTOR-VIEWS/STANDARD:CST-OF
-                   (FIND-DEFUN 'COMMON-LISP-USER::BETA NEW-CODE))
-                  "(defun beta () 5")
-                 NIL)
-                (ERROR NIL T)))
-              (ASSERT
-               (STRING= PERSISTED (ALEXANDRIA:READ-FILE-INTO-STRING PATHNAME)))
-              (with-open-file
-                  (stream
-                   pathname
-                   :direction :output
-                   :if-exists :supersede
-                   :if-does-not-exist :error)
-                (write-string
-                 changed-source
-                 stream))
-
-              (assert
-               (handler-case
-                   (progn
-                     (html-inspector-views/standard:replace-cst-source-in-file
-                      pathname
-                      new-code
-                      (html-inspector-views/standard:cst-of
-                       (find-defun
-                        'cl-user::beta
-                        new-code))
-                      "(defun beta () 5)")
-                     nil)
-                 (error ()
-                   t)))
-
-              (assert
-               (string=
-                changed-source
-                (alexandria:read-file-into-string
-                 pathname)))))
-        (when
-            (probe-file pathname)
-          (delete-file pathname)))))
+           (with-open-file
+               (stream pathname :direction :output :if-exists :supersede
+                :if-does-not-exist :create)
+             (write-string source stream))
+           (let* ((code
+                   (html-inspector-views/standard:parse-lisp-code pathname))
+                  (form (find-defun 'common-lisp-user::beta code))
+                  (new-code
+                   (html-inspector-views/standard:replace-cst-source-in-file
+                    pathname code (html-inspector-views/standard:cst-of form)
+                    "(defun beta () 3)"))
+                  (persisted (alexandria:read-file-into-string pathname)))
+             (assert
+              (string= persisted
+                       (html-inspector-views/standard:source-of new-code)))
+             (assert
+              (equal '(defun common-lisp-user::beta () 3)
+                     (html-inspector-views/standard:s-exp
+                      (find-defun 'common-lisp-user::beta new-code))))
+             (assert
+              (handler-case
+               (progn
+                (html-inspector-views/standard:replace-cst-source-in-file
+                 pathname new-code
+                 (html-inspector-views/standard:cst-of
+                  (find-defun 'common-lisp-user::beta new-code))
+                 "(defun beta () 5")
+                nil)
+               (error nil t)))
+             (assert
+              (string= persisted (alexandria:read-file-into-string pathname)))
+             (with-open-file
+                 (stream pathname :direction :output :if-exists :supersede
+                  :if-does-not-exist :error)
+               (write-string changed-source stream))
+             (assert
+              (handler-case
+               (progn
+                (html-inspector-views/standard:replace-cst-source-in-file
+                 pathname new-code
+                 (html-inspector-views/standard:cst-of
+                  (find-defun 'common-lisp-user::beta new-code))
+                 "(defun beta () 5)")
+                nil)
+               (error nil t)))
+             (assert
+              (string= changed-source
+                       (alexandria:read-file-into-string pathname)))))
+        (when (probe-file pathname) (delete-file pathname)))))
+  (let* ((pathname
+          (merge-pathnames
+           (make-pathname :name
+                          (format nil "hiv-materialize-~A"
+                                  (symbol-name (gensym "TEST-")))
+                          :type "lisp")
+           (uiop/stream:temporary-directory)))
+         (forms
+          '((defparameter *materialized-source-probe* 41)
+            (defun materialized-source-probe (x) (+ x 1)))))
+    (unwind-protect
+        (multiple-value-bind (code recovered-p)
+            (html-inspector-views/standard::materialize-lisp-source pathname
+                                                                    forms
+                                                                    (find-package
+                                                                     "CL-USER"))
+          (assert (null recovered-p))
+          (assert
+           (equal forms
+                  (mapcar #'html-inspector-views/standard:s-exp
+                          (html-inspector-views/standard:top-level-forms-of
+                           code))))
+          (let ((persisted (alexandria:read-file-into-string pathname)))
+            (assert
+             (handler-case
+              (progn
+               (html-inspector-views/standard::materialize-lisp-source pathname
+                                                                       forms
+                                                                       (find-package
+                                                                        "CL-USER"))
+               nil)
+              (error nil t)))
+            (assert
+             (string= persisted (alexandria:read-file-into-string pathname)))))
+      (when (probe-file pathname) (delete-file pathname))))
   t)
 
 (defun run-tests ()
