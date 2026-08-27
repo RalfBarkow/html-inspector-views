@@ -51,6 +51,45 @@
       (WHEN (PROBE-FILE ASD-PATHNAME) (DELETE-FILE ASD-PATHNAME))))
   T)
 
+(defun run-cst-expression-package-context-test ()
+  (let* ((package (find-package "HTML-INSPECTOR-VIEWS/STANDARD/TESTS"))
+         (source
+          "(in-package #:html-inspector-views/standard/tests)
+
+(defun runner ()
+  (old-test))
+")
+         (code (html-inspector-views/standard:parse-lisp-code source))
+         (runner
+          (find 'runner (html-inspector-views/standard:top-level-forms-of code)
+                :key
+                (lambda (form)
+                  (let ((expression (html-inspector-views/standard:s-exp form)))
+                    (and (eq (first expression) 'defun)
+                         (second expression))))))
+         (runner-cst (html-inspector-views/standard:cst-of runner))
+         (target-cst
+          (concrete-syntax-tree:first
+           (concrete-syntax-tree:rest
+            (concrete-syntax-tree:rest
+             (concrete-syntax-tree:rest runner-cst)))))
+         (replacement
+          (let ((*package* package))
+            (read-from-string "(and (new-test) (old-test))"))))
+    (multiple-value-bind (new-code replacement-cst replacement-source)
+        (html-inspector-views/standard::replace-cst-expression code target-cst
+                                                               replacement
+                                                               package)
+      (declare (ignore new-code replacement-cst))
+      (assert
+       (not
+        (search "HTML-INSPECTOR-VIEWS/STANDARD/TESTS::"
+                (string-upcase replacement-source))))
+      (assert
+       (let ((*package* package))
+         (equal replacement (read-from-string replacement-source))))
+      t)))
+
 (defun run-source-edit-tests ()
   (flet ((find-defun (name code)
            (find name (html-inspector-views/standard:top-level-forms-of code)
@@ -203,6 +242,5 @@
   t)
 
 (defun run-tests ()
-  (and
-   (run-system-dependees-test)
-   (run-source-edit-tests)))
+  (and (run-system-dependees-test) (run-cst-expression-package-context-test)
+       (run-source-edit-tests)))
