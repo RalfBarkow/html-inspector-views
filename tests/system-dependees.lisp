@@ -130,6 +130,86 @@
         (old-test))"))
         t))))
 
+(defun run-cst-expression-source-case-context-test ()
+  (let* ((package (find-package "HTML-INSPECTOR-VIEWS/STANDARD/TESTS"))
+         (source
+          "(in-package #:html-inspector-views/standard/tests)
+
+(defun runner ()
+  (old-test))
+")
+         (code (html-inspector-views/standard:parse-lisp-code source))
+         (runner
+          (find 'runner (html-inspector-views/standard:top-level-forms-of code)
+                :key
+                (lambda (form)
+                  (let ((expression (html-inspector-views/standard:s-exp form)))
+                    (and (eq (first expression) 'defun)
+                         (second expression))))))
+         (runner-cst (html-inspector-views/standard:cst-of runner))
+         (target-cst
+          (concrete-syntax-tree:first
+           (concrete-syntax-tree:rest
+            (concrete-syntax-tree:rest
+             (concrete-syntax-tree:rest runner-cst)))))
+         (replacement
+          (let ((*package* package))
+            (read-from-string "(and (new-test) (old-test))"))))
+    (let ((*print-case* :upcase))
+      (multiple-value-bind (new-code replacement-cst replacement-source)
+          (html-inspector-views/standard::replace-cst-expression code
+                                                                 target-cst
+                                                                 replacement
+                                                                 package)
+        (declare (ignore new-code replacement-cst))
+        (assert (string= replacement-source "(and (new-test) (old-test))"))
+        t))))
+
+(defun run-cst-non-operator-list-layout-test ()
+  (let* ((package (find-package "HTML-INSPECTOR-VIEWS/STANDARD/TESTS"))
+         (source
+          "(in-package #:html-inspector-views/standard/tests)
+
+(defun runner ()
+  (let ((a b))
+    nil))
+")
+         (code (html-inspector-views/standard:parse-lisp-code source))
+         (runner
+          (find 'runner (html-inspector-views/standard:top-level-forms-of code)
+                :key
+                (lambda (form)
+                  (let ((expression (html-inspector-views/standard:s-exp form)))
+                    (and (eq (first expression) 'defun)
+                         (second expression))))))
+         (runner-cst (html-inspector-views/standard:cst-of runner))
+         (let-cst
+          (concrete-syntax-tree:first
+           (concrete-syntax-tree:rest
+            (concrete-syntax-tree:rest
+             (concrete-syntax-tree:rest runner-cst)))))
+         (bindings-cst
+          (concrete-syntax-tree:first (concrete-syntax-tree:rest let-cst)))
+         (replacement
+          (let ((*package* package))
+            (read-from-string "((a b) (c d))")))
+         (replacement-cst
+          (concrete-syntax-tree:reconstruct nil replacement bindings-cst
+                                            :default-source nil))
+         (rendered
+          (let ((*package* package)
+                (*print-pretty* t)
+                (*print-right-margin* 10)
+                (*print-case* :downcase))
+            (with-output-to-string (stream)
+              (html-inspector-views/standard::write-cst-source replacement-cst
+                                                               source
+                                                               stream)))))
+    (assert
+     (string= rendered "((a b)
+ (c d))"))
+    t))
+
 (defun run-source-edit-tests ()
   (flet ((find-defun (name code)
            (find name (html-inspector-views/standard:top-level-forms-of code)
@@ -283,4 +363,6 @@
 
 (defun run-tests ()
   (and (run-system-dependees-test) (run-cst-expression-package-context-test)
-       (run-cst-expression-layout-context-test) (run-source-edit-tests)))
+       (run-cst-expression-layout-context-test)
+       (run-cst-expression-source-case-context-test)
+       (run-cst-non-operator-list-layout-test) (run-source-edit-tests)))

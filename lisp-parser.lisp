@@ -253,20 +253,33 @@
 (defmethod WRITE-CST-SOURCE ((cst cst:atom-cst) source stream) (declare (ignore source)) (PRIN1 (cst:raw cst) stream))
 
 (defmethod write-cst-source ((cst concrete-syntax-tree:cons-cst) source stream)
-  (pprint-logical-block (stream nil :prefix "(" :suffix ")")
-    (write-cst-source (concrete-syntax-tree:first cst) source stream)
-    (pprint-indent :current 1 stream)
-    (labels ((write-rest (rest)
-               (cond
-                ((concrete-syntax-tree:consp rest) (write-char #\  stream)
-                 (pprint-newline :fill stream)
-                 (write-cst-source (concrete-syntax-tree:first rest) source
-                                   stream)
-                 (write-rest (concrete-syntax-tree:rest rest)))
-                ((null (concrete-syntax-tree:raw rest)))
-                (t (write-string " . " stream)
-                 (write-cst-source rest source stream)))))
-      (write-rest (concrete-syntax-tree:rest cst)))))
+  (let ((operator-p
+         (symbolp (concrete-syntax-tree:raw (concrete-syntax-tree:first cst)))))
+    (pprint-logical-block (stream nil :prefix "(" :suffix ")")
+      (write-cst-source (concrete-syntax-tree:first cst) source stream)
+      (pprint-indent
+       (if operator-p
+           :current
+           :block)
+       (if operator-p
+           1
+           0)
+       stream)
+      (labels ((write-rest (rest)
+                 (cond
+                  ((concrete-syntax-tree:consp rest) (write-char #\  stream)
+                   (pprint-newline
+                    (if operator-p
+                        :fill
+                        :linear)
+                    stream)
+                   (write-cst-source (concrete-syntax-tree:first rest) source
+                                     stream)
+                   (write-rest (concrete-syntax-tree:rest rest)))
+                  ((null (concrete-syntax-tree:raw rest)))
+                  (t (write-string " . " stream)
+                   (write-cst-source rest source stream)))))
+        (write-rest (concrete-syntax-tree:rest cst))))))
 
 (defun source-position-column (source position)
   (let ((newline (position #\Newline source :end position :from-end t)))
@@ -283,6 +296,27 @@
            (write-cst-source cst source context-stream))))
     (write-string (subseq rendered column) stream)))
 
+(defun cst-source-symbol-print-case (cst source)
+  (labels ((source-backed-symbol (node)
+             (cond
+              ((concrete-syntax-tree:consp node)
+               (or (source-backed-symbol (concrete-syntax-tree:first node))
+                   (source-backed-symbol (concrete-syntax-tree:rest node))))
+              ((and (concrete-syntax-tree:raw node)
+                    (symbolp (concrete-syntax-tree:raw node))
+                    (concrete-syntax-tree:source node))
+               node)))
+           (token-print-case (token)
+             (unless (or (find #\| token) (find #\\ token))
+               (let ((letters (remove-if-not #'alpha-char-p token)))
+                 (cond ((zerop (length letters)) nil)
+                       ((every #'lower-case-p letters) :downcase)
+                       ((every #'upper-case-p letters) :upcase))))))
+    (let ((symbol-cst (source-backed-symbol cst)))
+      (when symbol-cst
+        (let ((range (concrete-syntax-tree:source symbol-cst)))
+          (token-print-case (subseq source (car range) (cdr range))))))))
+
 (defun replace-cst-expression (code cst expression &optional package)
   (let* ((source (source-of code))
          (replacement-cst
@@ -294,7 +328,10 @@
               (source-position-column source (car range))
               0))
          (replacement-source
-          (let ((*package* (or package *package*)))
+          (let ((*package* (or package *package*))
+                (*print-case*
+                              (or (cst-source-symbol-print-case cst source)
+                                  *print-case*)))
             (with-output-to-string (stream)
               (write-cst-source-at-column replacement-cst source stream
                column)))))
