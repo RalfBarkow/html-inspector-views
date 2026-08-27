@@ -90,6 +90,46 @@
          (equal replacement (read-from-string replacement-source))))
       t)))
 
+(defun run-cst-expression-layout-context-test ()
+  (let* ((package (find-package "HTML-INSPECTOR-VIEWS/STANDARD/TESTS"))
+         (source
+          "(in-package #:html-inspector-views/standard/tests)
+
+(defun runner ()
+  (and
+   (old-test)))
+")
+         (code (html-inspector-views/standard:parse-lisp-code source))
+         (runner
+          (find 'runner (html-inspector-views/standard:top-level-forms-of code)
+                :key
+                (lambda (form)
+                  (let ((expression (html-inspector-views/standard:s-exp form)))
+                    (and (eq (first expression) 'defun)
+                         (second expression))))))
+         (body-cst
+          (concrete-syntax-tree:first
+           (concrete-syntax-tree:rest
+            (concrete-syntax-tree:rest
+             (concrete-syntax-tree:rest
+              (html-inspector-views/standard:cst-of runner))))))
+         (target-cst
+          (concrete-syntax-tree:first (concrete-syntax-tree:rest body-cst)))
+         (replacement
+          (let ((*package* package))
+            (read-from-string "(and (new-test) (old-test))"))))
+    (let ((*print-pretty* t) (*print-right-margin* 20) (*print-case* :downcase))
+      (multiple-value-bind (new-code replacement-cst replacement-source)
+          (html-inspector-views/standard::replace-cst-expression code
+                                                                 target-cst
+                                                                 replacement
+                                                                 package)
+        (declare (ignore new-code replacement-cst))
+        (assert
+         (string= replacement-source "(and (new-test)
+        (old-test))"))
+        t))))
+
 (defun run-source-edit-tests ()
   (flet ((find-defun (name code)
            (find name (html-inspector-views/standard:top-level-forms-of code)
@@ -243,4 +283,4 @@
 
 (defun run-tests ()
   (and (run-system-dependees-test) (run-cst-expression-package-context-test)
-       (run-source-edit-tests)))
+       (run-cst-expression-layout-context-test) (run-source-edit-tests)))

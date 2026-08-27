@@ -252,9 +252,54 @@
 
 (defmethod WRITE-CST-SOURCE ((cst cst:atom-cst) source stream) (declare (ignore source)) (PRIN1 (cst:raw cst) stream))
 
-(defmethod WRITE-CST-SOURCE ((cst cst:cons-cst) source stream) (LABELS ((WRITE-TAIL (CURRENT) (WRITE-CST-SOURCE (cst:first CURRENT) source stream) (let ((REST (cst:rest CURRENT))) (cond ((cst:consp REST) (WRITE-CHAR #\  stream) (WRITE-TAIL REST)) ((null (cst:raw REST))) (t (write-string " . " stream) (WRITE-CST-SOURCE REST source stream)))))) (WRITE-CHAR #\( stream) (WRITE-TAIL cst) (WRITE-CHAR #\) stream)))
+(defmethod write-cst-source ((cst concrete-syntax-tree:cons-cst) source stream)
+  (pprint-logical-block (stream nil :prefix "(" :suffix ")")
+    (write-cst-source (concrete-syntax-tree:first cst) source stream)
+    (pprint-indent :current 1 stream)
+    (labels ((write-rest (rest)
+               (cond
+                ((concrete-syntax-tree:consp rest) (write-char #\  stream)
+                 (pprint-newline :fill stream)
+                 (write-cst-source (concrete-syntax-tree:first rest) source
+                                   stream)
+                 (write-rest (concrete-syntax-tree:rest rest)))
+                ((null (concrete-syntax-tree:raw rest)))
+                (t (write-string " . " stream)
+                 (write-cst-source rest source stream)))))
+      (write-rest (concrete-syntax-tree:rest cst)))))
 
-(defun REPLACE-CST-EXPRESSION (code cst expression &optional package) (let* ((source (source-of code)) (REPLACEMENT-CST (CONCRETE-SYNTAX-TREE:RECONSTRUCT NIL expression cst :DEFAULT-SOURCE NIL)) (REPLACEMENT-SOURCE (let ((*package* (or package *package*))) (WITH-OUTPUT-TO-STRING (stream) (WRITE-CST-SOURCE REPLACEMENT-CST source stream))))) (values (replace-cst-source code cst REPLACEMENT-SOURCE) REPLACEMENT-CST REPLACEMENT-SOURCE)))
+(defun source-position-column (source position)
+  (let ((newline (position #\Newline source :end position :from-end t)))
+    (- position
+       (if newline
+           (1+ newline)
+           0))))
+
+(defun write-cst-source-at-column (cst source stream column)
+  (let ((rendered
+         (with-output-to-string (context-stream)
+           (write-string (make-string column :initial-element #\ )
+                         context-stream)
+           (write-cst-source cst source context-stream))))
+    (write-string (subseq rendered column) stream)))
+
+(defun replace-cst-expression (code cst expression &optional package)
+  (let* ((source (source-of code))
+         (replacement-cst
+          (concrete-syntax-tree:reconstruct nil expression cst :default-source
+                                            nil))
+         (range (concrete-syntax-tree:source cst))
+         (column
+          (if range
+              (source-position-column source (car range))
+              0))
+         (replacement-source
+          (let ((*package* (or package *package*)))
+            (with-output-to-string (stream)
+              (write-cst-source-at-column replacement-cst source stream
+               column)))))
+    (values (replace-cst-source code cst replacement-source) replacement-cst
+            replacement-source)))
 
 (defun REPLACE-CST-EXPRESSION-IN-FILE (pathname code cst expression &optional package) (multiple-value-bind (new-source REPLACEMENT-CST REPLACEMENT-SOURCE) (REPLACE-CST-EXPRESSION code cst expression package) (declare (ignore new-source)) (values (replace-cst-source-in-file pathname code cst REPLACEMENT-SOURCE package) REPLACEMENT-CST REPLACEMENT-SOURCE)))
 
