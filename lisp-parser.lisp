@@ -340,7 +340,29 @@
 
 (defun REPLACE-CST-EXPRESSION-IN-FILE (pathname code cst expression &optional package) (multiple-value-bind (new-source REPLACEMENT-CST REPLACEMENT-SOURCE) (REPLACE-CST-EXPRESSION code cst expression package) (declare (ignore new-source)) (values (replace-cst-source-in-file pathname code cst REPLACEMENT-SOURCE package) REPLACEMENT-CST REPLACEMENT-SOURCE)))
 
-(defun INSERT-TOPLEVEL-EXPRESSION-BEFORE (code TARGET-FORM expression) (let* ((source (source-of code)) (TARGET-CST (cst-of TARGET-FORM)) (CONTEXT-CSTS (mapcar (FUNCTION cst-of) (top-level-forms-of code))) (INSERTION-CST (CONCRETE-SYNTAX-TREE:RECONSTRUCT NIL expression CONTEXT-CSTS :DEFAULT-SOURCE NIL)) (REPLACEMENT-SOURCE (let ((*package* (package-of TARGET-FORM))) (WITH-OUTPUT-TO-STRING (stream) (WRITE-CST-SOURCE INSERTION-CST source stream) (TERPRI stream) (TERPRI stream) (WRITE-CST-SOURCE TARGET-CST source stream)))) (new-source (replace-cst-source code TARGET-CST REPLACEMENT-SOURCE))) (multiple-value-bind (new-code RECOVERED-P) (parse-lisp-code new-source (package-of TARGET-FORM)) (when RECOVERED-P (error "Top-level structural insertion required reader recovery.")) (values new-code INSERTION-CST REPLACEMENT-SOURCE))))
+(defun insert-toplevel-expression-before (code target-form expression)
+  (let* ((source (source-of code))
+         (target-cst (cst-of target-form))
+         (context-csts (mapcar #'cst-of (top-level-forms-of code)))
+         (insertion-cst
+          (concrete-syntax-tree:reconstruct nil expression context-csts
+                                            :default-source nil))
+         (replacement-source
+          (let ((*package* (package-of target-form))
+                (*print-case*
+                 (or (cst-source-symbol-print-case target-cst source)
+                     *print-case*)))
+            (with-output-to-string (stream)
+              (write-cst-source-canonically insertion-cst stream *package*)
+              (terpri stream)
+              (terpri stream)
+              (write-cst-source target-cst source stream))))
+         (new-source (replace-cst-source code target-cst replacement-source)))
+    (multiple-value-bind (new-code recovered-p)
+        (parse-lisp-code new-source (package-of target-form))
+      (when recovered-p
+        (error "Top-level structural insertion required reader recovery."))
+      (values new-code insertion-cst replacement-source))))
 
 (defun INSERT-TOPLEVEL-EXPRESSION-BEFORE-IN-FILE (pathname code TARGET-FORM expression &optional package) (multiple-value-bind (new-code INSERTION-CST REPLACEMENT-SOURCE) (INSERT-TOPLEVEL-EXPRESSION-BEFORE code TARGET-FORM expression) (declare (ignore new-code)) (values (replace-cst-source-in-file pathname code (cst-of TARGET-FORM) REPLACEMENT-SOURCE (or package (package-of TARGET-FORM))) INSERTION-CST REPLACEMENT-SOURCE)))
 

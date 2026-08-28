@@ -210,6 +210,54 @@
  (c d))"))
     t))
 
+(defun run-toplevel-expression-insertion-context-test ()
+  (let* ((package (find-package "HTML-INSPECTOR-VIEWS/STANDARD/TESTS"))
+         (source
+          "(in-package #:html-inspector-views/standard/tests)
+
+(defun target () 2)
+")
+         (code (html-inspector-views/standard:parse-lisp-code source))
+         (target
+          (find 'target (html-inspector-views/standard:top-level-forms-of code)
+                :key
+                (lambda (form)
+                  (let ((expression (html-inspector-views/standard:s-exp form)))
+                    (and (consp expression) (eq 'defun (first expression))
+                         (second expression))))))
+         (target-cst (html-inspector-views/standard:cst-of target))
+         (range (concrete-syntax-tree:source target-cst))
+         (target-source (subseq source (car range) (cdr range)))
+         (expression
+          (let ((*package* package))
+            (read-from-string "(defun inserted ()
+  (mapcar #'identity '(1 2)))"))))
+    (let ((*print-case* :upcase))
+      (multiple-value-bind (new-code insertion-cst replacement-source)
+          (html-inspector-views/standard::insert-toplevel-expression-before
+           code target expression)
+        (declare (ignore insertion-cst))
+        (assert (search "(defun inserted" replacement-source))
+        (assert (search "#'identity" replacement-source))
+        (assert (search "'(1 2)" replacement-source))
+        (assert
+         (let ((start (- (length replacement-source) (length target-source))))
+           (and (not (minusp start))
+                (string= target-source replacement-source :start2 start))))
+        (assert
+         (equal expression
+                (html-inspector-views/standard:s-exp
+                 (find 'inserted
+                       (html-inspector-views/standard:top-level-forms-of
+                        new-code)
+                       :key
+                       (lambda (form)
+                         (let ((candidate
+                                (html-inspector-views/standard:s-exp form)))
+                           (and (consp candidate) (eq 'defun (first candidate))
+                                (second candidate))))))))
+        t))))
+
 (defun run-source-edit-tests ()
   (flet ((find-defun (name code)
            (find name (html-inspector-views/standard:top-level-forms-of code)
@@ -365,4 +413,6 @@
   (and (run-system-dependees-test) (run-cst-expression-package-context-test)
        (run-cst-expression-layout-context-test)
        (run-cst-expression-source-case-context-test)
-       (run-cst-non-operator-list-layout-test) (run-source-edit-tests)))
+       (run-cst-non-operator-list-layout-test)
+       (run-toplevel-expression-insertion-context-test)
+       (run-source-edit-tests)))
