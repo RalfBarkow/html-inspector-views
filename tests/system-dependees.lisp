@@ -258,6 +258,52 @@
                                 (second candidate))))))))
         t))))
 
+(defun run-package-state-reader-conditional-test ()
+  (let* ((initial-package (find-package "HTML-INSPECTOR-VIEWS/STANDARD/TESTS"))
+         (keyword-package (find-package "KEYWORD"))
+         (client
+          (make-instance 'html-inspector-views/standard::code-view-client
+                         :current-package initial-package))
+         (eclector.base:*client* client)
+         (inside
+          (eclector.reader:call-with-state-value client
+                                                 (lambda ()
+                                                   (list *package*
+                                                         (eclector.reader:state-value
+                                                          client '*package*)
+                                                         (html-inspector-views/standard::current-package
+                                                          client)))
+                                                 '*package* '#:keyword)))
+    (assert (every (lambda (package) (eq package keyword-package)) inside))
+    (assert
+     (eq initial-package (eclector.reader:state-value client '*package*)))
+    (assert
+     (eq initial-package
+         (html-inspector-views/standard::current-package client)))
+    (multiple-value-bind (code recovered-p)
+        (html-inspector-views/standard:parse-lisp-code "(in-package #:cl-user)
+
+#+sbcl
+(defparameter *hiv-reader-conditional-probe* :sbcl)
+
+#-sbcl
+(defparameter *hiv-reader-conditional-probe* :other)
+"
+                                                       initial-package)
+      (assert (null recovered-p))
+      (let* ((forms (html-inspector-views/standard:top-level-forms-of code))
+             (sexp (html-inspector-views/standard:s-exp (second forms)))
+             (expected
+              (if (member :sbcl
+                          (eclector.reader:state-value client '*features*)
+                          :test #'eq)
+                  :sbcl
+                  :other)))
+        (assert (= 2 (length forms)))
+        (assert (eq 'defparameter (first sexp)))
+        (assert (eq expected (third sexp)))))
+    t))
+
 (defun run-source-edit-tests ()
   (flet ((find-defun (name code)
            (find name (html-inspector-views/standard:top-level-forms-of code)
@@ -407,7 +453,10 @@
             (assert
              (string= persisted (alexandria:read-file-into-string pathname)))))
       (when (probe-file pathname) (delete-file pathname))))
-  t)
+  (progn
+     (assert
+      (run-package-state-reader-conditional-test))
+     t))
 
 (defun run-tests ()
   (and (run-system-dependees-test) (run-cst-expression-package-context-test)

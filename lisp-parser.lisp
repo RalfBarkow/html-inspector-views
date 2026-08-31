@@ -68,6 +68,17 @@
                                         (aspect (eql '*package*)))
   (current-package client))
 
+(defmethod eclector.reader:call-with-state-value
+           ((client code-view-client) thunk (aspect (eql '*package*)) value)
+  (declare (ignore thunk aspect))
+  (let ((previous-package (current-package client))
+        (package
+         (or (find-package value)
+             (error "Unknown package designator: ~S" value))))
+    (unwind-protect
+        (progn (setf (current-package client) package) (call-next-method))
+      (setf (current-package client) previous-package))))
+
 (defmethod eclector.reader:interpret-symbol
     ((client code-view-client) input-stream (package-indicator t) symbol-name internp)
   (let* ((kw-package (find-package "KEYWORD"))
