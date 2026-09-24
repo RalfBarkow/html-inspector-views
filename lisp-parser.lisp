@@ -21,11 +21,12 @@
 ;;
 ;; The concrete-syntax-tree variant of Eclector does most of what we need.
 ;;
-;; We extend the client with a slot that stores the current package,
-;; which is updated with every "in-package" form found at the top level.
-;; This is a decent heuristic for assigning packages to symbols, but
-;; it is not perfect. Lisp code can change *package* in many ways that are
-;; not detectable by static code analysis.
+;; We extend the client with a slot that stores the current package. It
+;; advances between top-level forms, never inside one, by the "in-package"
+;; forms that COMPILE-FILE would process at top level (see
+;; TOP-LEVEL-PACKAGE-DESIGNATOR). This is a decent heuristic for assigning
+;; packages to symbols, but it is not perfect. Lisp code can change
+;; *package* in many ways that are not detectable by static code analysis.
 ;;
 
 ;; A package-proxy stands for a package that does not exist.
@@ -52,17 +53,55 @@
 (defclass code-view-client (eclector.concrete-syntax-tree::cst-client)
   ((current-package :initarg :current-package :accessor current-package)))
 
-(defmethod eclector.parse-result:make-expression-result
-    ((client code-view-client) expression children source)
-  (when (and (consp expression)
-             (consp (cdr expression))
-             (null (cddr expression))
-             (eq (car expression) 'cl:in-package))
-    (let ((package-name (cadr expression)))
-      (setf (current-package client) (or (find-package package-name)
-                                         (make-instance 'package-proxy
-                                                        :name package-name)))))
-  (call-next-method))
+;; Package state follows COMPILE-FILE's top-level processing. Expressions
+;; are built recursively, and an expression that merely looks like
+;; (in-package ...) -- quoted data, a function body, a LET -- is data and
+;; changes nothing. An IN-PACKAGE that COMPILE-FILE does process at top
+;; level takes effect for the next top-level form, never for the rest of
+;; the form it occurs in: the form itself, or one reached through the
+;; bodies of PROGN, LOCALLY, MACROLET, SYMBOL-MACROLET, and EVAL-WHEN when
+;; it names :COMPILE-TOPLEVEL or :LOAD-TOPLEVEL. Each case was measured
+;; with COMPILE-FILE. Nothing is evaluated or macroexpanded here.
+
+(defun top-level-package-designator (expression)
+  "The designator of the last IN-PACKAGE that EXPRESSION, a complete
+top-level form, leaves in effect for the next top-level form, or NIL."
+  (flet ((last-in (forms)
+           (let ((designator nil))
+             (loop for tail on forms
+                   while (consp tail)
+                   do (let ((found (top-level-package-designator (car tail))))
+                        (when found (setf designator found))))
+             designator)))
+    (when (consp expression)
+      (let ((operator (car expression))
+            (arguments (cdr expression)))
+        (cond ((eq operator 'cl:in-package)
+               (when (and (consp arguments) (null (cdr arguments)))
+                 (car arguments)))
+              ((member operator '(cl:progn cl:locally))
+               (last-in arguments))
+              ((member operator '(cl:macrolet cl:symbol-macrolet))
+               (when (consp arguments) (last-in (cdr arguments))))
+              ((eq operator 'cl:eval-when)
+               (when (and (consp arguments)
+                          (listp (car arguments))
+                          (intersection '(:compile-toplevel :load-toplevel)
+                                        (car arguments)))
+                 (last-in (cdr arguments)))))))))
+
+(defun advance-top-level-package (client form)
+  "After the whole top-level FORM has been read, set the package in which
+the next top-level form will be read."
+  (let* ((designator (top-level-package-designator
+                      (concrete-syntax-tree:raw form)))
+         (name (typecase designator
+                 ((or string symbol character) designator)
+                 (symbol-proxy (slot-value designator 'name)))))
+    (when name
+      (setf (current-package client)
+            (or (find-package name)
+                (make-instance 'package-proxy :name name))))))
 
 (defmethod eclector.reader:state-value ((client code-view-client)
                                         (aspect (eql '*package*)))
@@ -156,7 +195,8 @@
          (WHEN FORM-RECOVERED-P (SETF RECOVERED-P T))
          (WHEN (EQ FORM EOF-VALUE) (RETURN))
          (PUSH (MAKE-INSTANCE 'TOPLEVEL-FORM :CST FORM :PACKAGE FORM-PACKAGE)
-               TOP-LEVEL-FORMS)))))
+               TOP-LEVEL-FORMS)
+         (ADVANCE-TOP-LEVEL-PACKAGE CLIENT FORM)))))
   (VALUES
    (MAKE-INSTANCE 'LISP-CODE :SOURCE INPUT :TOP-LEVEL-FORMS
                   (NREVERSE TOP-LEVEL-FORMS))

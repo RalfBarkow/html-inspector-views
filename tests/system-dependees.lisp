@@ -458,10 +458,141 @@
       (run-package-state-reader-conditional-test))
      t))
 
+;;; Package state across top-level forms
+;;;
+;;; Every expected package below was measured with COMPILE-FILE, not read
+;;; off this parser. An IN-PACKAGE changes the package for the next
+;;; top-level form when COMPILE-FILE processes it at top level -- directly,
+;;; or in the body of PROGN, LOCALLY, MACROLET, SYMBOL-MACROLET, or an
+;;; EVAL-WHEN naming :COMPILE-TOPLEVEL or :LOAD-TOPLEVEL -- and never while
+;;; the form containing it is still being read. Quoted data, a function
+;;; body or a LET is not processed at top level and changes nothing.
+
+(defun ensure-package-state-fixture-packages ()
+  "The fixtures read into packages that exist, which is the image state in
+which the defect was observed."
+  (dolist (name '("HIV-PACKAGE-STATE-A" "HIV-PACKAGE-STATE-B"))
+    (or (find-package name) (make-package name :use '("COMMON-LISP")))))
+
+(defun symbol-home (object)
+  "The package a parsed symbol was read into, found without interning it."
+  (if (symbolp object)
+      (package-name (symbol-package object))
+      (string (slot-value object 'html-inspector-views/standard::package-name))))
+
+(defun check-package-state (label source probes)
+  "Parse SOURCE and check PROBES, each (FORM-INDEX ACCESSOR EXPECTED-HOME),
+where ACCESSOR finds one symbol in the raw form."
+  (multiple-value-bind (code recovered-p)
+      (html-inspector-views/standard:parse-lisp-code source)
+    (assert (null recovered-p))
+    (let ((forms (html-inspector-views/standard:top-level-forms-of code)))
+      (dolist (probe probes t)
+        (destructuring-bind (index accessor expected) probe
+          (let ((actual
+                 (symbol-home
+                  (funcall accessor
+                           (concrete-syntax-tree:raw
+                            (html-inspector-views/standard:cst-of
+                             (nth index forms)))))))
+            (assert (string= expected actual) ()
+                    "~A: expected ~A, parsed ~A" label expected actual)))))))
+
+(defun package-state-source (middle)
+  (format nil "(in-package #:hiv-package-state-a)~%~%~A~%~%(defun after () (bare-symbol))~%"
+          middle))
+
+(defparameter +after+ (list 2 #'second))
+(defparameter +bare-symbol+ (list 2 (lambda (form) (first (fourth form)))))
+
+(defun run-nested-in-package-is-data-test ()
+  "Quoted data, a function body and a LET: nothing changes, neither in the
+rest of the form nor in the next one."
+  (ensure-package-state-fixture-packages)
+  (let ((a "HIV-PACKAGE-STATE-A"))
+    (check-package-state
+     "quoted data"
+     (package-state-source "'(some-data (in-package #:cl-user) more-data)")
+     (list (list 1 (lambda (form) (third (second form))) a)
+           (append +after+ (list a)) (append +bare-symbol+ (list a))))
+    (check-package-state
+     "function body"
+     (package-state-source "(defun sets () (in-package #:cl-user) (still-here))")
+     (list (list 1 (lambda (form) (first (fifth form))) a)
+           (append +after+ (list a)) (append +bare-symbol+ (list a))))
+    (check-package-state
+     "LET"
+     (package-state-source "(let () (in-package #:cl-user) (still-here))")
+     (list (list 1 (lambda (form) (first (fourth form))) a)
+           (append +after+ (list a)) (append +bare-symbol+ (list a)))))
+  t)
+
+(defun run-package-effect-waits-for-next-form-test ()
+  "The temporal property on its own: an effect found while processing
+top-level form N does not reach inside N, and does reach N+1."
+  (ensure-package-state-fixture-packages)
+  (check-package-state
+   "top-level IN-PACKAGE"
+   (package-state-source "(in-package #:cl-user)")
+   (list (append +after+ (list "COMMON-LISP-USER"))
+         (append +bare-symbol+ (list "COMMON-LISP-USER"))))
+  (check-package-state
+   "PROGN"
+   (package-state-source
+    "(progn (in-package #:cl-user) (defun inside () (inner-symbol)))")
+   (list (list 1 (lambda (form) (second (third form))) "HIV-PACKAGE-STATE-A")
+         (list 1 (lambda (form) (first (fourth (third form))))
+               "HIV-PACKAGE-STATE-A")
+         (append +after+ (list "COMMON-LISP-USER"))))
+  t)
+
+(defun run-top-level-wrappers-test ()
+  "Which wrappers pass an IN-PACKAGE on to the next form, as measured."
+  (ensure-package-state-fixture-packages)
+  (let ((a "HIV-PACKAGE-STATE-A") (u "COMMON-LISP-USER")
+        (inner (lambda (form) (first (fourth form)))))
+    (check-package-state
+     "two in one PROGN, the last wins"
+     (package-state-source
+      "(progn (in-package #:cl-user) (in-package #:hiv-package-state-b))")
+     (list (append +after+ (list "HIV-PACKAGE-STATE-B"))))
+    (check-package-state
+     "PROGN inside PROGN"
+     (package-state-source "(progn (progn (in-package #:cl-user)))")
+     (list (append +after+ (list u))))
+    (dolist (case (list (list "LOCALLY" "(locally (in-package #:cl-user) (inner-symbol))"
+                              (list 1 (lambda (form) (first (third form))) a))
+                        (list "MACROLET" "(macrolet () (in-package #:cl-user) (inner-symbol))"
+                              (list 1 inner a))
+                        (list "SYMBOL-MACROLET"
+                              "(symbol-macrolet () (in-package #:cl-user) (inner-symbol))"
+                              (list 1 inner a))))
+      (destructuring-bind (label middle inside) case
+        (check-package-state label (package-state-source middle)
+                             (list inside (append +after+ (list u))))))
+    (dolist (case '(("(:compile-toplevel :load-toplevel :execute)" t)
+                    ("(:load-toplevel :execute)" t)
+                    ("(:load-toplevel)" t)
+                    ("(:compile-toplevel)" t)
+                    ("(:execute)" nil)
+                    ("()" nil)))
+      (destructuring-bind (situations changes) case
+        (check-package-state
+         (format nil "EVAL-WHEN ~A" situations)
+         (package-state-source
+          (format nil "(eval-when ~A (in-package #:cl-user) (inner-symbol))"
+                  situations))
+         (list (list 1 inner a)
+               (append +after+ (list (if changes u a))))))))
+  t)
+
 (defun run-tests ()
   (and (run-system-dependees-test) (run-cst-expression-package-context-test)
        (run-cst-expression-layout-context-test)
        (run-cst-expression-source-case-context-test)
        (run-cst-non-operator-list-layout-test)
        (run-toplevel-expression-insertion-context-test)
-       (run-source-edit-tests)))
+       (run-source-edit-tests)
+       (run-nested-in-package-is-data-test)
+       (run-package-effect-waits-for-next-form-test)
+       (run-top-level-wrappers-test)))
